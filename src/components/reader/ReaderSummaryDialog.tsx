@@ -4,10 +4,20 @@ import { ChevronDown, History, Loader2, Settings, Sparkles, X } from 'lucide-rea
 import { useI18n } from '../../lib/i18n/i18n';
 import type { ReaderCopy } from '../../lib/i18n/readerCopy';
 import { resolveSummaryStyle, SUMMARY_STYLES } from '../../lib/ai/summaryStyles';
-import type { AIProviderConfig, AISummaryResult, NewsArticle, SummaryStyle } from '../../types/news';
+import { reportAIIssue } from '../../lib/ai/aiFeedback';
+import type { AIProviderConfig, AISummaryResult, AppLanguage, NewsArticle, SummaryStyle } from '../../types/news';
 import { ArticlePerspectives } from './ArticlePerspectives';
 import { ArticleQuestions } from './ArticleQuestions';
 import { TranscriptSummary } from './TranscriptSummary';
+
+const SUMMARY_BADGE_COPY: Record<AppLanguage, { aiLabel: string; reportBtn: string; reported: string }> = {
+  de: { aiLabel: 'KI-erstellt', reportBtn: 'Ist das falsch? Melden', reported: 'Lokal vorgemerkt' },
+  en: { aiLabel: 'AI-generated', reportBtn: 'Is this wrong? Report', reported: 'Saved locally' },
+  fr: { aiLabel: 'Généré par IA', reportBtn: 'Erreur ? Signaler', reported: 'Enregistré en local' },
+  es: { aiLabel: 'Generado por IA', reportBtn: '¿Error? Avisar', reported: 'Guardado en local' },
+  it: { aiLabel: 'Generato da IA', reportBtn: 'Errato? Segnala', reported: 'Salvato in locale' },
+  pt: { aiLabel: 'Gerado por IA', reportBtn: 'Errado? Assinalar', reported: 'Guardado localmente' },
+};
 
 export function ReaderSummaryDialog({
   dialogRef,
@@ -60,8 +70,10 @@ export function ReaderSummaryDialog({
   onOpenArticle: (article: NewsArticle) => void;
   onClose: () => void;
 }) {
-  const { t, formatRelative } = useI18n();
+  const { lang, t, formatRelative } = useI18n();
   const [activeTab, setActiveTab] = useState<'summary' | 'questions'>('summary');
+  const [reported, setReported] = useState(false);
+  const badgeCopy = SUMMARY_BADGE_COPY[lang] ?? SUMMARY_BADGE_COPY.de;
   const isPreviewOnly = Boolean(aiResult && aiResult.mode === 'local' && aiResult.isPreviewOnly);
   const dialogHeading = isPreviewOnly ? copy.summaryPreviewTitle : t('readerSummaryTitle');
 
@@ -156,6 +168,31 @@ export function ReaderSummaryDialog({
 
             {aiResult && (
               <div className="space-y-3 text-sm leading-relaxed text-[var(--ink)]">
+                {aiResult.mode === 'ai' && (
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span
+                      data-testid="summary-ai-provenance"
+                      className="rounded-full bg-[var(--control)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--muted)]"
+                    >
+                      {badgeCopy.aiLabel} · {aiResult.providerLabel}
+                    </span>
+                    <button
+                      type="button"
+                      data-testid="ai-report-issue"
+                      onClick={() => {
+                        reportAIIssue({
+                          articleId: article.id,
+                          feature: 'summary',
+                          providerLabel: aiResult.providerLabel,
+                        });
+                        setReported(true);
+                      }}
+                      className="text-[11px] font-medium text-[var(--muted)] underline hover:text-[var(--ink)]"
+                    >
+                      {reported ? badgeCopy.reported : badgeCopy.reportBtn}
+                    </button>
+                  </div>
+                )}
                 <ul className="space-y-2.5 pl-4 list-disc marker:text-[var(--accent)]">
                   {aiResult.bullets.map((b, i) => (
                     <li key={i}>{b}</li>
@@ -174,7 +211,7 @@ export function ReaderSummaryDialog({
               </div>
             )}
           </>
-        ) : showSummary && hasBYOKKey ? (
+        ) : showSummary && (hasBYOKKey || deviceSummary) ? (
           <ArticleQuestions
             article={{ ...article, paragraphs: originalParagraphs }}
             reports={perspectiveArticles}

@@ -1,4 +1,5 @@
-import { registerPlugin } from '@capacitor/core';
+import { Capacitor, registerPlugin } from '@capacitor/core';
+import { translateWithChromeAI } from './chromeBuiltinAI';
 
 export interface LocalTranslationPlugin {
   translate(options: {
@@ -26,6 +27,25 @@ export async function translateText(
   if (texts.length === 0 || sourceLanguage.trim().toLowerCase() === targetLanguage.trim().toLowerCase()) {
     return [...texts];
   }
+  // On desktop web (Chrome/Edge), prefer local Built-in Translator API when already available.
+  if (!pluginOverride && Capacitor.getPlatform() !== 'android') {
+    const out: string[] = [];
+    let allLocal = true;
+    for (const item of texts) {
+      if (!item.trim()) {
+        out.push(item);
+        continue;
+      }
+      const translated = await translateWithChromeAI(item, sourceLanguage, targetLanguage);
+      if (translated === null) {
+        allLocal = false;
+        break;
+      }
+      out.push(translated);
+    }
+    if (allLocal) return out;
+  }
+
   const plugin = pluginOverride ?? LocalTranslation;
   const result: string[] = [];
   for (let start = 0; start < texts.length; start += BATCH_SIZE) {
