@@ -68,10 +68,10 @@ export function HomeHeader({
   }, [moreMenuOpen]);
 
   return (
-    <div className="screen-heading items-end gap-y-2.5">
+    <div className="screen-heading items-center gap-y-1.5 sm:items-end sm:gap-y-2.5">
       <div className="min-w-0">
-        <h1>{t('homeTitle')}</h1>
-        <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 tabular-nums">
+        <h1 className="!text-[1.4rem] !leading-tight sm:!text-[clamp(1.9rem,8vw,2.75rem)] sm:!leading-[1.09]">{t('homeTitle')}</h1>
+        <p className="mt-0.5 hidden flex-wrap items-center gap-x-1.5 tabular-nums sm:flex">
           <span>{formatHeaderDate(new Date())}</span>
           {lastUpdatedAt && !isLoading && hasActiveSources && (
             <>
@@ -80,6 +80,9 @@ export function HomeHeader({
             </>
           )}
         </p>
+        {lastUpdatedAt && !isLoading && hasActiveSources && (
+          <p className="sr-only sm:hidden">{t('homeUpdatedAt', { time: formatTime(lastUpdatedAt) })}</p>
+        )}
       </div>
       {hasActiveSources && (
         <div className="home-header-actions">

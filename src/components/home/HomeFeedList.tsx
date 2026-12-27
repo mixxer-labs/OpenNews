@@ -202,49 +202,24 @@ export function HomeFeedList({
   });
 
   return (
-    <div className="feed-content space-y-6" key={batchKey}>
+    <div className="feed-content space-y-3 sm:space-y-6" key={batchKey}>
       {isToday ? (
         <>
-          {activeTopic === 'all' && !unreadOnly && visibleArticles.length >= 3 && (
-            <>
-              {sinceState && (
-                <Suspense fallback={null}>
-                  <SinceYouLeftBanner
-                    summary={sinceState.summary}
-                    onOpenArticle={onOpenArticle}
-                    onDismiss={sinceState.dismiss}
-                  />
-                </Suspense>
-              )}
-              <DailyBriefingCard
-                articles={allArticles.length > 0 ? allArticles : stories.map(s => s.lead)}
+          {sinceState && activeTopic === 'all' && !unreadOnly && visibleArticles.length >= 3 && (
+            <Suspense fallback={null}>
+              <SinceYouLeftBanner
+                summary={sinceState.summary}
                 onOpenArticle={onOpenArticle}
-                onPlayBriefing={onPlayBriefing}
+                onDismiss={sinceState.dismiss}
               />
-              {profile && (
-                <div className="space-y-3">
-                  <button
-                    type="button"
-                    data-testid="toggle-daily-edition-button"
-                    aria-expanded={editionOpen}
-                    onClick={() => setEditionOpen(prev => !prev)}
-                    className="choice-pill inline-flex min-h-9 items-center gap-1.5 px-3 text-xs font-semibold"
-                  >
-                    <Clock size={13} aria-hidden="true" />
-                    <span>{lang === 'de' ? 'Ausgabe (3 / 5 / 10 Min)' : 'Edition (3 / 5 / 10 min)'}</span>
-                  </button>
-                  {editionOpen && (
-                    <Suspense fallback={null}>
-                      <DailyEditionPanel stories={stories} profile={profile} onOpenArticle={onOpenArticle} />
-                    </Suspense>
-                  )}
-                </div>
-              )}
-            </>
+            </Suspense>
           )}
           {lead && (
-            <div className={hasFocusColumn ? 'grid gap-5 lg:grid-cols-12 lg:items-start' : undefined}>
-              <div className={hasFocusColumn ? 'min-w-0 lg:col-span-7 xl:col-span-7' : 'min-w-0'}>
+            <div className={hasFocusColumn ? 'grid gap-3 sm:gap-5 lg:grid-cols-12 lg:items-start' : undefined}>
+              <div
+                data-story-id={lead.lead.id}
+                className={hasFocusColumn ? 'min-w-0 lg:col-span-7 xl:col-span-7' : 'min-w-0'}
+              >
                 {(lead as CalmHomeStory).plainTextOnly ? (
                   <div
                     data-story-id={lead.lead.id}
@@ -401,6 +376,35 @@ export function HomeFeedList({
                     })}
                   </ol>
                 </section>
+              )}
+            </div>
+          )}
+
+          {activeTopic === 'all' && !unreadOnly && visibleArticles.length >= 3 && (
+            <div className="space-y-3">
+              <DailyBriefingCard
+                articles={allArticles.length > 0 ? allArticles : stories.map(s => s.lead)}
+                onOpenArticle={onOpenArticle}
+                onPlayBriefing={onPlayBriefing}
+              />
+              {profile && (
+                <div className="space-y-3">
+                  <button
+                    type="button"
+                    data-testid="toggle-daily-edition-button"
+                    aria-expanded={editionOpen}
+                    onClick={() => setEditionOpen(prev => !prev)}
+                    className="choice-pill inline-flex min-h-9 items-center gap-1.5 px-3 text-xs font-semibold"
+                  >
+                    <Clock size={13} aria-hidden="true" />
+                    <span>{lang === 'de' ? 'Ausgabe (3 / 5 / 10 Min)' : 'Edition (3 / 5 / 10 min)'}</span>
+                  </button>
+                  {editionOpen && (
+                    <Suspense fallback={null}>
+                      <DailyEditionPanel stories={stories} profile={profile} onOpenArticle={onOpenArticle} />
+                    </Suspense>
+                  )}
+                </div>
               )}
             </div>
           )}

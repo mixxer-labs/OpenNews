@@ -47,7 +47,7 @@ export const HeadlineArticleCard: React.FC<CardActionsProps & { lead?: boolean; 
         className="group block w-full text-left focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--accent)]"
       >
         {article.imageUrl && (
-          <div className={`article-thumbnail relative w-full overflow-hidden bg-[var(--control)] ${lead ? 'aspect-[16/9] max-h-[24rem]' : 'aspect-[16/9] sm:aspect-[2.15] max-h-[19rem]'}`}>
+          <div className={`article-thumbnail relative w-full overflow-hidden bg-[var(--control)] ${lead ? 'aspect-[16/9] max-h-[9.5rem] sm:max-h-[24rem]' : 'aspect-[16/9] sm:aspect-[2.15] max-h-[19rem]'}`}>
             <ArticleImage
               key={article.imageUrl}
               src={article.imageUrl}
@@ -65,7 +65,7 @@ export const HeadlineArticleCard: React.FC<CardActionsProps & { lead?: boolean; 
             )}
           </div>
         )}
-        <div className={`${lead ? 'px-4 pt-3.5 sm:px-6 sm:pt-5' : 'px-4 pt-3.5 sm:px-5 sm:pt-4'}`}>
+        <div className={`${lead ? 'px-3.5 pt-2.5 sm:px-6 sm:pt-5' : 'px-4 pt-3.5 sm:px-5 sm:pt-4'}`}>
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
             {leadIndex && (
               <span
@@ -105,7 +105,7 @@ export const HeadlineArticleCard: React.FC<CardActionsProps & { lead?: boolean; 
               {clickbait.clarifiedLead}
             </p>
           ) : article.summary && (
-            <p className={`mt-2 line-clamp-3 max-w-[65ch] text-[var(--muted)] ${lead ? 'text-[14px] leading-[1.55] sm:text-[15px]' : 'text-[13.5px] leading-[1.5] sm:text-[14.5px]'}`}>
+            <p className={`mt-1.5 max-w-[65ch] text-[var(--muted)] sm:mt-2 ${lead ? 'line-clamp-2 text-[13.5px] leading-[1.45] sm:line-clamp-3 sm:text-[15px] sm:leading-[1.55]' : 'line-clamp-3 text-[13.5px] leading-[1.5] sm:text-[14.5px]'}`}>
               {article.summary}
             </p>
           )}
