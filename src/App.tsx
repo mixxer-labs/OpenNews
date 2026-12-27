@@ -139,6 +139,7 @@ function AppContent({ prefs }: { prefs: ReturnType<typeof usePreferences> }) {
     activeMutedRules: collections.activeMutedRules,
     normalizedProfile: personalization.normalizedProfile,
     homeProfile: personalization.homeProfile,
+    rankingWeights: prefs.preferences.rankingWeights,
     readingQueueIds: reader.readingQueueIds,
     activeArticle: nav.activeArticle,
     setProfile: personalization.setProfile,

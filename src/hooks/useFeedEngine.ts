@@ -26,7 +26,7 @@ import {
   recordSourceSubscriptions,
 } from '../lib/search/personalization';
 import { resolveNeighborArticles } from '../lib/reader/readerExtras';
-import type { HomeTab, Retention } from '../lib/storage/preferences';
+import type { HomeTab, RankingWeights, Retention } from '../lib/storage/preferences';
 import { STORAGE_QUOTA_EVENT } from '../lib/storage/storage';
 import { recordTransfer } from '../lib/storage/transparencyLog';
 import type { AppTab, FeedErrorKind, FeedHealth, FeedResult, NewsArticle, NewsSource, PersonalizationProfile } from '../types/news';
@@ -52,6 +52,7 @@ export function useFeedEngine({
   activeMutedRules,
   normalizedProfile,
   homeProfile,
+  rankingWeights,
   readingQueueIds,
   activeArticle,
   setProfile,
@@ -70,6 +71,7 @@ export function useFeedEngine({
   activeMutedRules: MutedKeywordRule[];
   normalizedProfile: PersonalizationProfile;
   homeProfile: PersonalizationProfile;
+  rankingWeights?: RankingWeights;
   readingQueueIds: string[];
   activeArticle: NewsArticle | null;
   setProfile: Dispatch<SetStateAction<PersonalizationProfile>>;
@@ -594,7 +596,7 @@ export function useFeedEngine({
   const allArticles = useMemo(() => distinctArticles(activeArticles), [activeArticles]);
 
   const [homeSections, setHomeSections] = useState<Record<HomeTab, HomeStory[]>>(
-    () => buildHomeSections(activeArticles, homeProfile, sources, feedClock),
+    () => buildHomeSections(activeArticles, homeProfile, sources, feedClock, rankingWeights),
   );
   const homeSectionsInitialRef = useRef(true);
   useEffect(() => {
@@ -603,7 +605,7 @@ export function useFeedEngine({
       return;
     }
     const controller = new AbortController();
-    void computeHomeSectionsAsync(activeArticles, homeProfile, sources, feedClock, controller.signal)
+    void computeHomeSectionsAsync(activeArticles, homeProfile, sources, feedClock, controller.signal, rankingWeights)
       .then(sections => {
         if (!controller.signal.aborted) setHomeSections(sections);
       })
@@ -611,7 +613,7 @@ export function useFeedEngine({
         // Ignore aborted stale computations
       });
     return () => controller.abort();
-  }, [activeArticles, homeProfile, sources, feedClock]);
+  }, [activeArticles, homeProfile, sources, feedClock, rankingWeights]);
 
   const perspectiveArticles = useMemo(() => {
     if (!activeArticle) return [];

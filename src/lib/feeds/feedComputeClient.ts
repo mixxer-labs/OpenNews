@@ -1,6 +1,6 @@
 import { buildHomeSections, type HomeStory } from './newsFeed';
 import type { ArticleSearchIndex } from '../search/articleSearch';
-import type { HomeTab } from '../storage/preferences';
+import type { HomeTab, RankingWeights } from '../storage/preferences';
 import type { NewsArticle, NewsSource, PersonalizationProfile } from '../../types/news';
 import type {
   DiscoverComputeParams,
@@ -191,6 +191,7 @@ export async function computeHomeSectionsAsync(
   sources: NewsSource[],
   now: number,
   signal?: AbortSignal,
+  rankingWeights?: RankingWeights,
 ): Promise<Record<HomeTab, HomeStory[]>> {
   return runWorkerTask(
     articles.length,
@@ -201,9 +202,10 @@ export async function computeHomeSectionsAsync(
       profile,
       sources,
       now,
+      ...(rankingWeights ? { rankingWeights } : {}),
     }),
     (response) => response.sections,
-    () => buildHomeSections(articles, profile, sources, now),
+    () => buildHomeSections(articles, profile, sources, now, rankingWeights),
     signal,
   );
 }

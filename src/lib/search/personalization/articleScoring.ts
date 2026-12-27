@@ -1,4 +1,5 @@
 import type { AppLanguage, NewsArticle, NewsSource, PersonalizationProfile } from '../../../types/news';
+import type { RankingWeights } from '../../storage/preferences';
 import {
   isAudioPodcastSource,
   isVideoSource,
@@ -122,16 +123,19 @@ export function scoreArticle(
   nowMs: number = Date.now(),
   interestDecayHours = 72,
   lookupSets?: { dislikedIds: Set<string>; readIds: Set<string>; sourcesById?: Map<string, NewsSource> },
+  rankingWeights?: RankingWeights,
 ): ScoredArticle {
   const isDisliked = lookupSets ? lookupSets.dislikedIds.has(article.id) : profile.dislikedIds.includes(article.id);
   if (isDisliked) {
     return { article, score: -100, reason: 'Weniger davon' };
   }
 
+  const recencyFactor = rankingWeights ? Math.max(0, Math.min(2, rankingWeights.recency / 50)) : 1;
+  const interestFactor = rankingWeights ? Math.max(0, Math.min(2, rankingWeights.interests / 50)) : 1;
   const parsedPublishedMs = Date.parse(article.publishedAt);
   const publishedMs = Number.isNaN(parsedPublishedMs) ? nowMs : parsedPublishedMs;
   const ageHours = Math.max(0, (nowMs - publishedMs) / (1000 * 60 * 60));
-  const freshness = 12 * Math.exp(-ageHours / 20);
+  const freshness = 12 * Math.exp(-ageHours / 20) * recencyFactor;
   const topicScore = 3 * Math.tanh((profile.topicWeights[article.category] ?? 0) / 6);
   const sourceScore = 1.5 * Math.tanh((profile.sourceWeights[article.sourceId] ?? 0) / 4);
   const source = lookupSets?.sourcesById?.get(article.sourceId);
@@ -160,7 +164,7 @@ export function scoreArticle(
   const breakingBonus = article.isBreaking ? 14 * Math.exp(-ageHours / 12) : 0;
   const isRead = lookupSets ? lookupSets.readIds.has(article.id) : profile.readIds.includes(article.id);
   const totalScore = freshness + breakingBonus
-    + (interest + specificInterest) * Math.exp(-ageHours / interestDecayHours)
+    + (interest + specificInterest) * Math.exp(-ageHours / interestDecayHours) * interestFactor
     + (subscribedSourceIds.has(article.sourceId) ? 0.5 : 0)
     - (isRead ? 3 : 0);
 
@@ -183,6 +187,7 @@ export function rankArticlesForYou(
   nowMs: number = Date.now(),
   diversify = true,
   interestDecayHours = 72,
+  rankingWeights?: RankingWeights,
 ): ScoredArticle[] {
   const subscribedIds = new Set(sources.filter((s) => s.subscribed).map((s) => s.id));
   const sourcesById = new Map(sources.map((s) => [s.id, s]));
@@ -192,18 +197,22 @@ export function rankArticlesForYou(
     sourcesById,
   };
   const ranked = articles
-    .map((a) => scoreArticle(a, profile, subscribedIds, nowMs, interestDecayHours, lookupSets))
+    .map((a) => scoreArticle(a, profile, subscribedIds, nowMs, interestDecayHours, lookupSets, rankingWeights))
     .filter((entry) => entry.score > -50)
     .sort((a, b) => b.score - a.score || b.article.publishedAt.localeCompare(a.article.publishedAt)
       || a.article.id.localeCompare(b.article.id));
 
-  return diversify ? diversifyArticles(ranked) : ranked;
+  const diversityFactor = rankingWeights ? Math.max(0, Math.min(2, rankingWeights.diversity / 50)) : 1;
+  return diversify && diversityFactor > 0
+    ? diversifyArticles(ranked, false, undefined, diversityFactor)
+    : ranked;
 }
 
 export function diversifyArticles(
   ranked: ScoredArticle[],
   capSources = false,
   fourthSlot?: (entry: ScoredArticle) => boolean,
+  diversityFactor = 1,
 ): ScoredArticle[] {
   const pool = [...ranked];
   const selected: ScoredArticle[] = [];
@@ -213,9 +222,9 @@ export function diversifyArticles(
     const byTopic = new Map<string, number>();
     const adjustedScore = ({ article, score }: ScoredArticle) =>
       score
-      - (capSources ? 4 : 2) * (bySource.get(article.sourceId) ?? 0)
-      - 3 * (byTopic.get(article.category) ?? 0)
-      - (article.sourceId === lastSourceId ? 1.2 : 0);
+      - (capSources ? 4 : 2) * diversityFactor * (bySource.get(article.sourceId) ?? 0)
+      - 3 * diversityFactor * (byTopic.get(article.category) ?? 0)
+      - (article.sourceId === lastSourceId ? 1.2 * diversityFactor : 0);
     for (let slot = 0; slot < 12 && pool.length; slot++) {
       let best = -1;
       let bestScore = -Infinity;

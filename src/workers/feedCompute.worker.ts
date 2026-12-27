@@ -8,7 +8,7 @@ import type { TrendingTopicItem } from '../lib/ai/localEditorialAI';
 import { normalizeRegionCode, type UserRegion } from '../lib/i18n/regionFormat';
 import { buildArticleSearchIndex, type ArticleSearchIndex } from '../lib/search/articleSearch';
 import { clusterStories } from '../lib/search/storyClusters';
-import type { HomeTab } from '../lib/storage/preferences';
+import type { HomeTab, RankingWeights } from '../lib/storage/preferences';
 import type {
   NewsArticle,
   NewsCategory,
@@ -40,6 +40,7 @@ export type FeedComputeRequest =
       profile: PersonalizationProfile;
       sources: NewsSource[];
       now: number;
+      rankingWeights?: RankingWeights;
     }
   | ({
       id: number;
@@ -276,6 +277,7 @@ function handleMessage(event: MessageEvent<FeedComputeRequest>): void {
         payload.profile,
         payload.sources,
         payload.now,
+        payload.rankingWeights,
       );
       const response: FeedComputeResponse = {
         id: payload.id,

@@ -22,6 +22,18 @@ export type TextScale = 'small' | 'normal' | 'large';
 export const RETENTION_KEYS = ['2', '4', '7', '14', '30', '90'] as const;
 export type Retention = typeof RETENTION_KEYS[number];
 
+export interface RankingWeights {
+  recency: number;
+  diversity: number;
+  interests: number;
+}
+
+export const DEFAULT_RANKING_WEIGHTS: RankingWeights = {
+  recency: 50,
+  diversity: 50,
+  interests: 50,
+};
+
 export function resolveRetention(value: unknown): Retention {
   return typeof value === 'string' && (RETENTION_KEYS as readonly string[]).includes(value)
     ? value as Retention
@@ -46,6 +58,7 @@ export interface AppPreferences {
   topics: NewsCategory[];
   fullTextSourceIds?: string[];
   fullTextDisabledSourceIds?: string[];
+  rankingWeights?: RankingWeights;
 }
 
 export function resolveFullTextSourceIds(

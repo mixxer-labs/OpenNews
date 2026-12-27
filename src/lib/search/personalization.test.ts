@@ -456,3 +456,70 @@ test('rankArticlesForYou does not treat epoch-0 publishedAt as maximally fresh',
   assert.equal(ranked[0].article.id, 'recent-art');
   assert.ok(ranked[0].score > ranked[1].score);
 });
+
+test('rankingWeights sliders adjust recency, interests, and diversity scoring deterministically', () => {
+  const testNowMs = Date.parse('2026-12-27T12:00:00Z');
+  const newerOther: NewsArticle = {
+    ...sampleArticles[0],
+    id: 'newer-other',
+    sourceId: 'tagesschau',
+    category: 'politics',
+    publishedAt: '2026-12-27T11:30:00Z',
+  };
+  const olderMatch: NewsArticle = {
+    ...sampleArticles[1],
+    id: 'older-match',
+    sourceId: 'heise',
+    category: 'technology',
+    publishedAt: '2026-12-26T12:00:00Z',
+  };
+  const secondSameSource: NewsArticle = {
+    ...sampleArticles[0],
+    id: 'second-same-source',
+    sourceId: 'tagesschau',
+    category: 'politics',
+    publishedAt: '2026-12-27T11:20:00Z',
+  };
+  const profile = {
+    ...createDefaultProfile(),
+    topicWeights: { technology: 12 },
+  };
+  const sources = DEFAULT_SOURCES.filter(s => s.id === 'tagesschau' || s.id === 'heise').map(s => ({ ...s, subscribed: true }));
+
+  const recencyHeavy = rankArticlesForYou(
+    [olderMatch, newerOther],
+    profile,
+    sources,
+    testNowMs,
+    true,
+    72,
+    { recency: 100, diversity: 50, interests: 0 },
+  );
+  assert.equal(recencyHeavy[0].article.id, 'newer-other');
+
+  const interestHeavy = rankArticlesForYou(
+    [olderMatch, newerOther],
+    profile,
+    sources,
+    testNowMs,
+    true,
+    72,
+    { recency: 10, diversity: 50, interests: 100 },
+  );
+  assert.equal(interestHeavy[0].article.id, 'older-match');
+
+  const highDiversity = rankArticlesForYou(
+    [newerOther, secondSameSource, olderMatch],
+    profile,
+    sources,
+    testNowMs,
+    true,
+    72,
+    { recency: 50, diversity: 100, interests: 50 },
+  );
+  assert.notEqual(
+    highDiversity[0].article.sourceId,
+    highDiversity[1].article.sourceId,
+    'high diversity must spread different sources across top slots',
+  );
+});
