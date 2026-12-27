@@ -185,7 +185,7 @@ Vorher `DESIGN.md` und `docs/design/` lesen. Bestehende Designsprache weiterentw
 - [x] **U1** Header auf eine Zeile verdichten. Akzeptanz: bei 390×844 sind ≥ 3 Storys sichtbar.
 - [x] **U2** Dichte „Kompakt / Komfortabel / Magazin“, Default Komfortabel, sofort umschaltbar.
 - [x] **U3** Story-Karte: Titel, Quellenzahl, Alter, Paywall-Zeichen. Maximal eine Zusatzinfo.
-- [ ] **U4** Onboarding in ≤ 3 Schritten und überspringbar. Nachrichten sofort aus dem Pool.
+- [x] **U4** Onboarding in ≤ 3 Schritten und überspringbar. Nachrichten sofort aus dem Pool.
 - [ ] **U5** Desktop: Liste plus Lesespalte, vollständige Tastaturbedienung.
 - [ ] **U6** WCAG 2.2 AA: axe ohne Verstöße, 200 % Schrift, Screenreader-Reihenfolge, reduzierte Bewegung.
 
