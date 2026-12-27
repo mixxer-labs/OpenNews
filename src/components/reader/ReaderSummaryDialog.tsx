@@ -177,6 +177,7 @@ export function ReaderSummaryDialog({
         ) : showSummary && hasBYOKKey ? (
           <ArticleQuestions
             article={{ ...article, paragraphs: originalParagraphs }}
+            reports={perspectiveArticles}
             config={aiConfig}
             disabled={loadingFullText}
           />

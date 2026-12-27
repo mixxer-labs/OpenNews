@@ -2,6 +2,7 @@ import { createBrowserAISession, localAIAvailable, summarizeOnAndroid } from './
 import { extractiveSummaryLabel, summarizeExtractive } from './extractiveSummary';
 import { AI_OUTPUT_LANGUAGE_NAMES, getSummaryInstruction, resolveSummaryStyle, SUMMARY_STYLES } from './summaryStyles';
 import { withAIResult } from './aiCache';
+import { filterCitedStatements } from './storyCitations';
 import { Capacitor } from '@capacitor/core';
 import { buildGroundedPrompt, parseArticleAnswer, parseBriefingText, parseSourcedReport, parseSummaryBullets } from './aiResponse';
 import { isReasoningModel } from './aiConfig';
@@ -600,8 +601,40 @@ export function buildArticleQuestionPrompt(article: NewsArticle, question: strin
   return { prompt, text };
 }
 
-export function askArticleQuestion(article: NewsArticle, config: AIProviderConfig, question: string) {
+export function askArticleQuestion(
+  article: NewsArticle,
+  config: AIProviderConfig,
+  question: string,
+  reports?: readonly NewsArticle[],
+) {
   if (!question.trim()) return Promise.reject(new AIError('ai_empty_question'));
+  const clusterReports = reports && new Set(reports.map(r => r.sourceId)).size >= 2
+    ? [article, ...reports.filter(r => r.id !== article.id)]
+    : null;
+  if (clusterReports) {
+    const uniqueBySource = [...new Map(clusterReports.map(r => [r.sourceId, r])).values()].slice(0, 8);
+    const allowedSources = uniqueBySource.map(r => r.sourceName);
+    const excerpts = uniqueBySource.map(r => ({
+      source: r.sourceName,
+      title: r.title.slice(0, 240),
+      text: (r.paragraphs.join(' ') || r.summary).slice(0, 1400),
+    }));
+    const combinedText = excerpts.map(e => `${e.title} ${e.text}`).join('\n');
+    const prompt = buildGroundedPrompt(
+      'Answer the question in the language of the question using only the provided source excerpts. ' +
+      'Cite every factual statement with the exact source name in brackets, e.g. [SourceName]. ' +
+      'Return JSON only: {"answer":"Short cited answer","quote":"Verbatim contiguous quote from one source text"}. ' +
+      'If the answer cannot be supported by the texts, return {"answer":null,"quote":null}.',
+      { question: question.trim().slice(0, 400), sources: excerpts },
+    );
+    return withAIResult(config, 'question', uniqueBySource.map(r => r.id), prompt, async () => {
+      const parsed = parseArticleAnswer(await requestAI(config, prompt, true), combinedText);
+      if (parsed.answer === null) return parsed;
+      const filtered = filterCitedStatements(parsed.answer, allowedSources);
+      if (!filtered.text) return { answer: null, quote: null };
+      return { answer: filtered.text, quote: parsed.quote };
+    });
+  }
   const { prompt, text } = buildArticleQuestionPrompt(article, question);
   return withAIResult(config, 'question', [article.id], prompt,
     async () => parseArticleAnswer(await requestAI(config, prompt, true), text));
