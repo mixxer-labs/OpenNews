@@ -1,6 +1,6 @@
 # Offene Punkte & Checkliste für den Menschen
 
-Stand: 2026-12-27 · Release-Vorbereitung `0.5.0` (`versionCode=17`)
+Stand: 2026-12-27 · Release-Vorbereitung `0.6.0` (`versionCode=18`, nicht veröffentlicht)
 
 Diese Checkliste bündelt alle Punkte, die **Secrets, externe Konten, echte Hardware, eine Rechtsprüfung oder eine optionale Paketinstallation** erfordern und daher nicht autonom im Repository abgeschlossen werden können.
 

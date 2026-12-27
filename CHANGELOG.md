@@ -4,6 +4,19 @@ Alle wesentlichen Änderungen an **OpenNews** werden in dieser Datei dokumentier
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-27
+
+### Hinzugefügt
+- **Zentrale Startwerte & 3-Schritte-Onboarding:** `src/config/defaults.ts` bündelt alle Null-Konfigurations-Standards (Region/Sprache ohne Standortberechtigung, ausgewogener Quellenmix, `editionSize`: Kurz 5 / Normal 10 / Ausführlich 20, KI-Modus Standard `Automatisch (privat)`). Jede Story-Karte bietet ein kompaktes „Warum sehe ich das?“-Infofeld.
+- **KI-Fähigkeitsrouter & lokale KI:** Neuer Router (`src/lib/ai/router.ts`) mit klarer Rangfolge (`android-nano` → `chrome-builtin` → `own-endpoint` → `byok-cloud` → `extractive`). Android-Plugin `LocalAI` (`LocalSummary` als Alias) unterstützt Status (`available`/`downloadable`/`downloading`/`unavailable`), Fortschritts-Events, Abbruch und mehrsprachigen Prompt-Pfad für Gemini Nano (`ADR-0001`). Desktop-Chrome nutzt `Summarizer`, `Translator`, `LanguageDetector` und `LanguageModel` mit Streaming, `AbortController`, Klick-only-Download und Deutsch-Fallback-Kette.
+- **Sichere BYOK-Cloud-KI & Eigene Endpunkte:** Per-Anbieter-Zustimmungsdialog mit sofortigem Widerruf (kein Versand ohne Zustimmung), dynamische Modellliste mit Tier-Tags (`Schnell & günstig`, `Ausgewogen`, `Beste Qualität`), Streaming-Vorbereitung mit 60-s-Budget, Proxy-Privacy-Test (kein Logging von Key/Prompt), sowie Ollama-/LM-Studio-Vorlagen mit CORS-Hinweis und Android-LAN-HTTP-Wächter (`ADR-0002`).
+- **Belegte KI-Funktionen & Transparenz-Center:** Lokales Feedback („Ist das falsch? Melden“), „Was ist neu?“-Diff, streng belegte Begriffserklärung („Im Text nicht erklärt“), lokale Ähnlichkeitssuche (TF-IDF), lokale Übersetzung via Chrome Translator, sowie das neue Transparenz-Center („Was passiert mit meinen Daten?“) mit JSON-Export, Cache-Löschen und Komplett-Reset. Entwurf zur KI-Kennzeichnung unter `docs/legal/ENTWURF-KI-KENNZEICHNUNG.md`.
+- **Desktop- & Android-Feinschliff:** Zweispaltige Lesespalte ab `lg:` (~1024 px), `Ctrl/Cmd+K`-Befehlspalette, Tastaturkürzel (`j/k/o/s///?`), Android Predictive Back (`enableOnBackInvokedCallback="true"`) und getrennte Benachrichtigungskanäle (`opennews_followed`, leise `opennews_daily_edition`).
+
+### Behoben
+- CSP `connect-src` in `server.ts` und `scripts/build-pages.mjs` um `http://localhost:*` und `http://127.0.0.1:*` für lokale Ollama-/LM-Studio-Endpunkte ergänzt.
+- WCAG-2.2-AA-Kontraste im Onboarding (Emerald-Datenschutz-Badge, ausgewählte Sprach-/Regions-Badges) und in `HomeFeedList` (Schlagzeilen-Indizes `02–06`) korrigiert.
+
 ## [0.5.0] - 2026-12-27
 
 ### Hinzugefügt

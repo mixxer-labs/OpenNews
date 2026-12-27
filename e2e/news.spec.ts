@@ -228,6 +228,15 @@ test('generates an audio briefing on demand and starts speech', async ({ page })
     localStorage.setItem('opennews_ai_config', JSON.stringify({
       provider: 'google', model: 'gemini-flash-latest', apiKey: 'local-test-fixture', autoSummarize: false,
     }));
+    localStorage.setItem('opennews_ai_consent_v1', JSON.stringify({
+      google: {
+        providerId: 'google',
+        grantedAt: new Date().toISOString(),
+        scope: 'summarize-and-qa',
+        path: 'direct',
+        maxChars: 6000,
+      },
+    }));
     let paused = false;
     Object.defineProperties(window.speechSynthesis, {
       speak: {
