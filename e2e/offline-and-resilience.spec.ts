@@ -9,7 +9,7 @@ const SUBSCRIBED_TEST_SOURCE: NewsSource = {
   name: 'tagesschau.de',
   url: 'https://www.tagesschau.de/xml/rss2/',
   format: 'rss',
-  category: 'Politik',
+  category: 'politics',
   description: 'ARD',
   language: 'de',
   region: 'DE',

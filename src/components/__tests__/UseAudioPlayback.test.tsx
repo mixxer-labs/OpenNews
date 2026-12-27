@@ -16,7 +16,7 @@ function makeTrack(overrides?: Partial<ActiveAudioTrack>): ActiveAudioTrack {
       summary: 'Testepisode.',
       paragraphs: ['Absatz'],
       link: 'https://example.org/ep-435',
-      category: 'Politik',
+      category: 'politics',
       publishedAt: new Date().toISOString(),
       readingTimeMin: 5,
       keywords: ['audio'],

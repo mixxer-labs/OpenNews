@@ -102,7 +102,7 @@ export const DiscoverView: React.FC<DiscoverViewProps> = ({
   const readSet = useMemo(() => new Set(profile.readIds), [profile.readIds]);
   const queueSet = useMemo(() => new Set(readingQueueIds), [readingQueueIds]);
   const [query, setQuery] = useState('');
-  const [category, setCategory] = useState<NewsCategory>('Alle');
+  const [category, setCategory] = useState<NewsCategory>('all');
   const [sourceTab, setSourceTab] = useState<SourceDiscoveryFilter>('discover');
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [moreLimit, setMoreLimit] = useState(12);
@@ -130,7 +130,7 @@ export const DiscoverView: React.FC<DiscoverViewProps> = ({
       if (Math.abs(weightDiff) > 0.25) return weightDiff;
       return (categoryCounts[b] ?? 0) - (categoryCounts[a] ?? 0);
     });
-    return ['Alle', ...rest] as const;
+    return ['all', ...rest] as const;
   }, [profile.topicWeights, categoryCounts]);
 
   const useWorkerDiscover =
@@ -322,7 +322,7 @@ export const DiscoverView: React.FC<DiscoverViewProps> = ({
           </div>
 
           {/* Active Keyword Radar Matches (compact, only when user tracks active keywords) */}
-          {activeRadarMatches.length > 0 && category === 'Alle' && (
+          {activeRadarMatches.length > 0 && category === 'all' && (
             <section aria-labelledby="discover-radar-matches-heading" className="space-y-2.5">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-1.5">
@@ -389,7 +389,7 @@ export const DiscoverView: React.FC<DiscoverViewProps> = ({
             )}
 
             {/* Slim Horizontal Multi-Source Strip ("Gerade viel besprochen") */}
-            {trendingTopics.length > 0 && category === 'Alle' && (
+            {trendingTopics.length > 0 && category === 'all' && (
               <section aria-labelledby="discover-trending-heading" className="space-y-2.5">
                 <div className="flex items-center gap-1.5">
                   <Flame size={15} className="text-[var(--accent)]" aria-hidden="true" />
@@ -472,7 +472,7 @@ export const DiscoverView: React.FC<DiscoverViewProps> = ({
               <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5">
                 <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
                   <h2 id="discover-sources-heading" className="text-sm font-bold tracking-tight text-[var(--ink)]">
-                    {category === 'Alle'
+                    {category === 'all'
                       ? copy.discoverSourcesTitle
                       : copy.discoverSourcesForTopic(categoryLabel(category))}
                   </h2>

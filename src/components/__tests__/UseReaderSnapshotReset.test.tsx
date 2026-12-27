@@ -56,7 +56,7 @@ function makeSource(id: string): NewsSource {
     name: `Source ${id}`,
     url: `https://example.com/${id}.xml`,
     format: 'rss',
-    category: 'Politik',
+    category: 'politics',
     description: `Test feed ${id}`,
     language: 'de',
     subscribed: true,
@@ -76,7 +76,7 @@ function makeArticle(id: string, sourceId = 's1', overrides: Partial<NewsArticle
     summary: `Kurzfassung ${id}.`,
     paragraphs: [`Textabschnitt ${id}.`],
     link: `https://example.com/${id}`,
-    category: 'Politik',
+    category: 'politics',
     publishedAt: new Date(Date.now() - 10 * 60_000).toISOString(),
     readingTimeMin: 2,
     keywords: ['politik', id],
@@ -108,7 +108,7 @@ function renderEngineHarness(initialProps: {
       const checkForAlertRef = useRef<(articles: NewsArticle[]) => void>(() => {});
       return useFeedEngine({
         activeTab: 'home',
-        homeCategory: 'Heute',
+        homeCategory: 'today',
         activeSources: sources,
         sources,
         feedHealth,

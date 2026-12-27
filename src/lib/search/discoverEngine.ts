@@ -84,10 +84,10 @@ export function normalizeDiscoverText(value: string): string {
  * displays accurate tabular numbers.
  */
 export function countDiscoverCategories(articles: readonly NewsArticle[]): Record<string, number> {
-  const counts: Record<string, number> = { Alle: 0 };
+  const counts: Record<string, number> = { all: 0 };
   for (const article of articles) {
     if (isAdvertorial(article)) continue;
-    counts.Alle += 1;
+    counts.all += 1;
     counts[article.category] = (counts[article.category] ?? 0) + 1;
   }
   return counts;
@@ -111,7 +111,7 @@ function matchesDiscoverToken(text: string, words: Set<string>, token: string): 
  */
 export function curateDiscoverFeed(
   articles: readonly NewsArticle[],
-  category: NewsCategory = 'Alle',
+  category: NewsCategory = 'all',
   nowMs: number = Date.now(),
   dislikedIds: readonly string[] = [],
   personalization?: DiscoverPersonalizationOptions,
@@ -119,7 +119,7 @@ export function curateDiscoverFeed(
   const dislikedSet = new Set(dislikedIds);
   const scoped = articles.filter(article => {
     if (isAdvertorial(article) || dislikedSet.has(article.id)) return false;
-    return category === 'Alle' || article.category === category;
+    return category === 'all' || article.category === category;
   });
 
   if (scoped.length === 0) return [];
@@ -247,7 +247,7 @@ export function searchDiscoverArticles(
   const tokens = normalizedQuery.split(/\s+/).filter(Boolean);
   if (tokens.length === 0) return [];
 
-  const { sort = 'relevance', category = 'Alle', mediaOnly = false, nowMs = Date.now(), dislikedIds = [] } = options;
+  const { sort = 'relevance', category = 'all', mediaOnly = false, nowMs = Date.now(), dislikedIds = [] } = options;
   const dislikedSet = new Set(dislikedIds);
   const phraseRe = tokens.length > 1 ? new RegExp(`(?:^|\\s)${escapeRegExp(normalizedQuery)}(?:$|\\s)`) : null;
 
@@ -255,7 +255,7 @@ export function searchDiscoverArticles(
 
   for (const article of articles) {
     if (isAdvertorial(article) || dislikedSet.has(article.id)) continue;
-    if (category !== 'Alle' && article.category !== category) continue;
+    if (category !== 'all' && article.category !== category) continue;
     if (mediaOnly && getArticleMedia(article).length === 0) continue;
 
     const titleNorm = normalizeDiscoverText(article.title);
@@ -368,7 +368,7 @@ export function selectDiscoverSources(
   sources: readonly NewsSource[],
   lang: AppLanguage,
   tab: DiscoverSourceTab = 'discover',
-  category: NewsCategory = 'Alle',
+  category: NewsCategory = 'all',
   limit = 8,
   personalization?: DiscoverPersonalizationOptions,
 ): NewsSource[] {
@@ -388,7 +388,7 @@ export function selectDiscoverSources(
     let s = 0;
     // Huge priority for unsubscribed sources so Discover doesn't just mirror already-active feeds
     if (!source.subscribed) s += 100;
-    if (category !== 'Alle' && source.category === category) s += 45;
+    if (category !== 'all' && source.category === category) s += 45;
     const srcRegion = normalizeRegionCode(source.region);
     if (tab === 'discover') {
       if (userRegion && userRegion !== 'INT' && srcRegion === userRegion) s += 20;

@@ -8,7 +8,7 @@ import { SourceIcon } from './SourceIcon';
 export interface SourceEditDraft {
   name: string;
   url: string;
-  category: Exclude<NewsCategory, 'Alle' | 'Für dich'>;
+  category: Exclude<NewsCategory, 'all' | 'for-you'>;
 }
 
 export function SourceCard({
@@ -181,7 +181,7 @@ export function SourceCard({
             onChange={event =>
               onChangeDraft({
                 ...editDraft,
-                category: event.target.value as Exclude<NewsCategory, 'Alle' | 'Für dich'>,
+                category: event.target.value as Exclude<NewsCategory, 'all' | 'for-you'>,
               })
             }
             aria-label={t('sourcesCatAll')}

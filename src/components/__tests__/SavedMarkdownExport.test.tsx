@@ -17,7 +17,7 @@ const sampleBookmark: NewsArticle = {
   summary: 'Summary',
   paragraphs: ['Body'],
   link: 'https://example.org/article-1',
-  category: 'Politik',
+  category: 'politics',
   publishedAt: '2026-12-20T09:30:00Z',
   readingTimeMin: 4,
   keywords: ['politik'],

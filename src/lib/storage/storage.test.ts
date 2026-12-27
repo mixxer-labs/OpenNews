@@ -110,7 +110,7 @@ describe('storage, migrations, and backups', () => {
         name: 'Tagesschau',
         url: 'https://www.tagesschau.de/xml/rss2/',
         format: 'rss',
-        category: 'Politik',
+        category: 'politics',
         description: '',
         language: 'de',
         region: 'DE',
@@ -142,7 +142,7 @@ describe('storage, migrations, and backups', () => {
           summary: '',
           paragraphs: [],
           link: 'https://www.tagesschau.de/a1',
-          category: 'Politik',
+          category: 'politics',
           publishedAt: '2026-11-26T10:00:00Z',
           readingTimeMin: 2,
           keywords: [],
@@ -164,7 +164,7 @@ describe('storage, migrations, and backups', () => {
       name: 'Science Custom',
       url: 'https://science.example.org/feed.xml',
       format: 'atom' as const,
-      category: 'Wissenschaft' as const,
+      category: 'science' as const,
       description: 'Custom science feed',
       language: 'en' as const,
       region: 'UK',
@@ -178,10 +178,10 @@ describe('storage, migrations, and backups', () => {
       dislikedIds: ['d1'],
       bookmarkedIds: ['b1'],
       readIds: ['a1', 'b1'],
-      topicWeights: { Wissenschaft: 2.5 },
+      topicWeights: { science: 2.5 },
       sourceWeights: { 'custom-science': 1.8 },
       keywordWeights: { quantum: 1.2 },
-      readingSecondsByTopic: { Wissenschaft: 180 },
+      readingSecondsByTopic: { science: 180 },
       readingSecondsBySource: { 'custom-science': 180 },
       totalReadingSeconds: 180,
       weightsUpdatedAt: 1700000000000,
@@ -198,7 +198,7 @@ describe('storage, migrations, and backups', () => {
         paragraphs: ['Paragraph one with full content.', 'Paragraph two with methods.'],
         link: 'https://science.example.org/articles/1',
         author: 'Dr. Ada',
-        category: 'Wissenschaft' as const,
+        category: 'science' as const,
         publishedAt: '2026-11-26T10:00:00Z',
         readingTimeMin: 4,
         imageUrl: 'https://science.example.org/img.jpg',
@@ -225,9 +225,9 @@ describe('storage, migrations, and backups', () => {
         hideMedia: true,
         textScale: 'large',
         motion: 'reduced',
-        home: 'Für dich',
+        home: 'for-you',
         retention: '14',
-        topics: ['Wissenschaft'],
+        topics: ['science'],
         fullTextSourceIds: ['custom-science'],
       },
       radioFavorites: ['dlf'],
@@ -239,11 +239,11 @@ describe('storage, migrations, and backups', () => {
 
     const parsed = parseDeviceBackup(backup);
     assert.equal(parsed.version, 3);
-    assert.equal(parsed.sources[0].category, 'Wissenschaft');
+    assert.equal(parsed.sources[0].category, 'science');
     assert.equal(parsed.sources[0].language, 'en');
     assert.equal(parsed.sources[0].region, 'UK');
     assert.equal(parsed.sources[0].accentColor, '#10B981');
-    assert.deepEqual(parsed.profile.topicWeights, { Wissenschaft: 2.5 });
+    assert.deepEqual(parsed.profile.topicWeights, { science: 2.5 });
     assert.deepEqual(parsed.profile.readIds, ['a1', 'b1']);
     assert.equal(parsed.bookmarks[0].summary, 'Detailed summary of the experiment.');
     assert.deepEqual(parsed.bookmarks[0].paragraphs, ['Paragraph one with full content.', 'Paragraph two with methods.']);
@@ -278,7 +278,7 @@ describe('storage, migrations, and backups', () => {
         name: 'Mein Feed',
         url: 'https://feed.example.org/rss.xml',
         format: 'rss',
-        category: 'Technologie',
+        category: 'technology',
         description: 'Eigener Feed',
         language: 'de',
         shortCode: 'MF',
@@ -299,7 +299,7 @@ describe('storage, migrations, and backups', () => {
         autoTranslate: true,
         backgroundPlayback: true,
         audioSpeed: 1.25,
-        notifications: { enabled: true, breakingOnly: false, topics: ['Politik'], from: '07:00', until: '22:00', intervalMinutes: 30 },
+        notifications: { enabled: true, breakingOnly: false, topics: ['politics'], from: '07:00', until: '22:00', intervalMinutes: 30 },
         briefing: { enabled: true, time: '06:45' },
         androidAuto: { mode: 'subscribed_only', autoplayQueue: false, showLiveRadio: true, directFeedRefresh: false, wifiPrebuffer: false },
         radioPlayCounts: { dlf: 12 },
@@ -311,7 +311,7 @@ describe('storage, migrations, and backups', () => {
         readArticles: [{
           id: 'h1', sourceId: 'x', sourceName: 'X', sourceShortCode: 'X', sourceColor: '#111111',
           title: 'Verlauf', summary: '', paragraphs: [], link: 'https://x.example.org/1',
-          category: 'Gesellschaft', publishedAt: '2026-11-26T10:00:00Z', readingTimeMin: 3, keywords: [],
+          category: 'society', publishedAt: '2026-11-26T10:00:00Z', readingTimeMin: 3, keywords: [],
         }],
       },
     );
@@ -378,7 +378,7 @@ describe('storage, migrations, and backups', () => {
     const parsed = parseDeviceBackup(legacyBackup);
     assert.equal(parsed.preferences?.compactMode, true);
     assert.equal(parsed.preferences?.textScale, 'large');
-    assert.deepEqual(parsed.preferences?.topics, ['Politik']);
+    assert.deepEqual(parsed.preferences?.topics, ['politics']);
     const rawPrefs = parsed.preferences as unknown as Record<string, unknown>;
     for (const deadKey of ['accent', 'glass', 'corners', 'cards', 'edition', 'sourcePresetApplied', 'hero', 'images']) {
       assert.equal(deadKey in rawPrefs, false, `Dead key "${deadKey}" should be stripped from imported backup`);
@@ -519,16 +519,16 @@ describe('storage, migrations, and backups', () => {
     }));
 
     const version = runStorageMigrations(local, null, { isNative: false });
-    assert.equal(version, 5);
-    assert.equal(local.getItem(STORAGE_SCHEMA_KEY), '5');
+    assert.equal(version, STORAGE_SCHEMA_VERSION);
+    assert.equal(local.getItem(STORAGE_SCHEMA_KEY), String(STORAGE_SCHEMA_VERSION));
 
     const migrated = JSON.parse(local.getItem('opennews_preferences') || '{}') as Record<string, unknown>;
-    assert.equal(migrated.home, 'Neueste');
+    assert.equal(migrated.home, 'latest');
     assert.equal(migrated.retention, '14');
     assert.equal(migrated.region, 'AT');
     assert.equal(migrated.compactMode, true);
     assert.equal(migrated.textScale, 'large');
-    assert.deepEqual(migrated.topics, ['Politik', 'Technologie']);
+    assert.deepEqual(migrated.topics, ['politics', 'technology']);
     assert.deepEqual(migrated.fullTextSourceIds, ['derstandard']);
     assert.deepEqual(migrated.preferredFormats, ['text', 'video', 'radio']);
 
@@ -805,5 +805,60 @@ describe('sharded IndexedDB article storage', () => {
     const partial = await readShardedArticles(partialKv, CACHED_ARTICLES_KEY);
     assert.equal(partial.found, true);
     assert.deepEqual(partial.articles, [healthy]);
+  });
+
+  it('migrates v5 German tab/category IDs across storage keys and v0.4.1 backups', () => {
+    const { storage: local } = createQuotaStorage(0);
+    local.setItem(STORAGE_SCHEMA_KEY, '5');
+    local.setItem('opennews_preferences', JSON.stringify({ home: 'Für dich', topics: ['Politik', 'Wirtschaft'] }));
+    local.setItem('opennews_profile', JSON.stringify({
+      topicWeights: { Politik: 2, politics: 3, Europa: 1 },
+      readingSecondsByTopic: { Politik: 40, politics: 20 },
+    }));
+    local.setItem('opennews_notifications', JSON.stringify({ enabled: true, breakingOnly: false, topics: ['Technologie'] }));
+    local.setItem('opennews_smart_feeds', JSON.stringify([{ id: 'sf-1', name: 'Test', categories: ['Kultur'] }]));
+    local.setItem('opennews_sources', JSON.stringify([{ id: 's1', name: 'S', url: 'https://example.org/rss', category: 'Politik' }]));
+    local.setItem('opennews_saved_articles', JSON.stringify({ a1: { id: 'a1', category: 'Wissenschaft' } }));
+    local.setItem('opennews_read_articles', JSON.stringify([{ id: 'a2', category: 'Sport' }]));
+
+    const nextVer = runStorageMigrations(local, null, { isNative: false });
+    assert.equal(nextVer, STORAGE_SCHEMA_VERSION);
+    assert.deepEqual(JSON.parse(local.getItem('opennews_preferences') || '{}'), {
+      home: 'for-you',
+      topics: ['politics', 'economy'],
+    });
+    assert.deepEqual(JSON.parse(local.getItem('opennews_profile') || '{}'), {
+      topicWeights: { politics: 3, europe: 1 },
+      readingSecondsByTopic: { politics: 60 },
+    });
+    assert.deepEqual(JSON.parse(local.getItem('opennews_notifications') || '{}').topics, ['technology']);
+    assert.deepEqual(JSON.parse(local.getItem('opennews_smart_feeds') || '[]')[0].categories, ['culture']);
+    assert.equal(JSON.parse(local.getItem('opennews_sources') || '[]')[0].category, 'politics');
+    assert.equal(JSON.parse(local.getItem('opennews_saved_articles') || '{}').a1.category, 'science');
+    assert.equal(JSON.parse(local.getItem('opennews_read_articles') || '[]')[0].category, 'sport');
+
+    const legacyBackup = parseDeviceBackup(JSON.stringify({
+      version: 3,
+      app: 'OpenNews',
+      kind: 'opennews-profile',
+      sources: '<opml><body><outline text="Legacy" xmlUrl="https://legacy.example.org/rss" category="Politik"/></body></opml>',
+      reactions: { likedIds: [], dislikedIds: [], bookmarkedIds: ['b1'] },
+      bookmarks: [{
+        id: 'b1',
+        title: 'Legacy Bookmark',
+        link: 'https://legacy.example.org/1',
+        sourceName: 'Legacy',
+        category: 'Wirtschaft',
+        publishedAt: '2026-12-01T10:00:00Z',
+      }],
+      preferences: { home: 'Für dich', topics: ['Technologie', 'Europa'] },
+      profile: { topicWeights: { Politik: 1.5 }, readingSecondsByTopic: { Wirtschaft: 90 } },
+    }));
+    assert.equal(legacyBackup.sources[0].category, 'politics');
+    assert.equal(legacyBackup.bookmarks[0].category, 'economy');
+    assert.equal(legacyBackup.preferences?.home, 'for-you');
+    assert.deepEqual(legacyBackup.preferences?.topics, ['technology', 'europe']);
+    assert.deepEqual(legacyBackup.profile.topicWeights, { politics: 1.5 });
+    assert.deepEqual(legacyBackup.profile.readingSecondsByTopic, { economy: 90 });
   });
 });

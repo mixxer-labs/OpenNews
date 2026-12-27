@@ -33,7 +33,7 @@ const source = (overrides: Partial<NewsSource> = {}): NewsSource => ({
   name: 'Tagesschau',
   url: 'https://www.tagesschau.de/xml/rss2/',
   format: 'rss',
-  category: 'Politik',
+  category: 'politics',
   description: '',
   language: 'de',
   region: 'DE',
@@ -113,7 +113,7 @@ describe('device sync without cloud', () => {
     const article = {
       id: 'b1', sourceId: 'ts', sourceName: 'Tagesschau', sourceShortCode: 'TS', sourceColor: '#003366',
       title: 'Artikel', summary: '', paragraphs: [], link: 'https://www.tagesschau.de/a1',
-      category: 'Politik' as const, publishedAt: '2026-11-26T10:00:00Z', readingTimeMin: 2, keywords: [],
+      category: 'politics' as const, publishedAt: '2026-11-26T10:00:00Z', readingTimeMin: 2, keywords: [],
     };
     const withBookmark = buildLocalSyncDocument(
       { ...stateA, bookmarks: [article], profile: { ...stateA.profile, bookmarkedIds: ['b1'] } },
@@ -368,7 +368,7 @@ describe('device sync without cloud', () => {
     const docA = buildLocalSyncDocument(
       {
         ...stateA,
-        profile: { ...stateA.profile, topicWeights: { Politik: 2 } },
+        profile: { ...stateA.profile, topicWeights: { politics: 2 } },
       },
       ledgerA,
       3000,
@@ -390,8 +390,8 @@ describe('device sync without cloud', () => {
     assert.equal(parsedLegacy.weights.weightEntries, undefined);
 
     const merged = mergeSyncDocuments(docA, parsedLegacy, 4000).document;
-    assert.equal(merged.weights.topicWeights.Politik, 2);
-    assert.equal(merged.weights.topicWeights.Sport, 4);
+    assert.equal(merged.weights.topicWeights.politics, 2);
+    assert.equal(merged.weights.topicWeights.sport, 4);
 
     // Ein Reset auf Gerät A verwirft auch Legacy-Gewichte mit älterem exportedAt
     const resetA = buildLocalSyncDocument(
@@ -415,7 +415,7 @@ describe('device sync without cloud', () => {
       paragraphs: [`Absatz ${id}`],
       contentHtml: '<p>raw html</p>',
       link: `https://www.tagesschau.de/${id}`,
-      category: 'Politik',
+      category: 'politics',
       publishedAt: new Date(Date.UTC(2026, 10, 1) + dayOffset * 60_000).toISOString(),
       readingTimeMin: 4,
       keywords: ['politik'],
@@ -819,5 +819,27 @@ describe('device sync without cloud', () => {
       setSyncHttpTransportForTests(null);
       globalThis.fetch = originalFetch;
     }
+  });
+
+  it('normalizes legacy German categories and home tabs in incoming sync documents', () => {
+    const { docA } = twoDeviceDocs();
+    const legacyRaw = JSON.parse(JSON.stringify(docA)) as Record<string, unknown>;
+    const sections = legacyRaw.sections as Record<string, { value: Record<string, unknown> }>;
+    sections.preferences.value.home = 'Für dich';
+    sections.preferences.value.topics = ['Politik', 'Wissenschaft'];
+    const sources = legacyRaw.sources as Record<string, { value: Record<string, unknown> }>;
+    const firstSourceKey = Object.keys(sources)[0];
+    sources[firstSourceKey].value.category = 'Politik';
+    const weights = legacyRaw.weights as Record<string, unknown>;
+    weights.topicWeights = { Politik: 2.5, Wirtschaft: 1.0 };
+    weights.readingSecondsByTopic = { Politik: 120, politics: 30 };
+
+    const parsed = parseSyncDocument(JSON.stringify(legacyRaw));
+    assert.ok(parsed);
+    assert.equal(parsed.sections.preferences?.value.home, 'for-you');
+    assert.deepEqual(parsed.sections.preferences?.value.topics, ['politics', 'science']);
+    assert.equal(parsed.sources[firstSourceKey].value?.category, 'politics');
+    assert.deepEqual(parsed.weights.topicWeights, { politics: 2.5, economy: 1.0 });
+    assert.deepEqual(parsed.weights.readingSecondsByTopic, { politics: 150 });
   });
 });

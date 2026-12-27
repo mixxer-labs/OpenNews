@@ -176,7 +176,7 @@ export function computeDiscoverData(
   for (const cluster of clusters) {
     const scopedReports = cluster.reports.filter((article) => {
       if (isAdvertorial(article) || dislikedSet.has(article.id)) return false;
-      return category === 'Alle' || article.category === category;
+      return category === 'all' || article.category === category;
     });
     if (scopedReports.length === 0) continue;
 

@@ -1,4 +1,5 @@
 import { DEFAULT_PREFERENCES, resolveHomeTab, resolveRetention, type AppPreferences } from './preferences';
+import { migrateCategoryList, resolveArticleCategoryId } from './idMigrations';
 import { resolveContentLanguages, resolvePreferredFormats, resolveUserRegion } from '../i18n/regionFormat';
 import type {
   AIProviderConfig,
@@ -6,7 +7,6 @@ import type {
   FeedFormat,
   MediaAttachment,
   NewsArticle,
-  NewsCategory,
   NewsSource,
   NotificationSettings,
   ReaderFontFamily,
@@ -26,9 +26,6 @@ export interface ReaderBackupSettings {
 export type AiBackupSettings = Omit<AIProviderConfig, 'apiKey'>;
 export type TtsBackupSettings = Omit<TTSProviderConfig, 'apiKey'>;
 
-const VALID_CATEGORIES = new Set<Exclude<NewsCategory, 'Alle' | 'Für dich'>>([
-  'Politik', 'Wirtschaft', 'Technologie', 'Wissenschaft', 'Europa', 'Gesellschaft', 'Kultur', 'Sport',
-]);
 const VALID_LANGUAGES = new Set<AppLanguage>(['de', 'en', 'fr', 'es', 'it', 'pt']);
 const VALID_FORMATS = new Set<FeedFormat>(['rss', 'atom', 'json', 'opendata', 'podcast']);
 const VALID_AI_PROVIDERS = new Set(['google', 'openai', 'anthropic', 'mistral', 'custom', 'device']);
@@ -94,9 +91,7 @@ export function sanitizeBookmark(item: unknown): NewsArticle {
   if (!isPlainObject(item) || typeof item.id !== 'string' || typeof item.link !== 'string' || typeof item.title !== 'string' || typeof item.sourceName !== 'string' || !isHttpUrl(item.link)) {
     throw new Error('Ungültige Lesezeichen.');
   }
-  const category = typeof item.category === 'string' && VALID_CATEGORIES.has(item.category as Exclude<NewsCategory, 'Alle' | 'Für dich'>)
-    ? (item.category as Exclude<NewsCategory, 'Alle' | 'Für dich'>)
-    : 'Gesellschaft';
+  const category = resolveArticleCategoryId(item.category, 'society');
 
   const paragraphs = Array.isArray(item.paragraphs)
     ? item.paragraphs.filter((p): p is string => typeof p === 'string').slice(0, 60)
@@ -160,9 +155,7 @@ export function sanitizeCustomSourceMeta(raw: unknown): NewsSource[] {
   const list: NewsSource[] = [];
   for (const item of raw) {
     if (!isPlainObject(item) || typeof item.url !== 'string' || !isHttpUrl(item.url) || typeof item.name !== 'string') continue;
-    const category = typeof item.category === 'string' && VALID_CATEGORIES.has(item.category as Exclude<NewsCategory, 'Alle' | 'Für dich'>)
-      ? (item.category as Exclude<NewsCategory, 'Alle' | 'Für dich'>)
-      : 'Gesellschaft';
+    const category = resolveArticleCategoryId(item.category, 'society');
     const language = typeof item.language === 'string' && VALID_LANGUAGES.has(item.language as AppLanguage)
       ? (item.language as AppLanguage)
       : 'de';
@@ -233,9 +226,7 @@ export function sanitizePreferences(raw: unknown): AppPreferences | undefined {
     ...(typeof raw.haptics === 'boolean' && { haptics: raw.haptics }),
     home: resolveHomeTab(raw.home),
     retention: resolveRetention(raw.retention),
-    topics: sanitizeStringArray(raw.topics, 40, 20).filter((t): t is NewsCategory =>
-      VALID_CATEGORIES.has(t as Exclude<NewsCategory, 'Alle' | 'Für dich'>),
-    ),
+    topics: migrateCategoryList(sanitizeStringArray(raw.topics, 40, 20)),
     fullTextSourceIds: sanitizeStringArray(raw.fullTextSourceIds, 300, 500),
     ...(Array.isArray(raw.fullTextDisabledSourceIds) && {
       fullTextDisabledSourceIds: sanitizeStringArray(raw.fullTextDisabledSourceIds, 300, 500),
@@ -373,8 +364,7 @@ export function sanitizeNotifications(raw: unknown): NotificationSettings | unde
   return {
     enabled: raw.enabled === true,
     breakingOnly: raw.breakingOnly === true,
-    topics: sanitizeStringArray(raw.topics, 40, 20).filter((t): t is NewsCategory =>
-      VALID_CATEGORIES.has(t as Exclude<NewsCategory, 'Alle' | 'Für dich'>)),
+    topics: migrateCategoryList(sanitizeStringArray(raw.topics, 40, 20)),
     ...(timeValue(raw.from) && { from: timeValue(raw.from) }),
     ...(timeValue(raw.until) && { until: timeValue(raw.until) }),
     ...(interval === 15 || interval === 30 || interval === 60 ? { intervalMinutes: interval } : {}),

@@ -146,9 +146,9 @@ function AppContent({ prefs }: { prefs: ReturnType<typeof usePreferences> }) {
   bridgeRefs.current.getClusterReportIds = id => {
     const pools = [
       feeds.readerFeedSnapshot,
-      feeds.homeSections.Heute,
-      feeds.homeSections['Für dich'],
-      feeds.homeSections.Neueste,
+      feeds.homeSections.today,
+      feeds.homeSections['for-you'],
+      feeds.homeSections.latest,
     ];
     for (const pool of pools) {
       const story = pool?.find(item => item.lead.id === id || item.reports.some(report => report.id === id));
@@ -202,7 +202,7 @@ function AppContent({ prefs }: { prefs: ReturnType<typeof usePreferences> }) {
   const backup = useBackupRestore(snapshotController);
   const offlinePack = useOfflinePack({
     onboarded: prefs.onboarded, cachedStorageReady: feeds.cachedStorageReady, isLoadingFeeds: feeds.isLoadingFeeds,
-    todayStories: feeds.homeSections.Heute, allArticles: feeds.allArticles, savedArticles: feeds.savedArticles,
+    todayStories: feeds.homeSections.today, allArticles: feeds.allArticles, savedArticles: feeds.savedArticles,
     readingQueueIds: reader.readingQueueIds, readIds: personalization.normalizedProfile.readIds,
     fullTextSourceIds: prefs.preferences.fullTextSourceIds, autoOfflinePreload: Boolean(prefs.preferences.autoOfflinePreload),
   });

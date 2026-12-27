@@ -8,7 +8,7 @@ const now = Date.parse('2026-12-02T12:00:00Z');
 function makeArticle(
   id: string,
   daysAgo: number,
-  category: NewsArticle['category'] = 'Politik',
+  category: NewsArticle['category'] = 'politics',
   sourceId = 'src-1',
   sourceName = 'Tagesschau',
 ): NewsArticle {
@@ -36,9 +36,9 @@ test('reviewWeek computes Monday date key for ISO week grouping', () => {
 test('selectWeeklyArticles includes read, bookmarked, and liked articles within 7 days and prioritizes likes/saves', () => {
   const articles = [
     makeArticle('old-like', 9),
-    makeArticle('read-only', 1, 'Technologie', 'heise', 'heise online'),
-    makeArticle('saved-only', 2, 'Wirtschaft', 'hb', 'Handelsblatt'),
-    makeArticle('liked-only', 3, 'Politik', 'ts', 'Tagesschau'),
+    makeArticle('read-only', 1, 'technology', 'heise', 'heise online'),
+    makeArticle('saved-only', 2, 'economy', 'hb', 'Handelsblatt'),
+    makeArticle('liked-only', 3, 'politics', 'ts', 'Tagesschau'),
     makeArticle('ignored', 1),
   ];
   const picks = selectWeeklyArticles(
@@ -58,9 +58,9 @@ test('selectWeeklyArticles includes read, bookmarked, and liked articles within 
 
 test('buildLocalWeeklyReview summarizes topics, sources, and clickable highlights without Cloud AI', () => {
   const articles = [
-    makeArticle('a1', 1, 'Technologie', 'heise', 'heise online'),
-    makeArticle('a2', 2, 'Technologie', 'heise', 'heise online'),
-    makeArticle('a3', 1, 'Politik', 'ts', 'Tagesschau'),
+    makeArticle('a1', 1, 'technology', 'heise', 'heise online'),
+    makeArticle('a2', 2, 'technology', 'heise', 'heise online'),
+    makeArticle('a3', 1, 'politics', 'ts', 'Tagesschau'),
   ];
   const summary = buildLocalWeeklyReview(
     articles,
@@ -75,7 +75,7 @@ test('buildLocalWeeklyReview summarizes topics, sources, and clickable highlight
   assert.equal(summary.likedCount, 1);
   assert.equal(summary.savedCount, 1);
   assert.equal(summary.readCount, 3);
-  assert.deepEqual(summary.topTopics[0], { topic: 'Technologie', count: 2 });
+  assert.deepEqual(summary.topTopics[0], { topic: 'technology', count: 2 });
   assert.deepEqual(summary.topSources[0], { sourceId: 'heise', sourceName: 'heise online', count: 2 });
   assert.equal(summary.highlights.length, 3);
 });

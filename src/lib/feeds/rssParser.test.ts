@@ -17,7 +17,7 @@ const mockSource: NewsSource = {
   name: 'Tagesschau',
   url: 'https://www.tagesschau.de/xml/rss2/',
   format: 'rss',
-  category: 'Politik',
+  category: 'politics',
   description: 'Test',
   language: 'de',
   subscribed: true,
@@ -45,7 +45,7 @@ test('parses RSS 2.0 XML with media:content image and German entities', () => {
   assert.equal(articles.length, 1);
   assert.equal(articles[0].title, 'Bundestag beschließt & reformiert Energiegesetz');
   assert.equal(articles[0].imageUrl, 'https://www.tagesschau.de/image/101.jpg');
-  assert.equal(articles[0].category, 'Politik');
+  assert.equal(articles[0].category, 'politics');
   assert.ok(articles[0].summary.includes('wichtigen Informationen'));
 });
 
@@ -63,11 +63,11 @@ test('parses Atom 1.0 feed with link enclosure video', () => {
     </entry>
   </feed>`;
 
-  const atomSource: NewsSource = { ...mockSource, id: 'heise', name: 'heise online', format: 'atom', category: 'Technologie' };
+  const atomSource: NewsSource = { ...mockSource, id: 'heise', name: 'heise online', format: 'atom', category: 'technology' };
   const articles = parseFeedPayload(atom, atomSource);
   assert.equal(articles.length, 1);
   assert.equal(articles[0].videoUrl, 'https://www.heise.de/video/demo.mp4');
-  assert.equal(articles[0].category, 'Technologie');
+  assert.equal(articles[0].category, 'technology');
 });
 
 test('parses JSON Feed 1.1 payload', () => {
@@ -86,7 +86,7 @@ test('parses JSON Feed 1.1 payload', () => {
     ],
   });
 
-  const hnSource: NewsSource = { ...mockSource, id: 'hackernews', name: 'Hacker News', format: 'json', category: 'Technologie', language: 'en' };
+  const hnSource: NewsSource = { ...mockSource, id: 'hackernews', name: 'Hacker News', format: 'json', category: 'technology', language: 'en' };
   const articles = parseFeedPayload(jsonFeed, hnSource);
   assert.equal(articles.length, 1);
   assert.equal(articles[0].title, 'Local AI on Smartphones');
@@ -184,9 +184,9 @@ test('parses the thumbnail, description and portrait link from a YouTube channel
 });
 
 test('prefers a known publisher section and recognizes political titles about athletes', () => {
-  assert.equal(inferCategory([{ '#text': 'Sport' }], 'Verein bittet Minister um Unterstützung', '', 'Gesellschaft'), 'Sport');
-  assert.equal(inferCategory(undefined, 'Steinmeier-Nachfolge: AfD nominiert Fußballer', 'Der ehemalige Spieler war in der Bundesliga.', 'Gesellschaft'), 'Politik');
-  assert.equal(inferCategory('International', 'Tanker kollidiert bei New Orleans', '', 'Europa'), 'Europa');
+  assert.equal(inferCategory([{ '#text': 'sport' }], 'Verein bittet Minister um Unterstützung', '', 'society'), 'sport');
+  assert.equal(inferCategory(undefined, 'Steinmeier-Nachfolge: AfD nominiert Fußballer', 'Der ehemalige Spieler war in der Bundesliga.', 'society'), 'politics');
+  assert.equal(inferCategory('International', 'Tanker kollidiert bei New Orleans', '', 'europe'), 'europe');
 });
 
 test('strips tracking pixels, 1x1 images, unsafe links and decodes editorial HTML entities', () => {
@@ -209,20 +209,20 @@ test('strips tracking pixels, 1x1 images, unsafe links and decodes editorial HTM
 
 test('prioritizes headline topic over summary mentions and handles German compounds and Sport vs Europa', () => {
   assert.equal(
-    inferCategory(undefined, 'In Zagreb dabei - WM-Star Doué vorm Comeback', 'In der Europa League spielt der Klub wieder groß auf.', 'Gesellschaft'),
-    'Sport',
+    inferCategory(undefined, 'In Zagreb dabei - WM-Star Doué vorm Comeback', 'In der Europa League spielt der Klub wieder groß auf.', 'society'),
+    'sport',
   );
   assert.equal(
-    inferCategory(undefined, 'Arbeitsmarktpolitik: Warum der Weg zu mehr Tarifverträgen so schwierig ist', 'Eine neue Studie untersucht Löhne.', 'Wirtschaft'),
-    'Politik',
+    inferCategory(undefined, 'Arbeitsmarktpolitik: Warum der Weg zu mehr Tarifverträgen so schwierig ist', 'Eine neue Studie untersucht Löhne.', 'economy'),
+    'politics',
   );
   assert.equal(
-    inferCategory(undefined, 'Ohne den modernen Homo sapiens wären Neandertaler wohl nicht ausgestorben', 'Vor 40.000 Jahren lebten sie in Europa.', 'Gesellschaft'),
-    'Wissenschaft',
+    inferCategory(undefined, 'Ohne den modernen Homo sapiens wären Neandertaler wohl nicht ausgestorben', 'Vor 40.000 Jahren lebten sie in Europa.', 'society'),
+    'science',
   );
   assert.equal(
-    inferCategory(undefined, 'Sturmwarnung: Muss die Thanksgiving-Parade in New York auf ihre Riesenballons verzichten?', '', 'Wirtschaft'),
-    'Gesellschaft',
+    inferCategory(undefined, 'Sturmwarnung: Muss die Thanksgiving-Parade in New York auf ihre Riesenballons verzichten?', '', 'economy'),
+    'society',
   );
 });
 
@@ -356,23 +356,23 @@ test('extractKeywords filters FR/ES/IT/PT stopwords and inferCategory handles mu
   const esKeywords = extractKeywords('Acuerdo climático para Europa', 'Como pero sobre energía limpia');
   assert.ok(!esKeywords.includes('para') && !esKeywords.includes('como') && !esKeywords.includes('pero'));
 
-  assert.equal(inferCategory('Économie', 'Croissance en hausse', '', 'Politik'), 'Wirtschaft');
-  assert.equal(inferCategory('Deportes', 'Partido decisivo', '', 'Politik'), 'Sport');
-  assert.equal(inferCategory('', 'Euro 2028 Qualifikation startet im Herbst', 'Fußball-Teams bereiten sich vor', 'Politik'), 'Sport');
+  assert.equal(inferCategory('Économie', 'Croissance en hausse', '', 'politics'), 'economy');
+  assert.equal(inferCategory('Deportes', 'Partido decisivo', '', 'politics'), 'sport');
+  assert.equal(inferCategory('', 'Euro 2028 Qualifikation startet im Herbst', 'Fußball-Teams bereiten sich vor', 'politics'), 'sport');
 });
 
 test('classifies Datenleck as Technologie, Bürgermeisterwahl as Politik, and strips invisible text artifacts', () => {
   assert.equal(
-    inferCategory('', 'Massives Datenleck bei Cloud-Anbieter betrifft Millionen Konten', 'Sicherheitsforscher warnen vor Phishing', 'Wirtschaft'),
-    'Technologie',
+    inferCategory('', 'Massives Datenleck bei Cloud-Anbieter betrifft Millionen Konten', 'Sicherheitsforscher warnen vor Phishing', 'economy'),
+    'technology',
   );
   assert.equal(
-    inferCategory('', 'Stichwahl bei der Bürgermeisterwahl in München entschieden', 'Hohe Wahlbeteiligung am Sonntag', 'Kultur'),
-    'Politik',
+    inferCategory('', 'Stichwahl bei der Bürgermeisterwahl in München entschieden', 'Hohe Wahlbeteiligung am Sonntag', 'culture'),
+    'politics',
   );
   assert.equal(
-    inferCategory('', 'Claude Duet startet in 153 Ländern, Europa muss noch warten', 'Neues KI-Angebot startet weltweit', 'Technologie'),
-    'Technologie',
+    inferCategory('', 'Claude Duet startet in 153 Ländern, Europa muss noch warten', 'Neues KI-Angebot startet weltweit', 'technology'),
+    'technology',
   );
   assert.equal(
     stripHtml('<p>[AUDIO] Ge\u00adsetz\u200b zur Reform , jetzt aktiv .</p>'),

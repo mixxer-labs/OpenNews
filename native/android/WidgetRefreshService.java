@@ -689,7 +689,7 @@ public class WidgetRefreshService extends JobService {
             if (imageUrl != null && !imageUrl.isEmpty() && isSafeWebUrl(imageUrl)) {
                 obj.put("imageUrl", imageUrl);
             }
-            obj.put("category", source.optString("category", "Politik"));
+            obj.put("category", source.optString("category", "politics"));
             obj.put("publishedAt", isoDate);
             obj.put("readingTimeMin", 2);
             obj.put("keywords", new JSONArray());

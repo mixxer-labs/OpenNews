@@ -225,10 +225,15 @@ final class WidgetFeed {
 
     private static int illustration(String category) {
         switch (category) {
+            case "politics":
             case "Politik": return R.drawable.widget_politik;
+            case "europe":
             case "Europa": return R.drawable.widget_europa;
+            case "technology":
             case "Technologie": return R.drawable.widget_technologie;
+            case "science":
             case "Wissenschaft": return R.drawable.widget_wissenschaft;
+            case "economy":
             case "Wirtschaft": return R.drawable.widget_wirtschaft;
             default: return 0;
         }

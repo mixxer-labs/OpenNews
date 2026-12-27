@@ -14,7 +14,7 @@ function makeArticle(overrides: Partial<NewsArticle>): NewsArticle {
     summary: overrides.summary ?? '',
     paragraphs: [],
     link: overrides.link ?? `https://example.org/${overrides.id ?? 'item'}`,
-    category: overrides.category ?? 'Politik',
+    category: overrides.category ?? 'politics',
     publishedAt: overrides.publishedAt ?? '2026-11-20T10:00:00Z',
     readingTimeMin: 2,
     keywords: overrides.keywords ?? [],
@@ -27,7 +27,7 @@ test('findRelatedMediaForArticle links an article to videos and podcasts coverin
     id: 'art-1',
     title: 'Klimakonferenz in Belém einigt sich auf Finanzierungsplan für Klimaschutz',
     summary: 'Delegierte beschließen neue Hilfen für den Ausbau erneuerbarer Energien.',
-    category: 'Politik',
+    category: 'politics',
   });
 
   const mediaPool = [
@@ -36,21 +36,21 @@ test('findRelatedMediaForArticle links an article to videos and podcasts coverin
       title: 'Klimakonferenz Belém: Was der neue Finanzierungsplan bedeutet',
       youtubeId: 'abc12345678',
       link: 'https://www.youtube.com/shorts/abc12345678',
-      category: 'Politik',
+      category: 'politics',
     }),
     makeArticle({
       id: 'pod-1',
       title: 'Podcast: Einordnung zum Klimaschutz und der Klimakonferenz',
       audioUrl: 'https://example.org/ep1.mp3',
       link: 'https://example.org/ep1',
-      category: 'Politik',
+      category: 'politics',
     }),
     makeArticle({
       id: 'vid-unrelated',
       title: 'Champions League Highlights vom Mittwochabend',
       youtubeId: 'zzz99999999',
       link: 'https://www.youtube.com/watch?v=zzz99999999',
-      category: 'Sport',
+      category: 'sport',
     }),
   ];
 

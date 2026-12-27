@@ -10,7 +10,7 @@ const sources: NewsSource[] = [{
   name: 'tagesschau.de',
   url: 'https://www.tagesschau.de/api2/news/all/rss',
   format: 'rss',
-  category: 'Politik',
+  category: 'politics',
   description: 'Nachrichten der Tagesschau',
   language: 'de',
   region: 'DE',

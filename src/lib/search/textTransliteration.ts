@@ -44,14 +44,14 @@ export const REGION_ALIASES: Record<string, string[]> = {
 };
 
 export const CATEGORY_SEARCH_SYNONYMS: Record<NewsSource['category'], string> = {
-  Politik: 'politik politics politique politica',
-  Wirtschaft: 'wirtschaft business economy economie economia finanza finanzas financas',
-  Technologie: 'technologie technology tech technologie tecnologia',
-  Wissenschaft: 'wissenschaft science sciences ciencia scienza ciencias',
-  Europa: 'europa europe eu',
-  Gesellschaft: 'gesellschaft society societe sociedad societa sociedade',
-  Kultur: 'kultur culture cultura',
-  Sport: 'sport sports deportes sport desporto esportes',
+  politics: 'politik politics politique politica',
+  economy: 'wirtschaft business economy economie economia finanza finanzas financas',
+  technology: 'technologie technology tech technologie tecnologia',
+  science: 'wissenschaft science sciences ciencia scienza ciencias',
+  europe: 'europa europe eu',
+  society: 'gesellschaft society societe sociedad societa sociedade',
+  culture: 'kultur culture cultura',
+  sport: 'sport sports deportes sport desporto esportes',
 };
 
 export const TYPE_SEARCH_ALIASES: Record<'radio' | 'news' | 'podcast' | 'video' | 'custom', readonly string[]> = {

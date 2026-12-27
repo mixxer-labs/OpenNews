@@ -20,7 +20,7 @@ function makeArticle(id: string, title: string, summary = ''): NewsArticle {
     summary,
     paragraphs: [],
     link: `https://example.org/${id}`,
-    category: 'Politik',
+    category: 'politics',
     publishedAt: '2026-11-20T10:00:00Z',
     readingTimeMin: 2,
     keywords: [],

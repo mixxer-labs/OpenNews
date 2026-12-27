@@ -8,6 +8,11 @@ interface LegacyFormatPreferences {
 }
 import { migrateAIConfig } from '../ai/aiConfig';
 import { resolveHomeTab, resolveRetention } from './preferences';
+import {
+  migrateCategoryList,
+  migrateCategoryWeightMap,
+  resolveArticleCategoryId,
+} from './idMigrations';
 import { DEFAULT_CONTENT_FORMATS, resolvePreferredFormats } from '../i18n/regionFormat';
 import { migrateTTSConfig } from '../audio/ttsConfig';
 import { STORAGE_SCHEMA_KEY, STORAGE_SCHEMA_VERSION } from './storage';
@@ -234,6 +239,144 @@ export function runStorageMigrations(
       }
     } catch {
       // Keep user preferences untouched if malformed
+    }
+  }
+
+  // Migration v6: replace localized German tab/category strings with canonical internal IDs
+  if (currentVersion < 6) {
+    try {
+      const rawPrefs = local.getItem('opennews_preferences');
+      if (rawPrefs) {
+        const parsed = JSON.parse(rawPrefs) as Record<string, unknown>;
+        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+          const next: Record<string, unknown> = { ...parsed };
+          if ('home' in next) next.home = resolveHomeTab(next.home);
+          if (Array.isArray(next.topics)) next.topics = migrateCategoryList(next.topics);
+          local.setItem('opennews_preferences', JSON.stringify(next));
+        }
+      }
+    } catch {
+      // Keep user preferences untouched if malformed
+    }
+
+    try {
+      const rawProfile = local.getItem('opennews_profile');
+      if (rawProfile) {
+        const parsed = JSON.parse(rawProfile) as Record<string, unknown>;
+        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+          const next: Record<string, unknown> = { ...parsed };
+          if (parsed.topicWeights && typeof parsed.topicWeights === 'object' && !Array.isArray(parsed.topicWeights)) {
+            next.topicWeights = migrateCategoryWeightMap(parsed.topicWeights as Record<string, number>, 'max');
+          }
+          if (
+            parsed.readingSecondsByTopic
+            && typeof parsed.readingSecondsByTopic === 'object'
+            && !Array.isArray(parsed.readingSecondsByTopic)
+          ) {
+            next.readingSecondsByTopic = migrateCategoryWeightMap(
+              parsed.readingSecondsByTopic as Record<string, number>,
+              'sum',
+            );
+          }
+          local.setItem('opennews_profile', JSON.stringify(next));
+        }
+      }
+    } catch {
+      // Keep user profile untouched if malformed
+    }
+
+    try {
+      const rawNotifs = local.getItem('opennews_notifications');
+      if (rawNotifs) {
+        const parsed = JSON.parse(rawNotifs) as Record<string, unknown>;
+        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed) && Array.isArray(parsed.topics)) {
+          local.setItem(
+            'opennews_notifications',
+            JSON.stringify({ ...parsed, topics: migrateCategoryList(parsed.topics) }),
+          );
+        }
+      }
+    } catch {
+      // Keep notification settings untouched if malformed
+    }
+
+    try {
+      const rawSmartFeeds = local.getItem('opennews_smart_feeds');
+      if (rawSmartFeeds) {
+        const parsed = JSON.parse(rawSmartFeeds);
+        if (Array.isArray(parsed)) {
+          const next = parsed.map(feed => {
+            if (!feed || typeof feed !== 'object' || Array.isArray(feed)) return feed;
+            const entry = feed as Record<string, unknown>;
+            return {
+              ...entry,
+              ...(Array.isArray(entry.categories) ? { categories: migrateCategoryList(entry.categories) } : {}),
+            };
+          });
+          local.setItem('opennews_smart_feeds', JSON.stringify(next));
+        }
+      }
+    } catch {
+      // Keep smart feeds untouched if malformed
+    }
+
+    try {
+      const rawSources = local.getItem('opennews_sources');
+      if (rawSources) {
+        const parsed = JSON.parse(rawSources);
+        if (Array.isArray(parsed)) {
+          const next = parsed.map(source => {
+            if (!source || typeof source !== 'object' || Array.isArray(source)) return source;
+            const entry = source as Record<string, unknown>;
+            return 'category' in entry
+              ? { ...entry, category: resolveArticleCategoryId(entry.category) }
+              : entry;
+          });
+          local.setItem('opennews_sources', JSON.stringify(next));
+        }
+      }
+    } catch {
+      // Keep sources untouched if malformed
+    }
+
+    for (const articleListKey of ['opennews_read_articles', 'opennews_cached_articles'] as const) {
+      try {
+        const rawList = local.getItem(articleListKey);
+        if (!rawList) continue;
+        const parsed = JSON.parse(rawList);
+        if (!Array.isArray(parsed)) continue;
+        const next = parsed.map(article => {
+          if (!article || typeof article !== 'object' || Array.isArray(article)) return article;
+          const entry = article as Record<string, unknown>;
+          return 'category' in entry
+            ? { ...entry, category: resolveArticleCategoryId(entry.category) }
+            : entry;
+        });
+        local.setItem(articleListKey, JSON.stringify(next));
+      } catch {
+        // Keep articles untouched if malformed
+      }
+    }
+
+    try {
+      const rawSaved = local.getItem('opennews_saved_articles');
+      if (rawSaved) {
+        const parsed = JSON.parse(rawSaved);
+        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+          const next: Record<string, unknown> = {};
+          for (const [id, article] of Object.entries(parsed)) {
+            if (article && typeof article === 'object' && !Array.isArray(article) && 'category' in article) {
+              const entry = article as Record<string, unknown>;
+              next[id] = { ...entry, category: resolveArticleCategoryId(entry.category) };
+            } else {
+              next[id] = article;
+            }
+          }
+          local.setItem('opennews_saved_articles', JSON.stringify(next));
+        }
+      }
+    } catch {
+      // Keep saved articles untouched if malformed
     }
   }
 

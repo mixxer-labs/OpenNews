@@ -220,9 +220,9 @@ export function ProfileView({
   );
 
   const homeTabOptions: Record<HomeTab, string> = {
-    Heute: homeTabLabel('Heute'),
-    'Für dich': homeTabLabel('Für dich'),
-    Neueste: homeTabLabel('Neueste'),
+    today: homeTabLabel('today'),
+    'for-you': homeTabLabel('for-you'),
+    latest: homeTabLabel('latest'),
   };
 
   return (

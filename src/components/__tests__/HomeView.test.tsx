@@ -6,7 +6,7 @@ import type { HomeStory } from '../../lib/feeds/newsFeed';
 import type { NewsArticle } from '../../types/news';
 import { HomeView } from '../home/HomeView';
 
-function makeArticle(id: string, title: string, category: NewsArticle['category'] = 'Politik'): NewsArticle {
+function makeArticle(id: string, title: string, category: NewsArticle['category'] = 'politics'): NewsArticle {
   return {
     id,
     sourceId: 'tagesschau',
@@ -24,7 +24,7 @@ function makeArticle(id: string, title: string, category: NewsArticle['category'
   };
 }
 
-function makeStory(id: string, title: string, category: NewsArticle['category'] = 'Politik'): HomeStory {
+function makeStory(id: string, title: string, category: NewsArticle['category'] = 'politics'): HomeStory {
   const lead = makeArticle(id, title, category);
   return {
     lead,
@@ -39,9 +39,9 @@ describe('HomeView', () => {
     const onToggleBookmark = vi.fn();
     const onToggleLike = vi.fn();
     const stories: HomeStory[] = [
-      makeStory('s1', 'Leitartikel zur Europawahl', 'Politik'),
-      makeStory('s2', 'Durchbruch bei Batterietechnik', 'Technologie'),
-      makeStory('s3', 'Konzertsaal eröffnet Saison', 'Kultur'),
+      makeStory('s1', 'Leitartikel zur Europawahl', 'politics'),
+      makeStory('s2', 'Durchbruch bei Batterietechnik', 'technology'),
+      makeStory('s3', 'Konzertsaal eröffnet Saison', 'culture'),
     ];
 
     render(
@@ -50,7 +50,7 @@ describe('HomeView', () => {
           stories={stories}
           hasActiveSources={true}
           showHero={true}
-          selectedCategory="Heute"
+          selectedCategory="today"
           onSelectCategory={onSelectCategory}
           profile={createDefaultProfile()}
           isLoading={false}
@@ -72,16 +72,16 @@ describe('HomeView', () => {
     expect(onOpenArticle.mock.calls[0][0].id).toBe('s1');
 
     fireEvent.click(screen.getByRole('button', { name: 'Neueste' }));
-    expect(onSelectCategory).toHaveBeenCalledWith('Neueste');
+    expect(onSelectCategory).toHaveBeenCalledWith('latest');
   });
 
   it('exposes focusStories rows as data-story-id targets for j/k navigation', () => {
     Element.prototype.scrollIntoView = vi.fn();
     const stories: HomeStory[] = [
-      makeStory('s1', 'Leitartikel zur Europawahl', 'Politik'),
-      makeStory('s2', 'Durchbruch bei Batterietechnik', 'Technologie'),
-      makeStory('s3', 'Konzertsaal eröffnet Saison', 'Kultur'),
-      makeStory('s4', 'Forschungsteam meldet Fortschritt', 'Wissenschaft'),
+      makeStory('s1', 'Leitartikel zur Europawahl', 'politics'),
+      makeStory('s2', 'Durchbruch bei Batterietechnik', 'technology'),
+      makeStory('s3', 'Konzertsaal eröffnet Saison', 'culture'),
+      makeStory('s4', 'Forschungsteam meldet Fortschritt', 'science'),
     ];
 
     render(
@@ -90,7 +90,7 @@ describe('HomeView', () => {
           stories={stories}
           hasActiveSources={true}
           showHero={true}
-          selectedCategory="Heute"
+          selectedCategory="today"
           onSelectCategory={vi.fn()}
           profile={createDefaultProfile()}
           isLoading={false}
@@ -120,7 +120,7 @@ describe('HomeView', () => {
           stories={[]}
           hasActiveSources={false}
           showHero={true}
-          selectedCategory="Heute"
+          selectedCategory="today"
           onSelectCategory={vi.fn()}
           profile={createDefaultProfile()}
           isLoading={false}
@@ -139,10 +139,10 @@ describe('HomeView', () => {
 
   it('shows 01 lead numbering, dynamic user-region filter, and clean Für dich feed without inline topic picker', () => {
     const stories: HomeStory[] = [
-      makeStory('s1', 'Bundestag beschließt Gesetz für Deutschland', 'Politik'),
-      makeStory('s2', 'Nationalrat in Wien berät über neues Budget', 'Politik'),
-      makeStory('s3', 'EU-Kommission legt neuen Wirtschaftsbericht vor', 'Wirtschaft'),
-      makeStory('s4', 'Forschungsteam meldet Fortschritt bei Solartechnik', 'Wissenschaft'),
+      makeStory('s1', 'Bundestag beschließt Gesetz für Deutschland', 'politics'),
+      makeStory('s2', 'Nationalrat in Wien berät über neues Budget', 'politics'),
+      makeStory('s3', 'EU-Kommission legt neuen Wirtschaftsbericht vor', 'economy'),
+      makeStory('s4', 'Forschungsteam meldet Fortschritt bei Solartechnik', 'science'),
     ];
 
     const { rerender } = render(
@@ -151,7 +151,7 @@ describe('HomeView', () => {
           stories={stories}
           hasActiveSources={true}
           showHero={true}
-          selectedCategory="Heute"
+          selectedCategory="today"
           onSelectCategory={vi.fn()}
           profile={createDefaultProfile()}
           isLoading={false}
@@ -181,7 +181,7 @@ describe('HomeView', () => {
           stories={stories}
           hasActiveSources={true}
           showHero={false}
-          selectedCategory="Für dich"
+          selectedCategory="for-you"
           onSelectCategory={vi.fn()}
           profile={createDefaultProfile()}
           isLoading={false}
@@ -207,7 +207,7 @@ describe('HomeView', () => {
           stories={stories}
           hasActiveSources={true}
           showHero={false}
-          selectedCategory="Für dich"
+          selectedCategory="for-you"
           onSelectCategory={vi.fn()}
           profile={createDefaultProfile()}
           isLoading={false}
@@ -217,7 +217,7 @@ describe('HomeView', () => {
           onOpenArticle={vi.fn()}
           onToggleBookmark={vi.fn()}
           onToggleLike={vi.fn()}
-          selectedTopics={['Politik']}
+          selectedTopics={['politics']}
         />
       </I18nProvider>,
     );
@@ -230,9 +230,9 @@ describe('HomeView', () => {
           stories={stories}
           hasActiveSources={true}
           showHero={false}
-          selectedCategory="Für dich"
+          selectedCategory="for-you"
           onSelectCategory={vi.fn()}
-          profile={{ ...createDefaultProfile(), topicWeights: { Politik: 0.4 } }}
+          profile={{ ...createDefaultProfile(), topicWeights: { politics: 0.4 } }}
           isLoading={false}
           onRefresh={async () => {}}
           onOpenSources={vi.fn()}
@@ -249,9 +249,9 @@ describe('HomeView', () => {
   });
 
   it('provides 1-click Frei lesbar toggle when paywalled articles are present and filters them when active', () => {
-    const freeStory = makeStory('free-1', 'Freier Bericht zu Infrastruktur', 'Politik');
+    const freeStory = makeStory('free-1', 'Freier Bericht zu Infrastruktur', 'politics');
     const paywallArticle: NewsArticle = {
-      ...makeArticle('pay-1', '(S+) Exklusiv-Analyse zur Haushaltslage', 'Wirtschaft'),
+      ...makeArticle('pay-1', '(S+) Exklusiv-Analyse zur Haushaltslage', 'economy'),
       sourceId: 'spiegel',
       sourceName: 'DER SPIEGEL',
       link: 'https://www.spiegel.de/wirtschaft/plus-haushalt.html',
@@ -265,7 +265,7 @@ describe('HomeView', () => {
           stories={[freeStory, paywallStory]}
           hasActiveSources={true}
           showHero={true}
-          selectedCategory="Heute"
+          selectedCategory="today"
           onSelectCategory={vi.fn()}
           profile={createDefaultProfile()}
           isLoading={false}
@@ -294,7 +294,7 @@ describe('HomeView', () => {
           stories={[freeStory, paywallStory]}
           hasActiveSources={true}
           showHero={true}
-          selectedCategory="Heute"
+          selectedCategory="today"
           onSelectCategory={vi.fn()}
           profile={createDefaultProfile()}
           isLoading={false}
@@ -317,8 +317,8 @@ describe('HomeView', () => {
 
   it('respects an explicit INT region instead of the language default', () => {
     const stories: HomeStory[] = [
-      makeStory('s1', 'Bundestag beschließt Gesetz für Deutschland', 'Politik'),
-      makeStory('s2', 'Nationalrat in Wien berät über neues Budget', 'Politik'),
+      makeStory('s1', 'Bundestag beschließt Gesetz für Deutschland', 'politics'),
+      makeStory('s2', 'Nationalrat in Wien berät über neues Budget', 'politics'),
     ];
     render(
       <I18nProvider lang="de">
@@ -326,7 +326,7 @@ describe('HomeView', () => {
           stories={stories}
           hasActiveSources={true}
           showHero={true}
-          selectedCategory="Heute"
+          selectedCategory="today"
           onSelectCategory={vi.fn()}
           profile={createDefaultProfile()}
           isLoading={false}

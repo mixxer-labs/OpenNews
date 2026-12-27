@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { LEGACY_CATEGORY_MAP, resolveArticleCategoryId } from '../lib/storage/idMigrations';
 import { safeStorageGetRaw, safeStorageRemove } from '../lib/storage/storage';
 
 type Update<T> = T | ((previous: T) => T);
@@ -116,6 +117,40 @@ export function articleManifestKey(baseKey: string): string {
 
 export function articleShardKey(baseKey: string, shardId: string): string {
   return `${baseKey}:shard:${shardId}`;
+}
+
+function normalizeLegacyArticleCategories<T>(value: T): { value: T; changed: boolean } {
+  if (Array.isArray(value)) {
+    let changed = false;
+    const next = value.map(item => {
+      if (item && typeof item === 'object' && !Array.isArray(item) && 'category' in item) {
+        const rawCat = (item as { category?: unknown }).category;
+        if (typeof rawCat === 'string' && rawCat in LEGACY_CATEGORY_MAP && LEGACY_CATEGORY_MAP[rawCat] !== rawCat) {
+          changed = true;
+          return { ...item, category: resolveArticleCategoryId(rawCat) };
+        }
+      }
+      return item;
+    });
+    return { value: (changed ? next : value) as T, changed };
+  }
+  if (value && typeof value === 'object') {
+    let changed = false;
+    const next: Record<string, unknown> = {};
+    for (const [k, item] of Object.entries(value as Record<string, unknown>)) {
+      if (item && typeof item === 'object' && !Array.isArray(item) && 'category' in item) {
+        const rawCat = (item as { category?: unknown }).category;
+        if (typeof rawCat === 'string' && rawCat in LEGACY_CATEGORY_MAP && LEGACY_CATEGORY_MAP[rawCat] !== rawCat) {
+          changed = true;
+          next[k] = { ...item, category: resolveArticleCategoryId(rawCat) };
+          continue;
+        }
+      }
+      next[k] = item;
+    }
+    return { value: (changed ? next : value) as T, changed };
+  }
+  return { value, changed: false };
 }
 
 function isArticleRecord(value: unknown): value is ShardableArticle {
@@ -369,6 +404,9 @@ export function useArticleStorage<T>(key: string, initialValue: T) {
         if (!cancelled) setFailed(true);
       }
       if (cancelled) return;
+      const normalized = normalizeLegacyArticleCategories(value);
+      value = normalized.value;
+      if (normalized.changed) migratedLegacy = true;
       loaded.current = true;
       const queued = pending.current.splice(0);
       for (const update of queued) value = apply(value, update);

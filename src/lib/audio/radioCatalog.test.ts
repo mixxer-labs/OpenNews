@@ -93,7 +93,7 @@ test('buildRadioAudioTrack constructs a live track for both news and music stati
   assert.ok(musicStation);
   assert.equal(musicStation.category, 'music');
   const musicTrack = buildRadioAudioTrack(musicStation);
-  assert.equal(musicTrack.article.category, 'Kultur');
+  assert.equal(musicTrack.article.category, 'culture');
 });
 
 test('arabella search finds the Munich, Bavaria and Vienna stations first', () => {

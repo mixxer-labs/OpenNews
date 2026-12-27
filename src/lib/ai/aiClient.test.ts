@@ -115,7 +115,7 @@ test('comparison requires valid source references and covers each submitted sour
 });
 
 test('summary styles select distinct instructions and allow five answers for the five Ws', () => {
-  const article = { title: 'Nachrichten', sourceName: 'Quelle', summary: 'Kurztext', paragraphs: [], category: 'Politik' } as const;
+  const article = { title: 'Nachrichten', sourceName: 'Quelle', summary: 'Kurztext', paragraphs: [], category: 'politics' } as const;
   const input = { ...article, paragraphs: [] };
   assert.match(buildSummaryPrompt(input, 'plain'), /B1/);
   assert.match(buildSummaryPrompt(input, 'english'), /Englisch/);
@@ -229,7 +229,7 @@ test('hasCloudAI, analyzeArticleWithBYOK, testAIConnection, and grounded AI help
     summary: 'Die EU beschließt neue Stromnetze bis 2035.',
     paragraphs: ['Die EU beschließt neue Stromnetze bis 2035. Ministerin Meyer bestätigte den Plan in Brüssel.'],
     link: 'https://example.org/energy',
-    category: 'Politik' as const,
+    category: 'politics' as const,
     publishedAt: new Date().toISOString(),
     readingTimeMin: 2,
     keywords: ['eu', 'energie'],
@@ -424,7 +424,7 @@ test('custom AI endpoint validation blocks SSRF, cleartext public hosts, userinf
     summary: 'Testtext.',
     paragraphs: ['Testtext.'],
     link: 'https://example.org/sec',
-    category: 'Politik' as const,
+    category: 'politics' as const,
     publishedAt: new Date().toISOString(),
     readingTimeMin: 1,
     keywords: ['sec'],

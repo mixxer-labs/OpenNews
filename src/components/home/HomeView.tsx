@@ -142,7 +142,7 @@ export const HomeView: React.FC<HomeViewProps> = React.memo(function HomeView({
   const pullIndicator = useRef<HTMLDivElement>(null);
   const feedBody = useRef<HTMLDivElement>(null);
   const [gestureRefresh, setGestureRefresh] = useState(false);
-  const [topicFilter, setTopicFilter] = useState<HomeTopicFilter>('Alle');
+  const [topicFilter, setTopicFilter] = useState<HomeTopicFilter>('all');
   const [unreadOnly, setUnreadOnly] = useState(false);
   const [smartModalOpen, setSmartModalOpen] = useState(false);
   const [editingSmartFeed, setEditingSmartFeed] = useState<SmartFeed | null>(null);
@@ -194,9 +194,9 @@ export const HomeView: React.FC<HomeViewProps> = React.memo(function HomeView({
     [activeSmartFeedId, smartFeeds],
   );
 
-  const isToday = !activeSmartFeed && selectedCategory === 'Heute';
-  const isForYou = !activeSmartFeed && selectedCategory === 'Für dich';
-  const isLatest = !activeSmartFeed && selectedCategory === 'Neueste';
+  const isToday = !activeSmartFeed && selectedCategory === 'today';
+  const isForYou = !activeSmartFeed && selectedCategory === 'for-you';
+  const isLatest = !activeSmartFeed && selectedCategory === 'latest';
 
   const hasLearnedWeights = useMemo(
     () =>
@@ -242,16 +242,16 @@ export const HomeView: React.FC<HomeViewProps> = React.memo(function HomeView({
     return LANG_DEFAULT_REGION[lang] ?? 'DE';
   }, [userRegion, lang]);
 
-  const activeTopic: HomeTopicFilter = isToday && topicFilter !== 'Alle' && (
+  const activeTopic: HomeTopicFilter = isToday && topicFilter !== 'all' && (
     topicFilter === 'region' || availableTopics.includes(topicFilter)
   )
     ? topicFilter
-    : 'Alle';
+    : 'all';
 
   const visibleTopics = useMemo(() => {
     if (topicsExpanded || availableTopics.length <= 5) return availableTopics;
     const top = availableTopics.slice(0, 5);
-    if (activeTopic !== 'Alle' && activeTopic !== 'region' && !top.includes(activeTopic)) {
+    if (activeTopic !== 'all' && activeTopic !== 'region' && !top.includes(activeTopic)) {
       return [...top.slice(0, 4), activeTopic];
     }
     return top;
@@ -260,7 +260,7 @@ export const HomeView: React.FC<HomeViewProps> = React.memo(function HomeView({
   const hiddenTopicCount = Math.max(0, availableTopics.length - visibleTopics.length);
 
   const topicStories = useMemo(() => {
-    if (!isToday || activeTopic === 'Alle') return activeStories;
+    if (!isToday || activeTopic === 'all') return activeStories;
     if (activeTopic === 'region') {
       return activeStories.filter(story =>
         story.reports.some(report =>
@@ -272,7 +272,7 @@ export const HomeView: React.FC<HomeViewProps> = React.memo(function HomeView({
   }, [isToday, activeTopic, activeStories, activeUserRegion, sourcesById]);
 
   const filterChipLabel = (filter: HomeTopicFilter) => {
-    if (filter === 'Alle') return t('all');
+    if (filter === 'all') return t('all');
     if (filter === 'region') return getRegionName(activeUserRegion, lang);
     return categoryLabel(filter);
   };
@@ -366,16 +366,16 @@ export const HomeView: React.FC<HomeViewProps> = React.memo(function HomeView({
       // Avoid stacking a wide card directly under the front-page broadsheet split
       return featuredStoryIds(hasFocusColumn ? streamStories.slice(2) : streamStories, { featureLead: false });
     }
-    return featuredStoryIds(visibleArticles, { featureLead: selectedCategory === 'Für dich' });
+    return featuredStoryIds(visibleArticles, { featureLead: selectedCategory === 'for-you' });
   }, [showHero, isLatest, isToday, hasFocusColumn, streamStories, visibleArticles, selectedCategory]);
 
   const viewDescription = isToday
     ? t('homeDescToday')
-    : selectedCategory === 'Für dich'
+    : selectedCategory === 'for-you'
       ? t('homeDescForYou')
       : t('homeDescLatest');
 
-  const canSwipeDismiss = Boolean(onDismissLessLikeThis) && (isToday || selectedCategory === 'Für dich');
+  const canSwipeDismiss = Boolean(onDismissLessLikeThis) && (isToday || selectedCategory === 'for-you');
 
   const bookmarkedSet = useMemo(() => new Set(profile.bookmarkedIds), [profile.bookmarkedIds]);
   const likedSet = useMemo(() => new Set(profile.likedIds), [profile.likedIds]);
@@ -539,7 +539,7 @@ export const HomeView: React.FC<HomeViewProps> = React.memo(function HomeView({
                         if (activeSmartFeed || selectedCategory !== cat) triggerHaptic('selection');
                         onSelectSmartFeed?.(null);
                         onSelectCategory(cat);
-                        if (cat !== 'Heute') setTopicFilter('Alle');
+                        if (cat !== 'today') setTopicFilter('all');
                       }}
                       className="choice-pill whitespace-nowrap"
                     >
@@ -1005,11 +1005,11 @@ export const HomeView: React.FC<HomeViewProps> = React.memo(function HomeView({
                   />
                 ) : (
                   <ViewStatus
-                    title={selectedCategory === 'Heute'
+                    title={selectedCategory === 'today'
                       ? t('homeNoToday')
-                      : selectedCategory === 'Für dich' ? t('homeNoForYou') : t('homeNoLatest')}
-                    action={selectedCategory !== 'Neueste' ? (
-                      <button type="button" className="choice-pill" onClick={() => onSelectCategory('Neueste')}>{t('homeGoLatest')}</button>
+                      : selectedCategory === 'for-you' ? t('homeNoForYou') : t('homeNoLatest')}
+                    action={selectedCategory !== 'latest' ? (
+                      <button type="button" className="choice-pill" onClick={() => onSelectCategory('latest')}>{t('homeGoLatest')}</button>
                     ) : (
                       <button type="button" className="choice-pill" onClick={() => void onRefresh(true)}>{t('retry')}</button>
                     )}
@@ -1019,7 +1019,7 @@ export const HomeView: React.FC<HomeViewProps> = React.memo(function HomeView({
                 <div className="feed-content space-y-6" key={batchKey}>
                   {isToday ? (
                     <>
-                      {activeTopic === 'Alle' && !unreadOnly && visibleArticles.length >= 3 && (
+                      {activeTopic === 'all' && !unreadOnly && visibleArticles.length >= 3 && (
                         <DailyBriefingCard
                           articles={allArticles.length > 0 ? allArticles : stories.map(s => s.lead)}
                           onOpenArticle={openFromFeed}

@@ -1,4 +1,5 @@
 import { exportOpml, importOpml } from '../feeds/opml';
+import { migrateCategoryWeightMap } from './idMigrations';
 import { createDefaultProfile } from '../search/personalization';
 import { type AppPreferences } from './preferences';
 import type {
@@ -327,10 +328,10 @@ export function parseDeviceBackup(text: string): ParsedDeviceBackup {
       ? sanitizeStringArray(rawProfile.bookmarkedIds ?? reactions.bookmarkedIds)
       : reactions.bookmarkedIds,
     readIds: sanitizeStringArray(rawProfile.readIds),
-    topicWeights: sanitizeNumberMap(rawProfile.topicWeights),
+    topicWeights: migrateCategoryWeightMap(sanitizeNumberMap(rawProfile.topicWeights), 'max'),
     sourceWeights: sanitizeNumberMap(rawProfile.sourceWeights),
     keywordWeights: sanitizeNumberMap(rawProfile.keywordWeights),
-    readingSecondsByTopic: sanitizeNumberMap(rawProfile.readingSecondsByTopic),
+    readingSecondsByTopic: migrateCategoryWeightMap(sanitizeNumberMap(rawProfile.readingSecondsByTopic), 'sum'),
     readingSecondsBySource: sanitizeNumberMap(rawProfile.readingSecondsBySource),
     totalReadingSeconds: typeof rawProfile.totalReadingSeconds === 'number' && Number.isFinite(rawProfile.totalReadingSeconds)
       ? Math.max(0, rawProfile.totalReadingSeconds)

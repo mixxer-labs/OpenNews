@@ -55,7 +55,7 @@ test('keeps one version of a Tagesschau clip offered in multiple resolutions', (
 test('deduplicates matching Shorts links and well-described reposts across media providers', () => {
   const makeArticle = (id: string, url: string, title: string): NewsArticle => ({
     id, sourceId: id, sourceName: id, sourceShortCode: id, sourceColor: '#2563EB',
-    title, summary: '', paragraphs: [], keywords: [], category: 'Wissenschaft',
+    title, summary: '', paragraphs: [], keywords: [], category: 'science',
     publishedAt: '2026-11-13T12:00:00Z', readingTimeMin: 1, link: url,
     media: [{ type: 'youtube', url, portrait: true }],
   });

@@ -104,7 +104,7 @@ Kommentare, soziales Netzwerk, Endlos-Feed, eigene Redaktion, Links/Rechts-Label
   - Dateien: `useArticleLoader.ts`, `CustomSourcePanel.tsx`, `SourcesManager.tsx`, `mediaTranscript.ts`, `offlinePack.ts`, `offlinePreload.ts`, `deviceBackup.ts`, `publicHttpUrl.ts`
   - `nativeFeed`, `rssParser`, `opml` nur per `import()` laden. Für den Client eine leichte URL-Prüfung ohne `ipaddr.js` abtrennen. **Die serverseitige SSRF-Prüfung bleibt unverändert.**
   - Akzeptanz: Initial-JS ≤ 170 KiB gzip (Zielwert, geschätzt), keine `INEFFECTIVE_DYNAMIC_IMPORT`-Warnung, Offline-Start funktioniert, Android lädt Feeds.
-- [ ] **T2 Interne IDs statt UI-Texte**
+- [x] **T2 Interne IDs statt UI-Texte**
   - `src/types/`, `HomeView.tsx`, `preferences.ts`, Sync/Backup: `'for-you'`, `'all'` usw. Übersetzung nur in der UI.
   - Migration für alte Werte in Storage, Backup, Sync und Widget, je mit Test.
 - [ ] **T3 `HomeView` zerlegen**

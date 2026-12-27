@@ -15,7 +15,7 @@ function makeSource(id: string, name: string): NewsSource {
     id,
     name,
     url: `https://example.com/${id}.xml`,
-    category: 'Politik',
+    category: 'politics',
     shortCode: id.slice(0, 2).toUpperCase(),
     accentColor: '#2563eb',
     language: 'de',
@@ -39,7 +39,7 @@ function makeArticle(overrides: Partial<NewsArticle> = {}): NewsArticle {
       'Die Bundesregierung beschließt heute den Ausbau von Wärmepumpen und Batteriespeichern in ganz Deutschland.',
     ],
     link: overrides.link ?? `https://www.tagesschau.de/wirtschaft/energiewende-${id}.html`,
-    category: overrides.category ?? 'Politik',
+    category: overrides.category ?? 'politics',
     publishedAt: overrides.publishedAt ?? new Date().toISOString(),
     readingTimeMin: 3,
     keywords: overrides.keywords ?? ['Energie'],
@@ -93,7 +93,7 @@ describe('Issue #275 Core Features', () => {
           sources={[makeSource('tagesschau', 'Tagesschau')]}
           hasActiveSources={true}
           showHero={true}
-          selectedCategory="Heute"
+          selectedCategory="today"
           onSelectCategory={vi.fn()}
           profile={createDefaultProfile()}
           isLoading={false}
@@ -206,7 +206,7 @@ describe('Issue #275 Core Features', () => {
     render(
       <I18nProvider lang="de">
         <SettingsNotificationsSection
-          notifications={{ enabled: true, breakingOnly: true, topics: ['Politik'] }}
+          notifications={{ enabled: true, breakingOnly: true, topics: ['politics'] }}
           pushStatus="Eilmeldungen aktiv (offener Tab)"
           pushPermissionDenied={false}
           requestingPushPermission={false}

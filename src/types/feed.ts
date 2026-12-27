@@ -1,16 +1,19 @@
 import type { AppLanguage } from './settings';
 
-export type NewsCategory =
-  | 'Alle'
-  | 'Für dich'
-  | 'Politik'
-  | 'Wirtschaft'
-  | 'Technologie'
-  | 'Wissenschaft'
-  | 'Europa'
-  | 'Gesellschaft'
-  | 'Kultur'
-  | 'Sport';
+export type NewsCategoryId =
+  | 'all'
+  | 'for-you'
+  | 'politics'
+  | 'economy'
+  | 'technology'
+  | 'science'
+  | 'europe'
+  | 'society'
+  | 'culture'
+  | 'sport';
+
+export type NewsCategory = NewsCategoryId;
+export type ArticleCategory = Exclude<NewsCategoryId, 'all' | 'for-you'>;
 
 export type FeedFormat = 'rss' | 'atom' | 'json' | 'opendata' | 'podcast';
 
@@ -19,7 +22,7 @@ export interface NewsSource {
   name: string;
   url: string;
   format: FeedFormat;
-  category: Exclude<NewsCategory, 'Alle' | 'Für dich'>;
+  category: ArticleCategory;
   description: string;
   language: AppLanguage;
   region?: string;

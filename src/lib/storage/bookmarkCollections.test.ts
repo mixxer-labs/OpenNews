@@ -25,7 +25,7 @@ function makeArt(id: string): NewsArticle {
     summary: 'Kurztext',
     paragraphs: [],
     link: `https://example.org/${id}`,
-    category: 'Politik',
+    category: 'politics',
     publishedAt: '2026-12-11T08:00:00.000Z',
     readingTimeMin: 3,
     keywords: [],

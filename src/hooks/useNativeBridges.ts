@@ -83,7 +83,7 @@ export function useNativeBridges({
 
   useLayoutEffect(() => {
     if (Capacitor.getPlatform() !== 'android' || !briefingEnabled) return;
-    const headline = homeSections.Heute[0]?.lead.title;
+    const headline = homeSections.today[0]?.lead.title;
     if (headline) {
       void import('../lib/audio/dailyBriefing')
         .then(({ DailyBriefing }) => DailyBriefing.updateHeadline({ headline: headline.slice(0, 240) }))
@@ -97,7 +97,7 @@ export function useNativeBridges({
     let dispose: (() => void) | undefined;
     const show = () => {
       if (!active) return;
-      setHomeCategory('Heute');
+      setHomeCategory('today');
       openBriefingRoute();
     };
     void import('../lib/audio/dailyBriefing').then(async ({ DailyBriefing }) => {
@@ -143,9 +143,9 @@ export function useNativeBridges({
       ? activeMutedRules.map(rule => rule.keyword)
       : undefined;
     void import('../lib/platform/newsWidget').then(({ NewsWidget }) => NewsWidget.update({
-      today: snapshot('Heute'),
-      personal: snapshot('Für dich'),
-      latest: snapshot('Neueste'),
+      today: snapshot('today'),
+      personal: snapshot('for-you'),
+      latest: snapshot('latest'),
       ...(platform === 'android' && { language: activeLanguage, theme, feeds, mutedKeywords: mutedList }),
     })).catch(() => {});
   }, [activeLanguage, activeMutedRules, activeSources, cachedStorageReady, homeSections, isLoadingFeeds, bookmarkedIds, theme]);
@@ -201,7 +201,7 @@ export function useNativeBridges({
   const handleWidgetLaunch = useRef<(event: WidgetLaunch) => void>(() => {});
   useLayoutEffect(() => {
     handleWidgetLaunch.current = ({ article, refresh, discover, save, section }) => {
-      const tab = section === 'today' ? 'Heute' : section === 'personal' ? 'Für dich' : section === 'latest' ? 'Neueste' : null;
+      const tab = section === 'today' ? 'today' : section === 'personal' ? 'for-you' : section === 'latest' ? 'latest' : null;
       if (tab) {
         setHomeCategory(tab);
         navigate({ tab: 'home' });
@@ -257,7 +257,7 @@ export function useNativeBridges({
             paragraphs: savedItem.paragraphs ?? (savedItem.summary ? [savedItem.summary] : []),
             link: savedItem.link,
             imageUrl: savedItem.imageUrl,
-            category: savedItem.category ?? 'Politik',
+            category: savedItem.category ?? 'politics',
             publishedAt: savedItem.publishedAt ?? new Date().toISOString(),
             readingTimeMin: savedItem.readingTimeMin ?? 2,
             keywords: savedItem.keywords ?? [],
@@ -283,7 +283,7 @@ export function useNativeBridges({
             paragraphs: article.summary ? [article.summary] : [],
             link: article.link,
             imageUrl: article.imageUrl,
-            category: article.category ?? 'Politik',
+            category: article.category ?? 'politics',
             publishedAt: article.publishedAt ?? new Date().toISOString(),
             readingTimeMin: 2,
             keywords: [],
