@@ -28,7 +28,39 @@ public class NewsPushMonitorService extends JobService {
     private static final int DEFAULT_INTERVAL_MINUTES = 30;
     private static final int MAX_SEEN_IDS = 250;
     private static final long MAX_ARTICLE_AGE_MS = 3L * 60L * 60L * 1000L;
-    private static final int MAX_NOTIFICATIONS_PER_RUN = 2;
+    static final int DEFAULT_DAILY_NOTIFICATION_LIMIT = 3;
+    static final int MIN_BREAKING_PUBLISHERS = 3;
+
+    /**
+     * Pure notification budget evaluator matching Web `evaluateNotificationBudget`
+     * and tested against `src/lib/platform/__fixtures__/notification-budget-cases.json`.
+     */
+    static String evaluateBudget(
+        boolean enabled,
+        boolean breakingOnly,
+        boolean isBreaking,
+        int distinctPublisherCount,
+        String storyId,
+        Set<String> notifiedStoryIds,
+        int sentToday,
+        int maxPerDay,
+        String from,
+        String until,
+        String nowHHmm
+    ) {
+        if (!enabled) return "disabled";
+        if (!NewsMessagingService.isWithinActiveWindow(from, until, nowHHmm)) return "quiet_hours";
+        int limit = maxPerDay;
+        if (sentToday >= limit) return "daily_limit";
+        if (storyId != null && !storyId.isEmpty() && notifiedStoryIds != null && notifiedStoryIds.contains(storyId)) {
+            return "story_already_notified";
+        }
+        if (breakingOnly) {
+            if (!isBreaking) return "not_breaking";
+            if (distinctPublisherCount < MIN_BREAKING_PUBLISHERS) return "insufficient_publishers";
+        }
+        return "allowed";
+    }
 
     private final AtomicBoolean cancelled = new AtomicBoolean(false);
     private volatile ExecutorService runner;
@@ -145,7 +177,24 @@ public class NewsPushMonitorService extends JobService {
         boolean breakingOnly = prefs.getBoolean("breakingOnly", true);
         Set<String> allowedTopics = new HashSet<>(parseStringList(prefs.getString("categories", "[]")));
         long nowMs = System.currentTimeMillis();
-        int sentCount = 0;
+        String todayDate = new SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).format(new Date(nowMs));
+        String nowHHmm = new SimpleDateFormat("HH:mm", Locale.ROOT).format(new Date(nowMs));
+        String storedDate = prefs.getString("sentTodayDate", "");
+        int sentToday = todayDate.equals(storedDate) ? prefs.getInt("sentTodayCount", 0) : 0;
+        int maxPerDay = prefs.getInt("maxPerDay", DEFAULT_DAILY_NOTIFICATION_LIMIT);
+        List<String> notifiedStoryOrder = new ArrayList<>(parseStringList(prefs.getString("notifiedStoryIds", "[]")));
+        Set<String> notifiedStorySet = new HashSet<>(notifiedStoryOrder);
+        String from = prefs.getString("from", "00:00");
+        String until = prefs.getString("until", "23:59");
+
+        // Count distinct sources per simplified headline signature within the fetch batch
+        java.util.Map<String, Set<String>> publishersBySig = new java.util.HashMap<>();
+        for (JSONObject item : fetched) {
+            String sig = storySignature(item.optString("title"));
+            if (sig.isEmpty()) continue;
+            publishersBySig.computeIfAbsent(sig, k -> new HashSet<>())
+                .add(item.optString("sourceId", item.optString("sourceName", item.optString("id"))));
+        }
 
         for (JSONObject article : fetched) {
             String id = article.optString("id");
@@ -167,10 +216,25 @@ public class NewsPushMonitorService extends JobService {
             String category = article.optString("category");
             boolean isBreaking = article.optBoolean("isBreaking") || NewsMessagingService.isBreakingTitle(title);
 
-            if (breakingOnly && !isBreaking) continue;
             if (!breakingOnly && !allowedTopics.isEmpty() && !allowedTopics.contains(category)) continue;
 
-            if (sentCount < MAX_NOTIFICATIONS_PER_RUN) {
+            String sig = storySignature(title);
+            String storyId = !sig.isEmpty() ? sig : id;
+            int publisherCount = publishersBySig.containsKey(sig) ? publishersBySig.get(sig).size() : 1;
+            String budgetResult = evaluateBudget(
+                true,
+                breakingOnly,
+                isBreaking,
+                publisherCount,
+                storyId,
+                notifiedStorySet,
+                sentToday,
+                maxPerDay,
+                from,
+                until,
+                nowHHmm
+            );
+            if ("allowed".equals(budgetResult)) {
                 String imageUrl = article.optString("imageUrl");
                 if (!imageUrl.isEmpty()) {
                     WidgetImageCache.downloadThumbnailSync(context, imageUrl);
@@ -183,20 +247,41 @@ public class NewsPushMonitorService extends JobService {
                     sourceName,
                     article.optString("link"),
                     imageUrl,
-                    isBreaking
+                    isBreaking && publisherCount >= MIN_BREAKING_PUBLISHERS
                 );
-                sentCount++;
+                sentToday++;
+                notifiedStorySet.add(storyId);
+                notifiedStoryOrder.add(storyId);
             }
         }
 
         if (seenOrder.size() > MAX_SEEN_IDS) {
             seenOrder = seenOrder.subList(seenOrder.size() - MAX_SEEN_IDS, seenOrder.size());
         }
+        if (notifiedStoryOrder.size() > 200) {
+            notifiedStoryOrder = notifiedStoryOrder.subList(notifiedStoryOrder.size() - 200, notifiedStoryOrder.size());
+        }
         prefs.edit()
             .putBoolean("monitorSeeded", true)
             .putString("seenIds", new JSONArray(seenOrder).toString())
+            .putString("notifiedStoryIds", new JSONArray(notifiedStoryOrder).toString())
+            .putString("sentTodayDate", todayDate)
+            .putInt("sentTodayCount", sentToday)
             .putLong("lastCheckedAt", nowMs)
             .apply();
+    }
+
+    private static String storySignature(String title) {
+        if (title == null || title.isEmpty()) return "";
+        String cleaned = title.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9äöüß\\s]+", " ").trim();
+        if (cleaned.isEmpty()) return "";
+        List<String> tokens = new ArrayList<>();
+        for (String part : cleaned.split("\\s+")) {
+            if (part.length() >= 5) tokens.add(part);
+            if (tokens.size() >= 4) break;
+        }
+        java.util.Collections.sort(tokens);
+        return String.join("-", tokens);
     }
 
     private static JSONArray parseJsonArray(String raw) {
