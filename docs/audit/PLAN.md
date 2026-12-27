@@ -162,7 +162,7 @@ Eine **für alle identische** öffentliche Datei mit Story-Clustern aus dem Kata
 - [x] **F5 Ehrliche Schlagzeile**
   - Aus den **vorhandenen** Titeln des Clusters den sachlichsten als Lead wählen (Abzug für Teaser-Phrasen, Fragezeichen, Versalien, Superlative).
   - Nie umschreiben. Quelle immer sichtbar, alle Varianten auf F1.
-- [ ] **F6 Quellen-Transparenz**
+- [x] **F6 Quellen-Transparenz**
   - Neu `src/lib/feeds/sourceFacts.ts`: Eigentümer, Typ (öffentlich-rechtlich, privat, parteinah, staatlich), Land, Bezahlmodell, `evidenceUrl`, `checkedAt`.
   - Nur mit Primärbeleg (Impressum, Gesetz, Register). Unbelegt = „nicht geprüft“.
   - „Blinder Fleck“: z. B. nur ein Quellentyp, ein Land oder eine Sprache berichtet. Als Beschreibung formulieren, nicht als Wertung.

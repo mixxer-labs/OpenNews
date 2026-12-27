@@ -11,6 +11,7 @@ import {
   writeFollowedStories,
   type FollowedStoryEntry,
 } from '../../lib/stories/followedStories';
+import { analyzeStoryBlindspot, getSourceFact } from '../../lib/feeds/sourceFacts';
 import { getStoryCopy } from '../../lib/stories/storyCopy';
 import { buildStoryDetailViewModel, storyHashFor } from '../../lib/stories/storyViewModel';
 import type { NewsArticle } from '../../types/news';
@@ -26,6 +27,7 @@ export function StoryDetailModal({ story, onOpenReport, onClose }: StoryDetailMo
   const { lang, formatRelative } = useI18n();
   const copy = getStoryCopy(lang);
   const vm = useMemo(() => buildStoryDetailViewModel(story), [story]);
+  const blindspot = useMemo(() => analyzeStoryBlindspot(story.reports), [story.reports]);
   const [activeTab, setActiveTab] = useState<'headlines' | 'timeline'>('headlines');
   const [copied, setCopied] = useState(false);
   const [followedEntries, setFollowedEntries] = useState<FollowedStoryEntry[]>(() => readFollowedStories());
@@ -204,7 +206,21 @@ export function StoryDetailModal({ story, onOpenReport, onClose }: StoryDetailMo
           </div>
         </div>
 
-        <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">
+        <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4 space-y-3">
+          {(blindspot.singleOwnershipType || blindspot.singleCountry) && (
+            <div
+              data-testid="story-blindspot-note"
+              className="rounded-2xl border border-[var(--line)] bg-[var(--panel-2)]/70 px-3.5 py-2.5 text-xs text-[var(--muted)]"
+            >
+              <span className="font-bold text-[var(--ink)]">{copy.blindspotHeading}: </span>
+              {[
+                blindspot.singleOwnershipType
+                  ? copy.blindspotOwnershipOnly(copy.ownershipLabel[blindspot.singleOwnershipType])
+                  : null,
+                blindspot.singleCountry ? copy.blindspotCountryOnly(blindspot.singleCountry) : null,
+              ].filter(Boolean).join(' ')}
+            </div>
+          )}
           <ul
             data-testid={activeTab === 'headlines' ? 'story-headlines-list' : 'story-timeline-list'}
             className={activeTab === 'timeline' ? 'space-y-3 border-l-2 border-[var(--line)] pl-4' : 'space-y-2.5'}
@@ -275,6 +291,32 @@ export function StoryDetailModal({ story, onOpenReport, onClose }: StoryDetailMo
                     </a>
                   )}
                 </div>
+                {(() => {
+                  const fact = getSourceFact(item.article.sourceId);
+                  if (!fact) {
+                    return (
+                      <p className="mt-1.5 text-[11px] text-[var(--muted)]">
+                        {copy.sourceUnchecked}
+                      </p>
+                    );
+                  }
+                  return (
+                    <p className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11px] text-[var(--muted)]">
+                      <span>{copy.ownershipLabel[fact.ownershipType]}</span>
+                      <span aria-hidden="true">·</span>
+                      <span>{fact.country}</span>
+                      <span aria-hidden="true">·</span>
+                      <a
+                        href={fact.evidenceUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="underline hover:text-[var(--ink)]"
+                      >
+                        {copy.sourceEvidence}
+                      </a>
+                    </p>
+                  );
+                })()}
               </li>
             ))}
           </ul>
