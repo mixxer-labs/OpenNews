@@ -205,7 +205,7 @@ test('full end-to-end walkthrough across all views, dialogs, filters, settings, 
   await clipsDialog.getByRole('button', { name: 'Artikel', exact: true }).first().click();
   await expect(clipsDialog).toBeHidden();
   await expect(reader).toBeVisible();
-  await expect(reader.getByRole('heading')).toBeVisible();
+  await expect(reader.getByRole('heading', { level: 1 })).toBeVisible();
   await page.goBack();
   await expect(reader).toBeHidden();
 

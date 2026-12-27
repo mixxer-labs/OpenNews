@@ -47,6 +47,7 @@ test('desktop 1440px supports Ctrl+K command palette, j/o keyboard shortcuts, an
   await page.keyboard.press('o');
   await expect(page.getByRole('dialog').first()).toBeVisible();
   await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toBeHidden();
 
   const axe = await new AxeBuilder({ page }).analyze();
   expect(axe.violations.filter(v => v.impact === 'critical' || v.impact === 'serious')).toEqual([]);
