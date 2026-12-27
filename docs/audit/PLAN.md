@@ -166,7 +166,7 @@ Eine **für alle identische** öffentliche Datei mit Story-Clustern aus dem Kata
   - Neu `src/lib/feeds/sourceFacts.ts`: Eigentümer, Typ (öffentlich-rechtlich, privat, parteinah, staatlich), Land, Bezahlmodell, `evidenceUrl`, `checkedAt`.
   - Nur mit Primärbeleg (Impressum, Gesetz, Register). Unbelegt = „nicht geprüft“.
   - „Blinder Fleck“: z. B. nur ein Quellentyp, ein Land oder eine Sprache berichtet. Als Beschreibung formulieren, nicht als Wertung.
-- [ ] **F7 Algorithmus zum Anfassen**
+- [x] **F7 Algorithmus zum Anfassen**
   - Auf `feedExplain.ts` aufbauen: bei jeder Story „Warum sehe ich das?“, Regler für Aktualität, Vielfalt, Interessen; „weniger davon“ wirkt sofort und ist rückgängig machbar.
 - [ ] **F8 Ruhemodus:** Themen dämpfen statt nur stummschalten, „Belastendes weniger“ per sichtbarer, editierbarer Regelliste, ohne KI-Stimmungsraten. Sehr wichtige Meldungen bleiben als reine Textzeile.
 - [ ] **F9 Benachrichtigungsbudget**

@@ -1,4 +1,4 @@
-import { DEFAULT_PREFERENCES, resolveHomeTab, resolveRetention, type AppPreferences } from './preferences';
+import { DEFAULT_PREFERENCES, DEFAULT_RANKING_WEIGHTS, resolveHomeTab, resolveRetention, type AppPreferences, type RankingWeights } from './preferences';
 import { migrateCategoryList, resolveArticleCategoryId } from './idMigrations';
 import { resolveContentLanguages, resolvePreferredFormats, resolveUserRegion } from '../i18n/regionFormat';
 import type {
@@ -186,6 +186,19 @@ export function sanitizeCustomSourceMeta(raw: unknown): NewsSource[] {
   return list;
 }
 
+function sanitizeRankingWeights(raw: unknown): RankingWeights | undefined {
+  if (!isPlainObject(raw)) return undefined;
+  const clamp = (value: unknown, fallback: number): number =>
+    typeof value === 'number' && Number.isFinite(value)
+      ? Math.max(0, Math.min(100, Math.round(value)))
+      : fallback;
+  return {
+    recency: clamp(raw.recency, DEFAULT_RANKING_WEIGHTS.recency),
+    diversity: clamp(raw.diversity, DEFAULT_RANKING_WEIGHTS.diversity),
+    interests: clamp(raw.interests, DEFAULT_RANKING_WEIGHTS.interests),
+  };
+}
+
 export function sanitizePreferences(raw: unknown): AppPreferences | undefined {
   if (!isPlainObject(raw)) return undefined;
   const textScale = new Set(['small', 'normal', 'large']);
@@ -230,6 +243,9 @@ export function sanitizePreferences(raw: unknown): AppPreferences | undefined {
     fullTextSourceIds: sanitizeStringArray(raw.fullTextSourceIds, 300, 500),
     ...(Array.isArray(raw.fullTextDisabledSourceIds) && {
       fullTextDisabledSourceIds: sanitizeStringArray(raw.fullTextDisabledSourceIds, 300, 500),
+    }),
+    ...(sanitizeRankingWeights(raw.rankingWeights) && {
+      rankingWeights: sanitizeRankingWeights(raw.rankingWeights),
     }),
   };
 }

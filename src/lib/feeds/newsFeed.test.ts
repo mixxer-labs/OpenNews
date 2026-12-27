@@ -371,3 +371,45 @@ test('excludes broadcaster self-promo, ranks hard news ahead of curiosities/far-
   assert.equal(freeOnly.length, 1);
   assert.equal(freeOnly[0].lead.id, 'free-hard');
 });
+
+test('buildHomeSections applies rankingWeights to reorder for-you stories', () => {
+  const now = Date.parse('2026-12-27T12:00:00Z');
+  const freshOther: NewsArticle = {
+    ...article,
+    id: 'fresh-other',
+    sourceId: 's1',
+    category: 'sport',
+    title: 'Sportbericht am Mittag',
+    link: 'https://example.org/news/sport-mittag',
+    publishedAt: new Date(now - 30 * 60_000).toISOString(),
+  };
+  const olderMatch: NewsArticle = {
+    ...article,
+    id: 'older-match',
+    sourceId: 's2',
+    category: 'science',
+    title: 'Forschungsbericht vom Morgen',
+    link: 'https://example.org/news/forschung-morgen',
+    publishedAt: new Date(now - 10 * 3_600_000).toISOString(),
+  };
+  const profile = createDefaultProfile();
+  profile.topicWeights.science = 12;
+
+  const recencyHeavy = buildHomeSections(
+    [freshOther, olderMatch],
+    profile,
+    [],
+    now,
+    { recency: 100, diversity: 50, interests: 0 },
+  );
+  assert.equal(recencyHeavy['for-you'][0].lead.id, 'fresh-other');
+
+  const interestHeavy = buildHomeSections(
+    [freshOther, olderMatch],
+    profile,
+    [],
+    now,
+    { recency: 10, diversity: 50, interests: 100 },
+  );
+  assert.equal(interestHeavy['for-you'][0].lead.id, 'older-match');
+});

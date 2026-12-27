@@ -5,7 +5,7 @@ import { diversifyArticles, rankArticlesForYou, type ScoredArticle } from '../se
 import { isFreeOpenSource, isLikelyPaywalledArticle } from '../api/publisherPolicy';
 import { normalizeRegionCode, type UserRegion } from '../i18n/regionFormat';
 import { clusterStories } from '../search/storyClusters';
-import type { HomeTab, Retention } from '../storage/preferences';
+import type { HomeTab, RankingWeights, Retention } from '../storage/preferences';
 
 export const DAY_MS = 24 * 60 * 60 * 1000;
 const CLOCK_SKEW_MS = 5 * 60_000;
@@ -140,7 +140,7 @@ function rankStories(
   ranked: ScoredArticle[],
   now: number,
   fourthSlot?: (entry: ScoredArticle) => boolean,
-  options: { avoidPaywalledLead?: boolean } = {},
+  options: { avoidPaywalledLead?: boolean; diversityFactor?: number } = {},
 ): HomeStory[] {
   const candidates = ranked
     .filter(entry => !isAdvertorial(entry.article) && !isBroadcasterSelfPromo(entry.article))
@@ -200,7 +200,10 @@ function rankStories(
     };
   }).sort(byScore);
 
-  const ordered = diversifyArticles(leads, true, fourthSlot)
+  const diversityFactor = options.diversityFactor ?? 1;
+  const ordered = (diversityFactor > 0
+    ? diversifyArticles(leads, true, fourthSlot, diversityFactor)
+    : leads)
     .map(({ article, reason }) => ({ ...groupsByLead.get(article.id)!, reason }));
 
   // Ensure the Aufmacher (slot 01) on Heute is readable in full text in-app whenever a strong readable story exists nearby.
@@ -318,6 +321,7 @@ export function buildHomeSections(
   profile: PersonalizationProfile,
   sources: NewsSource[],
   now: number,
+  rankingWeights?: RankingWeights,
 ): Record<HomeTab, HomeStory[]> {
   const podcastIds = new Set(sources.filter(source => source.format === 'podcast').map(source => source.id));
   const publishedMsMap = new Map<string, number>();
@@ -379,7 +383,8 @@ export function buildHomeSections(
     return published > recentCutoff && published <= maxPublishedMs;
   });
 
-  const personal = rankArticlesForYou(recent, profile, sources, now, false, 24);
+  const diversityFactor = rankingWeights ? Math.max(0, Math.min(2, rankingWeights.diversity / 50)) : 1;
+  const personal = rankArticlesForYou(recent, profile, sources, now, false, 24, rankingWeights);
   const hasInterests = [profile.topicWeights, profile.sourceWeights, profile.keywordWeights]
     .some(weights => Object.values(weights).some(weight => weight > 0));
   const publicOutsideInterests = ({ article }: ScoredArticle) =>
@@ -390,8 +395,8 @@ export function buildHomeSections(
     && !article.keywords.some(keyword => (profile.keywordWeights[keyword] ?? 0) > 0);
 
   return {
-    today: rankStories(headlines, now, undefined, { avoidPaywalledLead: true }),
-    'for-you': rankStories(personal, now, hasInterests ? publicOutsideInterests : undefined),
+    today: rankStories(headlines, now, undefined, { avoidPaywalledLead: true, diversityFactor }),
+    'for-you': rankStories(personal, now, hasInterests ? publicOutsideInterests : undefined, { diversityFactor }),
     latest: clusterStories(latest),
   };
 }

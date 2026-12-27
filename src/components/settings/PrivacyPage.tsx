@@ -2,9 +2,18 @@ import { Capacitor } from '@capacitor/core';
 import type { ReactNode } from 'react';
 import { useI18n } from '../../lib/i18n/i18n';
 import type { SettingsCopy } from '../../lib/i18n/settingsCopy';
-import { DEFAULT_PREFERENCES, type AppPreferences } from '../../lib/storage/preferences';
-import type { ReaderFontFamily, ThemeMode } from '../../types/news';
+import { DEFAULT_PREFERENCES, DEFAULT_RANKING_WEIGHTS, type AppPreferences, type RankingWeights } from '../../lib/storage/preferences';
+import type { AppLanguage, ReaderFontFamily, ThemeMode } from '../../types/news';
 import { TransparencyLogSection } from './TransparencyLogSection';
+
+const RANKING_COPY: Record<AppLanguage, { heading: string; recency: string; diversity: string; interests: string }> = {
+  de: { heading: 'Algorithmus zum Anfassen', recency: 'Aktualität', diversity: 'Vielfalt', interests: 'Interessen' },
+  en: { heading: 'Feed ranking controls', recency: 'Recency', diversity: 'Diversity', interests: 'Interests' },
+  fr: { heading: 'Réglage de l’algorithme', recency: 'Actualité', diversity: 'Diversité', interests: 'Intérêts' },
+  es: { heading: 'Ajuste del algoritmo', recency: 'Actualidad', diversity: 'Diversidad', interests: 'Intereses' },
+  it: { heading: 'Controllo dell’algoritmo', recency: 'Attualità', diversity: 'Diversità', interests: 'Interessi' },
+  pt: { heading: 'Controle do algoritmo', recency: 'Atualidade', diversity: 'Diversidade', interests: 'Interesses' },
+};
 
 export function PrivacyPage({
   supportEmail,
@@ -41,7 +50,8 @@ export function PrivacyPage({
   onSetRecommendedStatus: (status: string) => void;
   copy: SettingsCopy;
 }) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
+  const rankingCopy = RANKING_COPY[lang] ?? RANKING_COPY.de;
 
   return (
     <div className="space-y-4">
@@ -89,7 +99,43 @@ export function PrivacyPage({
       )}
       <TransparencyLogSection />
       <div className="settings-group p-5 space-y-4">
-        {backupControls}
+        <div className="space-y-3" data-testid="ranking-weights-section">
+          <h3 className="text-sm font-bold text-[var(--ink)]">
+            {rankingCopy.heading}
+          </h3>
+          {([
+            ['recency', rankingCopy.recency],
+            ['diversity', rankingCopy.diversity],
+            ['interests', rankingCopy.interests],
+          ] as const).map(([key, label]) => {
+            const weights: RankingWeights = preferences.rankingWeights ?? DEFAULT_RANKING_WEIGHTS;
+            const value = weights[key];
+            return (
+              <label key={key} className="block space-y-1">
+                <div className="flex items-center justify-between text-xs font-semibold text-[var(--ink)]">
+                  <span>{label}</span>
+                  <span className="tabular-nums text-[var(--muted)]">{value}%</span>
+                </div>
+                <input
+                  type="range"
+                  min={0}
+                  max={100}
+                  step={10}
+                  value={value}
+                  data-testid={`ranking-slider-${key}`}
+                  onChange={e => onPreferences({
+                    ...preferences,
+                    rankingWeights: { ...weights, [key]: Number(e.target.value) },
+                  })}
+                  className="w-full accent-[var(--accent)]"
+                />
+              </label>
+            );
+          })}
+        </div>
+        <div className="border-t border-[var(--line)] pt-3">
+          {backupControls}
+        </div>
         <div className="flex flex-wrap gap-2 border-t border-[var(--line)] pt-3">
           {onResetAlgorithm && (
             <button type="button" className="choice-pill min-h-[44px]" onClick={onResetAlgorithm}>
