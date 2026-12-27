@@ -80,7 +80,7 @@ OpenNews/
 | --- | --- | --- |
 | **Web-App & PWA** | Aktiv | Produktiv auf [opennews-app.pages.dev/app](https://opennews-app.pages.dev/app/), Service Worker & Offline-Unterstützung |
 | **Produktwebsite** | Aktiv | Statischer Prerender unter [opennews-app.pages.dev](https://opennews-app.pages.dev/) |
-| **Android-App** | Build bereit | Signierte APK/AAB lokal & per Workflow ([release-setup.md](docs/store/release-setup.md)); Google-Play-Veröffentlichung offen ([OFFEN.md](docs/audit/OFFEN.md)) |
+| **Android-App** | Alpha (`0.5.0`) | Signiertes AAB (`versionCode=17`) im Google-Play-`alpha`-Track (geschlossener Test) und als Release [`v0.5.0`](https://github.com/mixxermannipro/OpenNews/releases/tag/v0.5.0); Produktionsfreigabe offen ([OFFEN.md](docs/audit/OFFEN.md)) |
 | **iOS / WidgetKit** | Nicht verfügbar | Ungebaut und ungetestet; Entwurfsdateien in `native/ios/` ([ios-widget.md](docs/platform/ios-widget.md)) |
 
 Android-Build (mit `version.properties`, aktuell Code `17`):
