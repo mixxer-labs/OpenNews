@@ -523,7 +523,7 @@ public class OpenNewsAndroidUnitTests {
             }
         }
         assertNotNull("Shared notification budget fixture not found", fixture);
-        String jsonText = Files.readString(fixture.toPath());
+        String jsonText = new String(Files.readAllBytes(fixture.toPath()), java.nio.charset.StandardCharsets.UTF_8);
         JSONArray cases = new JSONArray(jsonText);
         assertTrue(cases.length() >= 12);
         for (int i = 0; i < cases.length(); i++) {
