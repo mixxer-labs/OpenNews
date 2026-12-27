@@ -9,12 +9,12 @@ Hier liegt die vertiefende Dokumentation. Die Kurzfassung für den Einstieg steh
 | Web-App (React/TypeScript) | `src/main.tsx` → `src/App.tsx` (App-Shell und I18n); Zustand und Effekte in `src/hooks/`, UI nach Features in `src/components/`, gemeinsame UI in `src/components/ui/` |
 | Styles, Typen und Fachlogik | `src/index.css` lädt die Partials in `src/styles/` (inkl. Motion und Accessibility); `src/types/news.ts` bündelt Typen; Domain-Code in `src/lib/` |
 | Einstellungen & Personalisierung | `src/components/settings/Preferences.tsx`, `src/hooks/usePreferences.ts`, `src/lib/storage/preferences.ts`; Übersicht: [Einstellungen](product/settings-map.md) |
-| Quellen-Katalog (Feeds) | `src/lib/feeds/catalog.ts` (164 Feeds) |
+| Quellen-Katalog (Feeds) | `src/lib/feeds/catalog.ts` (196 Feeds) |
 | Radio-Sender | `src/lib/audio/radioCatalog.ts` (72 Streams); Pflege: [Radio-Katalog](features/radio-catalog.md) |
 | API (Express und Pages) | `server.ts` bzw. `functions/api/[[path]].ts` → `src/lib/api/pagesApi.ts`; gemeinsame Handler in `src/lib/api/`. Node-only-Code wie `src/lib/api/publicHttp.ts` und `src/lib/reader/articleExtractPool.ts` nicht ins Browser-Bundle importieren. |
 | Produktwebsite | `apps/website/` (`apps/website/src/sections/` & `apps/website/src/content/`, `npm --prefix apps/website run verify`) |
 | Android-App | `native/android/` (Quell-Plugins; `android/` wird generiert und ist gitignored) – Widget, Push und Android Auto liegen dort ebenfalls; Sync per `npm run android:sync`. Build: [Android-Release](platform/android-release.md) |
-| Datenschutzerklärung | [legal/datenschutz.md](legal/datenschutz.md) (Version 1.0 – Repo, App-Verlinkung, Website und Store-Angaben sind dieselbe Fassung) |
+| Datenschutzerklärung | [legal/datenschutz.md](legal/datenschutz.md) (Version 1.1 – Repo, App-Verlinkung, Website und Store-Angaben sind dieselbe Fassung) |
 | Store-Eintrag & Play-Angaben | [store/play-store-listing.md](store/play-store-listing.md) (inkl. Data-Safety-Angaben) |
 | Tests | Unit: `src/lib/**/*.test.ts` & `src/hooks/*.test.ts` (`npm test`) · Komponenten: `src/components/__tests__/` (`npm run test:components`) · Browser: `e2e/` (`npm run test:e2e`) · Android: `native/android/test/` |
 | Gezielte Checks und Prüfung vor einem PR | [AGENTS.md](../AGENTS.md#start-und-schnellster-passender-check) |
