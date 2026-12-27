@@ -121,7 +121,7 @@ Kommentare, soziales Netzwerk, Endlos-Feed, eigene Redaktion, Links/Rechts-Label
 
 Eine **für alle identische** öffentliche Datei mit Story-Clustern aus dem Katalog. Keine Nutzerdaten, Personalisierung bleibt auf dem Gerät. Damit funktionieren Vergleich, Timeline und Blindfleck auch mit null Abos.
 
-- [ ] **S1 Builder**
+- [x] **S1 Builder**
   - Neu: `scripts/build-story-pool.ts`, `src/lib/stories/poolSchema.ts`, Test mit Fixtures.
   - Nutzt `catalog.ts`, `rssParser.ts`, `clusterStories`, `publisherPolicy.ts`. Timeouts, ETag, max. 5 parallel.
   ```ts
