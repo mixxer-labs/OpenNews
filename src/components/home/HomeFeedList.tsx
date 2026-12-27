@@ -8,6 +8,7 @@ import { useI18n } from '../../lib/i18n/i18n';
 import type { HomeTopicFilter } from './HomeTopicRail';
 import { ArticleImage } from './ArticleImage';
 import { SourceIcon } from '../sources/SourceIcon';
+import type { CalmHomeStory } from '../../lib/search/calmMode';
 import { CATEGORY_TEXT_STYLES, CompactArticleCard, HeadlineArticleCard, SwipeableArticleCard } from './ArticleCards';
 import { DailyBriefingCard } from './DailyBriefingCard';
 import { StoryClusterDisclosure, uniqueSourcesOf } from './StoryClusterDisclosure';
@@ -160,14 +161,37 @@ export function HomeFeedList({
   );
 
   const renderStories = (items: HomeStory[]) => items.map(story => {
-    const large = featured.has(story.lead.id);
-    const Card = large ? HeadlineArticleCard : CompactArticleCard;
+    const calmStory = story as CalmHomeStory;
     const isFocused = focusedStoryId === story.lead.id;
+    if (calmStory.plainTextOnly) {
+      const distinctCount = uniqueSourcesOf(story.reports).length;
+      return (
+        <div
+          key={story.lead.id}
+          data-story-id={story.lead.id}
+          data-testid="calm-plain-line"
+          className={`min-w-0 rounded-[10px] border border-[var(--line)] bg-[var(--panel)] px-3.5 py-2.5 ${calmStory.calmDampened ? 'opacity-75' : ''} ${isFocused ? 'ring-2 ring-[var(--accent)]' : ''}`}
+        >
+          <button
+            type="button"
+            onClick={() => onOpenArticle(story.lead)}
+            className="flex w-full items-baseline justify-between gap-3 text-left"
+          >
+            <span className="min-w-0 flex-1 truncate text-sm font-medium text-[var(--ink)]">{story.lead.title}</span>
+            <span className="shrink-0 text-[11px] tabular-nums text-[var(--muted)]">
+              {distinctCount > 1 ? `${distinctCount}× · ` : ''}{story.lead.sourceName}
+            </span>
+          </button>
+        </div>
+      );
+    }
+    const large = featured.has(story.lead.id) && !calmStory.calmDampened;
+    const Card = large ? HeadlineArticleCard : CompactArticleCard;
     return (
       <div
         key={story.lead.id}
         data-story-id={story.lead.id}
-        className={`${large ? 'min-w-0 md:col-span-2' : 'min-w-0'} ${isFocused ? 'rounded-[var(--card-radius)] ring-2 ring-[var(--accent)]' : ''}`}
+        className={`${large ? 'min-w-0 md:col-span-2' : 'min-w-0'} ${calmStory.calmDampened ? 'opacity-80' : ''} ${isFocused ? 'rounded-[var(--card-radius)] ring-2 ring-[var(--accent)]' : ''}`}
       >
         <SwipeableArticleCard article={story.lead} enabled={canSwipeDismiss} onDismiss={onDismissLessLikeThis}>
           <Card {...cardProps(story)} />
@@ -221,9 +245,26 @@ export function HomeFeedList({
           {lead && (
             <div className={hasFocusColumn ? 'grid gap-5 lg:grid-cols-12 lg:items-start' : undefined}>
               <div className={hasFocusColumn ? 'min-w-0 lg:col-span-7 xl:col-span-7' : 'min-w-0'}>
-                <SwipeableArticleCard article={lead.lead} enabled={canSwipeDismiss} onDismiss={onDismissLessLikeThis}>
-                  <HeadlineArticleCard {...cardProps(lead)} lead leadIndex={hasFocusColumn ? '01' : undefined} />
-                </SwipeableArticleCard>
+                {(lead as CalmHomeStory).plainTextOnly ? (
+                  <div
+                    data-story-id={lead.lead.id}
+                    data-testid="calm-plain-line"
+                    className="rounded-[var(--card-radius)] border border-[var(--line)] bg-[var(--panel)] px-4 py-3.5"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => onOpenArticle(lead.lead)}
+                      className="flex w-full items-baseline justify-between gap-3 text-left"
+                    >
+                      <span className="min-w-0 flex-1 text-base font-semibold text-[var(--ink)]">{lead.lead.title}</span>
+                      <span className="shrink-0 text-xs tabular-nums text-[var(--muted)]">{lead.lead.sourceName}</span>
+                    </button>
+                  </div>
+                ) : (
+                  <SwipeableArticleCard article={lead.lead} enabled={canSwipeDismiss} onDismiss={onDismissLessLikeThis}>
+                    <HeadlineArticleCard {...cardProps(lead)} lead leadIndex={hasFocusColumn ? '01' : undefined} />
+                  </SwipeableArticleCard>
+                )}
                 {storyDetails(lead)}
               </div>
 
@@ -343,7 +384,7 @@ export function HomeFeedList({
                                 </p>
                               )}
                             </div>
-                            {article.imageUrl && (
+                            {article.imageUrl && !(story as CalmHomeStory).plainTextOnly && (
                               <div className="article-thumbnail h-[66px] w-[84px] shrink-0 overflow-hidden rounded-[10px] bg-[var(--control)]">
                                 <ArticleImage
                                   src={article.imageUrl}

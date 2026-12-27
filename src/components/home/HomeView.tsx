@@ -3,7 +3,7 @@ import { ArrowDown, LoaderCircle } from 'lucide-react';
 import type { NewsArticle, NewsCategory, NewsSource, PersonalizationProfile } from '../../types/news';
 import type { HomeStory } from '../../lib/feeds/newsFeed';
 import type { UserRegion } from '../../lib/i18n/regionFormat';
-import type { HomeTab } from '../../lib/storage/preferences';
+import type { CalmModePreferences, HomeTab } from '../../lib/storage/preferences';
 import { selectHomeStarterPacks } from '../../lib/feeds/feedRefresh';
 import type { ReadingProgressEntry } from '../../lib/reader/readerExtras';
 import { STARTER_PACKS } from '../../lib/feeds/catalog';
@@ -69,6 +69,7 @@ interface HomeViewProps {
   userRegion?: UserRegion;
   hidePaywalled?: boolean;
   onToggleHidePaywalled?: () => void;
+  calmMode?: CalmModePreferences;
 }
 
 export const HomeView: React.FC<HomeViewProps> = React.memo(function HomeView({
@@ -120,6 +121,7 @@ export const HomeView: React.FC<HomeViewProps> = React.memo(function HomeView({
   userRegion,
   hidePaywalled = false,
   onToggleHidePaywalled,
+  calmMode,
 }: HomeViewProps) {
   const { lang, t } = useI18n();
   const [smartModalOpen, setSmartModalOpen] = useState(false);
@@ -151,6 +153,7 @@ export const HomeView: React.FC<HomeViewProps> = React.memo(function HomeView({
     mutedSourceIds,
     userRegion,
     hidePaywalled,
+    calmMode,
   });
 
   const openEditSmartFeed = (feed: SmartFeed) => {

@@ -7,6 +7,7 @@ import { featuredStoryIds } from '../../lib/search/featuredStories';
 import { computeNextFocusedIndex, shouldHandleGlobalShortcut } from '../../lib/ui/keyboardShortcuts';
 import { filterUnreadStories } from '../../lib/reader/readerExtras';
 import { useI18n } from '../../lib/i18n/i18n';
+import { applyCalmMode, type CalmModeConfig } from '../../lib/search/calmMode';
 import { explainFeedStory } from '../../lib/feeds/feedExplain';
 import { evaluateSmartFeed, type SmartFeed } from '../../lib/search/smartFeeds';
 import { isLikelyPaywalledArticle } from '../../lib/api/publisherPolicy';
@@ -43,6 +44,7 @@ export interface UseHomeStoriesParams {
   mutedSourceIds?: ReadonlySet<string>;
   userRegion?: UserRegion;
   hidePaywalled: boolean;
+  calmMode?: CalmModeConfig;
 }
 
 export function useHomeStories({
@@ -66,6 +68,7 @@ export function useHomeStories({
   mutedSourceIds,
   userRegion,
   hidePaywalled,
+  calmMode,
 }: UseHomeStoriesParams) {
   const { lang, t, categoryLabel, formatTimelineDate } = useI18n();
   const pull = usePullRefresh({ hasActiveSources, isLoading, onRefresh });
@@ -183,9 +186,13 @@ export function useHomeStories({
   );
   const unreadCountInScope = paywallFilteredStories.length - readCountInScope;
 
-  const filteredStories = useMemo(
+  const unreadFilteredStories = useMemo(
     () => filterUnreadStories(paywallFilteredStories, readSet, unreadOnly),
     [paywallFilteredStories, readSet, unreadOnly],
+  );
+  const filteredStories = useMemo(
+    () => applyCalmMode(unreadFilteredStories, calmMode),
+    [unreadFilteredStories, calmMode],
   );
 
   const batchKey = `${activeSmartFeed ? `smart:${activeSmartFeed.id}` : selectedCategory}:${activeTopic}:${unreadOnly ? 'unread' : 'all'}:${hidePaywalled ? 'free' : 'any'}`;
