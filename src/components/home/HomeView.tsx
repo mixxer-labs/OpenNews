@@ -40,6 +40,7 @@ interface HomeViewProps {
   onOpenSources: () => void;
   onApplyStarterPack: (sourceIds: readonly string[]) => void;
   onOpenArticle: (article: NewsArticle, contextList?: readonly NewsArticle[]) => void;
+  onOpenStory?: (story: HomeStory) => void;
   onToggleBookmark: (article: NewsArticle) => void;
   onToggleLike: (article: NewsArticle) => void;
   onToggleQueue?: (article: NewsArticle) => void;
@@ -90,6 +91,7 @@ export const HomeView: React.FC<HomeViewProps> = React.memo(function HomeView({
   onOpenSources,
   onApplyStarterPack,
   onOpenArticle,
+  onOpenStory,
   onToggleBookmark,
   onToggleLike,
   onToggleQueue,
@@ -292,6 +294,7 @@ export const HomeView: React.FC<HomeViewProps> = React.memo(function HomeView({
                   isStoryRead={state.isStoryRead}
                   explainStory={state.explainStory}
                   onOpenArticle={state.openFromFeed}
+                  onOpenStory={onOpenStory}
                   onPlayBriefing={onPlayBriefing}
                   onToggleBookmark={onToggleBookmark}
                   onToggleLike={onToggleLike}

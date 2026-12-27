@@ -27,7 +27,7 @@ import { useThemeAndMotion } from './hooks/useThemeAndMotion';
 import { useUserCollections } from './hooks/useUserCollections';
 import { pruneAIResults } from './lib/ai/aiCache';
 import type { AndroidAutoSettings } from './lib/audio/androidAuto';
-import { articleIdentity } from './lib/feeds/newsFeed';
+import { articleIdentity, type HomeStory } from './lib/feeds/newsFeed';
 import { I18nProvider, useI18n } from './lib/i18n/i18n';
 import { buildOnboardingRecommendations, detectUserRegionAndLanguages, type ContentFormat, type UserRegion } from './lib/i18n/regionFormat';
 import { triggerHaptic } from './lib/platform/haptics';
@@ -35,9 +35,13 @@ import { normalizeProfile, recordArticleRead } from './lib/search/personalizatio
 import type { AppStateController } from './lib/storage/appStateSnapshot';
 import { resolveHomeTab, type AppPreferences } from './lib/storage/preferences';
 import { resolveTabTransitionVia } from './lib/ui/tabTransition';
+import { deriveStoryId, parseStoryHash, storyHashFor } from './lib/stories/storyViewModel';
 import type { AppLanguage, NewsArticle, NewsCategory } from './types/news';
 
 const Onboarding = lazy(() => import('./components/settings/Preferences').then(m => ({ default: m.Onboarding })));
+const StoryDetailModal = lazy(() =>
+  import('./components/story/StoryDetailModal').then(m => ({ default: m.StoryDetailModal })),
+);
 
 const INITIAL_ANDROID_AUTO_SETTINGS: AndroidAutoSettings = {
   mode: 'all_audio',
@@ -297,6 +301,42 @@ function AppContent({ prefs }: { prefs: ReturnType<typeof usePreferences> }) {
 
   const hasFloatingPlayer = Boolean(audio.activeAudio) || (audio.briefingActive && !nav.location.briefing && !nav.activeArticle);
   const [briefingAutoPlayRequest, setBriefingAutoPlayRequest] = useState(0);
+  const [activeStoryId, setActiveStoryId] = useState<string | null>(() =>
+    typeof window !== 'undefined' ? parseStoryHash(window.location.hash) : null,
+  );
+  useEffect(() => {
+    const syncFromHash = () => setActiveStoryId(parseStoryHash(window.location.hash));
+    window.addEventListener('hashchange', syncFromHash);
+    return () => window.removeEventListener('hashchange', syncFromHash);
+  }, []);
+  const handleOpenStory = useCallback((story: HomeStory) => {
+    const id = deriveStoryId(story);
+    setActiveStoryId(id);
+    try {
+      window.history.replaceState(null, '', storyHashFor(id));
+    } catch {
+      window.location.hash = storyHashFor(id);
+    }
+  }, []);
+  const handleCloseStory = useCallback(() => {
+    setActiveStoryId(null);
+    if (typeof window !== 'undefined' && parseStoryHash(window.location.hash)) {
+      try {
+        window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}`);
+      } catch {
+        window.location.hash = '';
+      }
+    }
+  }, []);
+  const activeStory = useMemo<HomeStory | null>(() => {
+    if (!activeStoryId) return null;
+    const pools = [feeds.homeSections.today, feeds.homeSections.latest, feeds.homeSections['for-you']];
+    for (const pool of pools) {
+      const match = pool.find(story => deriveStoryId(story) === activeStoryId);
+      if (match) return match;
+    }
+    return null;
+  }, [activeStoryId, feeds.homeSections]);
   const handlePlayBriefing = useCallback(() => {
     setBriefingAutoPlayRequest(n => n + 1);
     nav.navigate({ briefing: true });
@@ -336,7 +376,7 @@ function AppContent({ prefs }: { prefs: ReturnType<typeof usePreferences> }) {
         pendingClipUrl={pendingClipUrl} setPendingClipUrl={setPendingClipUrl}
         updatePreferences={updatePreferences} applyStarterPack={applyStarterPack}
         handleApplyTailoredSetup={handleApplyTailoredSetup} handleLoadDefaultFeed={handleLoadDefaultFeed}
-        handleOpenArticle={handleOpenArticle} onPlayBriefing={handlePlayBriefing} profileStats={profileStats} />
+        handleOpenArticle={handleOpenArticle} onOpenStory={handleOpenStory} onPlayBriefing={handlePlayBriefing} profileStats={profileStats} />
 
       <MobileDock navRef={nav.mobileNavRef} ariaLabel={t('navMobileAria')} items={navItems} activeIndex={nav.activeNavIndex}
         inert={Boolean(nav.activeArticle)} motionPreference={prefs.preferences.motion} />
@@ -345,6 +385,20 @@ function AppContent({ prefs }: { prefs: ReturnType<typeof usePreferences> }) {
         personalization={personalization} collections={collections} feeds={feeds} offlinePack={offlinePack}
         shortcuts={shortcuts} reducedMotion={reducedMotion} briefingAutoPlayRequest={briefingAutoPlayRequest}
         setPendingClipUrl={setPendingClipUrl} updatePreferences={updatePreferences} handleOpenArticle={handleOpenArticle} />
+      {activeStory && (
+        <ErrorBoundary inline>
+          <Suspense fallback={null}>
+            <StoryDetailModal
+              story={activeStory}
+              onOpenReport={article => {
+                handleCloseStory();
+                handleOpenArticle(article, activeStory.reports);
+              }}
+              onClose={handleCloseStory}
+            />
+          </Suspense>
+        </ErrorBoundary>
+      )}
       </>}
     </div>
   );

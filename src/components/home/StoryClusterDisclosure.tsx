@@ -1,6 +1,7 @@
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, Layers } from 'lucide-react';
 import type { HomeStory } from '../../lib/feeds/newsFeed';
 import { useI18n } from '../../lib/i18n/i18n';
+import { countDistinctPublishers } from '../../lib/stories/storyViewModel';
 import type { NewsArticle } from '../../types/news';
 import { SourceIcon } from '../sources/SourceIcon';
 
@@ -18,27 +19,30 @@ export function uniqueSourcesOf(reports: readonly NewsArticle[]): NewsArticle[] 
 export function StoryClusterDisclosure({
   story,
   onOpenReport,
+  onOpenStory,
 }: {
   story: HomeStory;
   onOpenReport: (report: NewsArticle) => void;
+  onOpenStory?: (story: HomeStory) => void;
 }) {
-  const { t, formatRelative } = useI18n();
+  const { t, formatRelative, lang } = useI18n();
   const { reports } = story;
   if (reports.length < 2) return null;
 
   const distinctSources = uniqueSourcesOf(reports);
   const otherSources = [...new Set(reports.slice(1).map(report => report.sourceName))];
-  const totalSources = distinctSources.length;
-  const summaryLabel = totalSources > 1
-    ? t('homeSourcesReport', { count: totalSources })
+  const totalPublishers = countDistinctPublishers(reports);
+  const summaryLabel = totalPublishers > 1
+    ? t('homeSourcesReport', { count: totalPublishers })
     : t('homeMoreReports');
+  const openStoryLabel = lang === 'de' ? 'Story-Übersicht' : 'Story view';
 
   return (
     <div className="space-y-1">
       <details className="cluster-disclosure mt-1 min-w-0 overflow-hidden rounded-[calc(var(--card-radius)*0.68)] border border-[var(--line)] bg-[var(--panel-2)]/70 px-3.5 py-0.5 text-sm">
         <summary className="flex min-h-10 min-w-0 cursor-pointer list-none items-center justify-between gap-2.5 text-xs font-semibold text-[var(--ink)] [&::-webkit-details-marker]:hidden">
           <span className="flex min-w-0 items-center gap-2">
-            {totalSources > 1 && (
+            {totalPublishers > 1 && (
               <span className="flex shrink-0 -space-x-1.5" aria-hidden="true">
                 {distinctSources.slice(0, 3).map(report => (
                   <span key={report.sourceId} className="inline-flex rounded-[5px] ring-2 ring-[var(--panel)]">
@@ -81,6 +85,19 @@ export function StoryClusterDisclosure({
             </li>
           ))}
         </ul>
+        {onOpenStory && (
+          <div className="border-t border-[var(--line)] py-1.5">
+            <button
+              type="button"
+              data-testid="open-story-detail-button"
+              onClick={() => onOpenStory(story)}
+              className="inline-flex min-h-9 w-full items-center justify-center gap-1.5 rounded-xl px-3 text-xs font-semibold text-[var(--accent)] hover:bg-[var(--control)]/60"
+            >
+              <Layers size={13} aria-hidden="true" />
+              <span>{openStoryLabel}</span>
+            </button>
+          </div>
+        )}
       </details>
     </div>
   );
