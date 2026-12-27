@@ -176,7 +176,7 @@ Eine **für alle identische** öffentliche Datei mit Story-Clustern aus dem Kata
 - [x] **F10 Regional:** Pakete für alle 16 Bundesländer (öffentlich-rechtlich plus mind. eine weitere Quelle), jede URL mit `scripts/check-feeds.mjs` geprüft. Keine erfundenen Feeds.
 - [x] **F11 Fragen zur Story (BYOK/lokal):** `ArticleQuestions` auf Cluster erweitern. Jede Aussage mit Quellenmarke; Aussagen ohne Beleg verwerfen. Sichtbar „KI-generiert“. Nur auf Knopfdruck.
 - [x] **F12 Hör-Ausgabe:** F2 als Playlist mit Kapiteln über vorhandenes TTS, MediaSession und Android Auto.
-- [ ] **F13 Teilen an OpenNews:** PWA `share_target` und Android-Intent → Leseliste. URL-Eingaben streng prüfen.
+- [x] **F13 Teilen an OpenNews:** PWA `share_target` und Android-Intent → Leseliste. URL-Eingaben streng prüfen.
 
 ## 7. Phase 4 – Oberfläche
 

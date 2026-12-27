@@ -99,7 +99,7 @@ export function syncManifestXml(rawXml, fragmentsDir = __dirname) {
   }
 
   // Remove both marked blocks and any legacy unmarked blocks so sync is 100% idempotent.
-  for (const name of ['briefing', 'push', 'widget', 'auto', 'tts']) {
+  for (const name of ['briefing', 'push', 'widget', 'auto', 'tts', 'share-target']) {
     xml = stripMarkedBlock(xml, name);
   }
   xml = stripLegacyBlocks(xml);
@@ -110,6 +110,21 @@ export function syncManifestXml(rawXml, fragmentsDir = __dirname) {
   xml = insertBeforeClosingTag(xml, '</application>', 'widget', readFragment('widget-manifest.xml'));
   xml = insertBeforeClosingTag(xml, '</application>', 'auto', readFragment('auto-manifest.xml'));
   xml = insertBeforeClosingTag(xml, '</manifest>', 'tts', readFragment('tts-manifest.xml'));
+
+  // Inject Android ACTION_SEND (text/plain) share target into MainActivity
+  const shareFilter = [
+    '<!-- OPENNEWS:share-target:start -->',
+    '            <intent-filter>',
+    '                <action android:name="android.intent.action.SEND" />',
+    '                <category android:name="android.intent.category.DEFAULT" />',
+    '                <data android:mimeType="text/plain" />',
+    '            </intent-filter>',
+    '            <!-- OPENNEWS:share-target:end -->',
+  ].join('\n');
+  xml = xml.replace(
+    /(<activity[^>]*MainActivity[^>]*>[\s\S]*?)(<\/activity>)/,
+    (_, head, close) => `${head.replace(/[ \t\n]+$/, '')}\n            ${shareFilter}\n        ${close}`,
+  );
 
   // Hard verification: fail immediately if any critical component is missing.
   for (const component of REQUIRED_COMPONENTS) {

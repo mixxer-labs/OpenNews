@@ -551,4 +551,18 @@ public class OpenNewsAndroidUnitTests {
             assertEquals(name + ": allow mismatch", tc.getBoolean("expectedAllow"), "allowed".equals(actualReason));
         }
     }
+
+    @Test
+    public void extractSafeSharedUrlValidatesAndRejectsUnsafeInputs() {
+        assertEquals(
+            "https://www.tagesschau.de/inland/test-100.html",
+            MainActivity.extractSafeSharedUrl("Lies das https://www.tagesschau.de/inland/test-100.html")
+        );
+        assertNull(MainActivity.extractSafeSharedUrl("javascript:alert(1)"));
+        assertNull(MainActivity.extractSafeSharedUrl("http://127.0.0.1/admin"));
+        assertNull(MainActivity.extractSafeSharedUrl("http://192.168.1.10/secret"));
+        assertNull(MainActivity.extractSafeSharedUrl("http://172.16.0.5/internal"));
+        assertNull(MainActivity.extractSafeSharedUrl("https://user:pass@example.org/doc"));
+        assertNull(MainActivity.extractSafeSharedUrl("no link here"));
+    }
 }
