@@ -1,6 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createBrowserAISession, localAIAvailable } from './localAI.ts';
+import {
+  createBrowserAISession,
+  localAIAvailable,
+  setLocalAIPluginForTests,
+  summarizeOnAndroid,
+  type LocalAIPlugin,
+} from './localAI.ts';
 
 test('passes expected input/output languages to Chrome LanguageModel availability and create', async () => {
   const g = globalThis as typeof globalThis & { LanguageModel?: unknown };
@@ -64,5 +70,45 @@ test('falls back cleanly when older Chrome LanguageModel rejects language option
     assert.equal(createCount, 2);
   } finally {
     g.LanguageModel = previous;
+  }
+});
+
+test('routes German articles on Android Gemini Nano to prompt API and English to summarization API', async () => {
+  const calls: string[] = [];
+  const mockPlugin: LocalAIPlugin = {
+    async status({ feature, language }) {
+      if (feature === 'summarize' && language === 'en') return { state: 'available', supported: true };
+      if (feature === 'summarize' && language === 'de') return { state: 'unavailable', supported: false };
+      if (feature === 'prompt') return { state: 'available', supported: true };
+      return { state: 'unavailable', supported: false };
+    },
+    async availability() { return { supported: true, state: 'available' }; },
+    async download() { return { state: 'available' }; },
+    async summarize({ text }) {
+      calls.push(`summarize:${text.length}`);
+      return { summary: 'English Nano bullet.' };
+    },
+    async generate({ prompt }) {
+      calls.push(`generate:${prompt.slice(0, 10)}`);
+      return { text: '{"bullets":["Deutscher Kernpunkt"]}' };
+    },
+    async cancel() { return { cancelled: true }; },
+  };
+
+  setLocalAIPluginForTests(mockPlugin, 'android');
+  try {
+    assert.equal(await localAIAvailable('de'), true);
+
+    const deResult = await summarizeOnAndroid('Ein längerer deutscher Artikeltext '.repeat(20), 'de', 'JSON-Prompt DE');
+    assert.equal(deResult.via, 'android-prompt');
+    assert.equal(deResult.text, '{"bullets":["Deutscher Kernpunkt"]}');
+
+    const enResult = await summarizeOnAndroid('A longer English article body '.repeat(20), 'en', 'JSON-Prompt EN');
+    assert.equal(enResult.via, 'android-summarizer');
+    assert.equal(enResult.text, 'English Nano bullet.');
+    assert.equal(calls.some(c => c.startsWith('generate:')), true);
+    assert.equal(calls.some(c => c.startsWith('summarize:')), true);
+  } finally {
+    setLocalAIPluginForTests(null, null);
   }
 });

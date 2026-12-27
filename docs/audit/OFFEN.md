@@ -18,7 +18,7 @@ Diese Checkliste bündelt alle Punkte, die **Secrets, externe Konten, echte Hard
 
 ## 3. Echte Hardware & optionale Dienste
 
-- [x] **Android-Emulator-Test (`cleancheck`, API 36):** Debug-APK aus CI installiert, Kaltstart (`515 ms`), Onboarding, Live-Feed-Abruf, Reader, Entdecken, Medien, Profil und `ACTION_SEND`-Share-Intent ohne Abstürze/ANRs geprüft; dabei gefundenen WebView-`< 140`-Statusleisten-Hintergrund (`windowBackground`) behoben und gegengeprüft. **Weiterhin offen (echte Hardware):** Android Auto im Fahrzeug, Haptik und mehrtägiges Benachrichtigungsbudget auf einem physischen Gerät.
+- [x] **Android-Emulator-Test (`cleancheck`, API 36):** Debug-APK aus CI installiert, Kaltstart (`515 ms`), Onboarding, Live-Feed-Abruf, Reader, Entdecken, Medien, Profil und `ACTION_SEND`-Share-Intent ohne Abstürze/ANRs geprüft; dabei gefundenen WebView-`< 140`-Statusleisten-Hintergrund (`windowBackground`) behoben und gegengeprüft. **Weiterhin offen (echte Hardware):** Android Auto im Fahrzeug, Haptik, mehrtägiges Benachrichtigungsbudget sowie **Gemini Nano (`LocalAI`) auf Pixel 9/10 und einem Nicht-Nano-Gerät** (und Desktop Chrome mit/ohne Built-in-KI).
 - [ ] **Optionaler Sofort-Push (`VITE_FCM_TOPIC_PUSH=false`):** Falls gewünscht, Firebase-Projekt anlegen, `google-services.json` lokal/per CI-Secret bereitstellen und das gemeinsame FCM-Topic aktivieren. Ohne Konfiguration bleibt der lokale `JobScheduler`-Monitor aktiv.
 
 ## 4. Infrastruktur & Entwicklungsumgebung

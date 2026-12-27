@@ -118,7 +118,7 @@ export function createApp(options: ServerAppOptions = {}) {
             frameSrc: ['https://www.youtube.com', 'https://www.youtube-nocookie.com'],
             frameAncestors: ["'self'"],
             connectSrc: [
-              "'self'", 'https:',
+              "'self'", 'https:', 'http://localhost:*', 'http://127.0.0.1:*',
               () => (syncHostStore.isEnabled()
                 ? lanSyncConnectSrc(lanAddressesProvider(), PORT).join(' ')
                 : ''),

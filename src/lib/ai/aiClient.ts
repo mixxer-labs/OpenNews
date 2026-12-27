@@ -1,4 +1,4 @@
-import { createBrowserAISession, localAIAvailable, summarizeOnAndroid } from './localAI';
+import { generateOnAndroidPrompt, localAIAvailable, promptWithChromeAI, summarizeOnAndroid, summarizeWithChromeAI } from './localAI';
 import { extractiveSummaryLabel, summarizeExtractive } from './extractiveSummary';
 import { AI_OUTPUT_LANGUAGE_NAMES, getSummaryInstruction, resolveSummaryStyle, SUMMARY_STYLES } from './summaryStyles';
 import { withAIResult } from './aiCache';
@@ -6,10 +6,15 @@ import { filterCitedStatements } from './storyCitations';
 import { Capacitor } from '@capacitor/core';
 import { buildGroundedPrompt, parseArticleAnswer, parseBriefingText, parseSourcedReport, parseSummaryBullets } from './aiResponse';
 import { isReasoningModel } from './aiConfig';
-import { isSafeClientHttpUrl as isSafeHttpUrl } from '../api/clientHttpUrl';
+import { estimatePromptWords, getAIConsent, grantAIConsent, hasAIConsent, revokeAIConsent } from './aiConsent';
+import { validateCustomAIEndpoint } from './customEndpoint';
+import { buildProvenance, resolveProviderForCapability } from './router';
 import type { AIProviderConfig, AIProviderId, AISummaryResult, AppLanguage, NewsArticle, SummaryStyle } from '../../types/news';
 import { recordTransfer } from '../storage/transparencyLog';
 export { DEFAULT_AI_CONFIG, isReasoningModel, migrateAIConfig } from './aiConfig';
+export { estimatePromptWords, getAIConsent, grantAIConsent, hasAIConsent, revokeAIConsent, resolveProviderForCapability };
+
+export const AI_FALLBACK_MODELS_UPDATED_AT = '2026-12-27';
 
 export interface AIProviderMeta {
   id: AIProviderId;
@@ -17,6 +22,7 @@ export interface AIProviderMeta {
   keyPlaceholder: string;
   docsHint: string;
   models: Array<{ id: string; label: string }>;
+  fallbackUpdatedAt?: string;
 }
 
 export const AI_PROVIDERS: AIProviderMeta[] = [
@@ -85,7 +91,6 @@ export const AI_PROVIDERS: AIProviderMeta[] = [
 ];
 
 const DEFAULT_CUSTOM_AI_ENDPOINT = 'https://openrouter.ai/api/v1/chat/completions';
-const LOOPBACK_HOSTS = new Set(['127.0.0.1', 'localhost', '::1']);
 
 export type AIErrorCode =
   | 'ai_device_english_min_length'
@@ -103,7 +108,11 @@ export type AIErrorCode =
   | 'ai_empty_reply'
   | 'ai_empty_question'
   | 'ai_device_unavailable'
-  | 'ai_device_ready';
+  | 'ai_device_ready'
+  | 'ai_consent_required'
+  | 'ai_wifi_required'
+  | 'ai_device_busy'
+  | 'ai_cancelled';
 
 export class AIError extends Error {
   readonly code: AIErrorCode;
@@ -134,6 +143,10 @@ const AI_ERROR_MESSAGES: Record<AppLanguage, Record<AIErrorCode, string>> = {
     ai_empty_question: 'Bitte gib eine Frage ein.',
     ai_device_unavailable: 'Dieses Gerät stellt kein lokales KI-Modell bereit.',
     ai_device_ready: 'Lokales Modell wird unterstützt.',
+    ai_consent_required: 'Bitte bestätige zuerst die Übertragung an diesen KI-Anbieter.',
+    ai_wifi_required: 'Dieser Modell-Download ist standardmäßig nur im WLAN erlaubt.',
+    ai_device_busy: 'Die lokale Geräte-KI ist gerade ausgelastet. Bitte kurz warten.',
+    ai_cancelled: 'KI-Anfrage abgebrochen.',
   },
   en: {
     ai_device_english_min_length: 'On-device Android AI requires an English article longer than 400 characters.',
@@ -152,6 +165,10 @@ const AI_ERROR_MESSAGES: Record<AppLanguage, Record<AIErrorCode, string>> = {
     ai_empty_question: 'Please enter a question.',
     ai_device_unavailable: 'This device does not provide a local AI model.',
     ai_device_ready: 'Local model is supported.',
+    ai_consent_required: 'Please confirm data transfer to this AI provider first.',
+    ai_wifi_required: 'This model download is restricted to Wi-Fi by default.',
+    ai_device_busy: 'On-device AI is temporarily busy. Please try again shortly.',
+    ai_cancelled: 'AI request cancelled.',
   },
   fr: {
     ai_device_english_min_length: 'L’IA locale Android nécessite un article en anglais de plus de 400 caractères.',
@@ -170,6 +187,10 @@ const AI_ERROR_MESSAGES: Record<AppLanguage, Record<AIErrorCode, string>> = {
     ai_empty_question: 'Veuillez saisir une question.',
     ai_device_unavailable: 'Cet appareil ne propose pas de modèle d’IA local.',
     ai_device_ready: 'Le modèle local est pris en charge.',
+    ai_consent_required: 'Veuillez d’abord confirmer le transfert vers ce fournisseur d’IA.',
+    ai_wifi_required: 'Ce téléchargement de modèle est réservé au Wi-Fi par défaut.',
+    ai_device_busy: 'L’IA locale est temporairement occupée.',
+    ai_cancelled: 'Requête IA annulée.',
   },
   es: {
     ai_device_english_min_length: 'La IA local de Android requiere un artículo en inglés de más de 400 caracteres.',
@@ -188,6 +209,10 @@ const AI_ERROR_MESSAGES: Record<AppLanguage, Record<AIErrorCode, string>> = {
     ai_empty_question: 'Introduce una pregunta.',
     ai_device_unavailable: 'Este dispositivo no ofrece un modelo de IA local.',
     ai_device_ready: 'El modelo local es compatible.',
+    ai_consent_required: 'Confirma primero la transferencia a este proveedor de IA.',
+    ai_wifi_required: 'Esta descarga de modelo solo se permite por Wi-Fi por defecto.',
+    ai_device_busy: 'La IA local está ocupada temporalmente.',
+    ai_cancelled: 'Solicitud de IA cancelada.',
   },
   it: {
     ai_device_english_min_length: 'L’IA locale Android richiede un articolo in inglese di oltre 400 caratteri.',
@@ -206,6 +231,10 @@ const AI_ERROR_MESSAGES: Record<AppLanguage, Record<AIErrorCode, string>> = {
     ai_empty_question: 'Inserisci una domanda.',
     ai_device_unavailable: 'Questo dispositivo non fornisce un modello IA locale.',
     ai_device_ready: 'Il modello locale è supportato.',
+    ai_consent_required: 'Conferma prima il trasferimento verso questo provider IA.',
+    ai_wifi_required: 'Questo download del modello è limitato al Wi-Fi per impostazione predefinita.',
+    ai_device_busy: 'L’IA locale è temporaneamente occupata.',
+    ai_cancelled: 'Richiesta IA annullata.',
   },
   pt: {
     ai_device_english_min_length: 'A IA local do Android requer um artigo em inglês com mais de 400 caracteres.',
@@ -224,6 +253,10 @@ const AI_ERROR_MESSAGES: Record<AppLanguage, Record<AIErrorCode, string>> = {
     ai_empty_question: 'Introduza uma pergunta.',
     ai_device_unavailable: 'Este dispositivo não disponibiliza um modelo de IA local.',
     ai_device_ready: 'O modelo local é suportado.',
+    ai_consent_required: 'Confirme primeiro a transferência para este fornecedor de IA.',
+    ai_wifi_required: 'Esta transferência de modelo só é permitida por Wi-Fi por predefinição.',
+    ai_device_busy: 'A IA local está temporariamente ocupada.',
+    ai_cancelled: 'Pedido de IA cancelado.',
   },
 };
 
@@ -235,26 +268,14 @@ function resolveCustomEndpoint(raw?: string): string {
   return raw?.trim() || DEFAULT_CUSTOM_AI_ENDPOINT;
 }
 
-export function isAllowedCustomAIEndpoint(endpoint: string): boolean {
-  const trimmed = endpoint.trim();
-  if (!trimmed) return false;
-  let url: URL;
-  try {
-    url = new URL(trimmed);
-  } catch {
-    return false;
-  }
-  if (url.username || url.password) return false;
-  if (url.protocol === 'https:') {
-    return isSafeHttpUrl(trimmed);
-  }
-  if (url.protocol === 'http:') {
-    const rawHost = url.hostname.toLowerCase().replace(/^\[|\]$/g, '');
-    if (!rawHost || rawHost.includes('..')) return false;
-    const host = rawHost.replace(/\.$/, '');
-    return LOOPBACK_HOSTS.has(host);
-  }
-  return false;
+export function isAllowedCustomAIEndpoint(
+  endpoint: string,
+  options?: { isAndroid?: boolean; allowLanHttpOnAndroid?: boolean },
+): boolean {
+  return validateCustomAIEndpoint(endpoint, {
+    isAndroid: options?.isAndroid ?? Capacitor.getPlatform() === 'android',
+    allowLanHttpOnAndroid: options?.allowLanHttpOnAndroid,
+  }).allowed;
 }
 
 export function hasCloudAI(config: AIProviderConfig) {
@@ -280,43 +301,116 @@ async function analyzeOnDevice(
   config: AIProviderConfig,
   language?: AppLanguage,
   outputLang: AppLanguage = 'de',
-) {
+  signal?: AbortSignal,
+  onChunk?: (partial: string) => void,
+): Promise<AISummaryResult> {
   const text = (article.paragraphs.join('\n\n') || article.summary).slice(0, 6000);
   const style = resolveSummaryStyle(config.summaryStyle);
   const native = Capacitor.getPlatform() === 'android';
-  if (native && language !== 'en') {
+  const maxBullets = SUMMARY_STYLES[style].max;
+  const inputLang = language ?? outputLang;
+
+  // Short texts (< 400 chars) stay extractive and are clearly flagged as too short for AI.
+  if (text.length <= 400) {
     return {
-      bullets: summarizeExtractive(text, language ?? outputLang, SUMMARY_STYLES[style].max),
+      bullets: summarizeExtractive(text, inputLang, maxBullets),
+      mode: 'local' as const,
+      isPreviewOnly: true,
+      providerLabel: extractiveSummaryLabel(outputLang),
+      generatedAt: new Date().toISOString(),
+      provenance: buildProvenance({
+        providerId: 'extractive',
+        providerLabel: extractiveSummaryLabel(outputLang),
+        where: 'device',
+        path: 'device',
+      }),
+    };
+  }
+
+  const prompt = buildSummaryPrompt(article, style, outputLang);
+  if (native) {
+    try {
+      return await withAIResult(config, 'device-summary', [article.id], prompt, async () => {
+        const res = await summarizeOnAndroid(text, inputLang, prompt);
+        const bullets = res.via === 'android-summarizer'
+          ? [res.text.trim()].filter(Boolean)
+          : parseSummaryBullets(res.text, maxBullets);
+        return {
+          bullets: bullets.length ? bullets : summarizeExtractive(text, inputLang, maxBullets),
+          mode: 'ai' as const,
+          providerLabel: 'Gemini Nano (auf diesem Gerät)',
+          generatedAt: new Date().toISOString(),
+          provenance: buildProvenance({
+            providerId: 'android-nano',
+            providerLabel: 'Gemini Nano (auf diesem Gerät)',
+            where: 'device',
+            model: 'gemini-nano',
+            path: 'device',
+          }),
+        };
+      });
+    } catch {
+      return {
+        bullets: summarizeExtractive(text, inputLang, maxBullets),
+        mode: 'local' as const,
+        isPreviewOnly: false,
+        providerLabel: extractiveSummaryLabel(outputLang),
+        generatedAt: new Date().toISOString(),
+      };
+    }
+  }
+
+  // Web: Chrome Built-in AI (Summarizer → Prompt API → EN Summarizer + local Translator)
+  try {
+    return await withAIResult(config, 'device-summary', [article.id], prompt, async () => {
+      const builtin = await summarizeWithChromeAI({
+        text: prompt,
+        inputLang,
+        outputLang,
+        length: maxBullets <= 3 ? 'short' : maxBullets >= 5 ? 'long' : 'medium',
+        onChunk,
+        signal,
+      });
+      if (!builtin) {
+        return {
+          bullets: summarizeExtractive(text, inputLang, maxBullets),
+          mode: 'local' as const,
+          isPreviewOnly: false,
+          providerLabel: extractiveSummaryLabel(outputLang),
+          generatedAt: new Date().toISOString(),
+        };
+      }
+      let bullets: string[];
+      try {
+        bullets = parseSummaryBullets(builtin.text, maxBullets);
+      } catch {
+        bullets = builtin.text
+          .split(/\n+/)
+          .map(line => line.replace(/^[-*•\d.)\s]+/, '').trim())
+          .filter(Boolean)
+          .slice(0, maxBullets);
+      }
+      return {
+        bullets: bullets.length ? bullets : summarizeExtractive(text, inputLang, maxBullets),
+        mode: 'ai' as const,
+        providerLabel: 'Browser-KI (auf diesem Gerät)',
+        generatedAt: new Date().toISOString(),
+        provenance: buildProvenance({
+          providerId: 'chrome-builtin',
+          providerLabel: 'Browser-KI (auf diesem Gerät)',
+          where: 'device',
+          path: 'device',
+        }),
+      };
+    });
+  } catch {
+    return {
+      bullets: summarizeExtractive(text, inputLang, maxBullets),
       mode: 'local' as const,
       isPreviewOnly: false,
       providerLabel: extractiveSummaryLabel(outputLang),
       generatedAt: new Date().toISOString(),
     };
-  }
-  if (native && text.length <= 400) {
-    return {
-      bullets: summarizeExtractive(text, 'en', SUMMARY_STYLES[style].max),
-      mode: 'local' as const,
-      isPreviewOnly: true,
-      providerLabel: extractiveSummaryLabel(outputLang),
-      generatedAt: new Date().toISOString(),
-    };
-  }
-  const prompt = native ? text : buildSummaryPrompt(article, style, outputLang);
-  // Session creation on the web requires the user gesture for the initial model download.
-  const session = native ? undefined : createBrowserAISession(outputLang);
-  try {
-    return await withAIResult(config, 'device-summary', [article.id], prompt, async () => {
-      const raw = session
-        ? await (await session).prompt(prompt)
-        : JSON.stringify({ bullets: [await summarizeOnAndroid(text, 'en')] });
-      return {
-        bullets: parseSummaryBullets(raw, SUMMARY_STYLES[style].max),
-        mode: 'ai' as const, providerLabel: 'Gemini Nano (auf diesem Gerät)', generatedAt: new Date().toISOString(),
-      };
-    });
-  } finally {
-    if (session) void session.then(model => model.destroy()).catch(() => {});
   }
 }
 
@@ -346,14 +440,17 @@ export async function analyzeArticleWithBYOK(
   language?: AppLanguage,
   signal?: AbortSignal,
   outputLang: AppLanguage = 'de',
+  onChunk?: (partial: string) => void,
 ): Promise<AISummaryResult> {
-  if (config.provider === 'device') return analyzeOnDevice(article, config, language, outputLang);
+  if (config.provider === 'device' || config.mode === 'off') {
+    return analyzeOnDevice(article, config, language, outputLang, signal, onChunk);
+  }
   const providerMeta = AI_PROVIDERS.find((p) => p.id === config.provider);
   const providerLabel = `${providerMeta?.name || config.provider} · ${config.model}`;
   const style = resolveSummaryStyle(config.summaryStyle);
   const prompt = buildSummaryPrompt(article, style, outputLang);
   return withAIResult(config, 'summary', [article.id], prompt, async () => ({
-    bullets: parseSummaryBullets(await requestAI(config, prompt, true, signal), SUMMARY_STYLES[style].max),
+    bullets: parseSummaryBullets(await requestAI(config, prompt, true, signal, onChunk), SUMMARY_STYLES[style].max),
     mode: 'ai', providerLabel, generatedAt: new Date().toISOString(),
   }));
 }
@@ -397,6 +494,41 @@ async function callProxy(
   throw new Error(errData.error || new AIError('ai_request_failed', proxyResp.status).message);
 }
 
+async function readOpenAISSEStream(
+  res: Response,
+  onChunk: (partial: string) => void,
+): Promise<string> {
+  if (!res.body) return '';
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = '';
+  let acc = '';
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+    const lines = buffer.split('\n');
+    buffer = lines.pop() ?? '';
+    for (const line of lines) {
+      const trimmed = line.trim();
+      if (!trimmed.startsWith('data:')) continue;
+      const data = trimmed.slice(5).trim();
+      if (!data || data === '[DONE]') continue;
+      try {
+        const parsed = JSON.parse(data) as { choices?: Array<{ delta?: { content?: string } }> };
+        const piece = parsed.choices?.[0]?.delta?.content;
+        if (typeof piece === 'string' && piece) {
+          acc += piece;
+          onChunk(acc);
+        }
+      } catch {
+        // Ignore partial non-JSON SSE keepalives
+      }
+    }
+  }
+  return acc;
+}
+
 async function callDirectProvider(
   config: AIProviderConfig,
   model: string,
@@ -404,6 +536,7 @@ async function callDirectProvider(
   prompt: string,
   expectJson: boolean,
   signal: AbortSignal,
+  onChunk?: (partial: string) => void,
 ): Promise<string> {
   if (config.provider === 'google') {
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
@@ -418,7 +551,9 @@ async function callDirectProvider(
     });
     if (!res.ok) throw new AIError('ai_upstream_failed', res.status);
     const json = (await res.json()) as { candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }> };
-    return json.candidates?.[0]?.content?.parts?.find(part => typeof part.text === 'string')?.text || '';
+    const text = json.candidates?.[0]?.content?.parts?.find(part => typeof part.text === 'string')?.text || '';
+    if (onChunk && text) onChunk(text);
+    return text;
   }
 
   if (config.provider === 'anthropic') {
@@ -439,7 +574,9 @@ async function callDirectProvider(
     });
     if (!response.ok) throw new AIError('ai_upstream_failed', response.status);
     const json = (await response.json()) as { content?: Array<{ type?: string; text?: string }> };
-    return json.content?.find(part => part.type === 'text')?.text || '';
+    const text = json.content?.find(part => part.type === 'text')?.text || '';
+    if (onChunk && text) onChunk(text);
+    return text;
   }
 
   const endpoint =
@@ -459,6 +596,9 @@ async function callDirectProvider(
   if (expectJson && (config.provider === 'openai' || config.provider === 'mistral')) {
     payload.response_format = { type: 'json_object' };
   }
+  if (onChunk) {
+    payload.stream = true;
+  }
 
   const res = await fetch(endpoint, {
     method: 'POST',
@@ -470,8 +610,13 @@ async function callDirectProvider(
     body: JSON.stringify(payload),
   });
   if (!res.ok) throw new AIError('ai_upstream_failed', res.status);
+  if (onChunk && res.headers.get('content-type')?.includes('text/event-stream')) {
+    return readOpenAISSEStream(res, onChunk);
+  }
   const json = (await res.json()) as { choices?: Array<{ message?: { content?: string } }> };
-  return json.choices?.[0]?.message?.content || '';
+  const text = json.choices?.[0]?.message?.content || '';
+  if (onChunk && text) onChunk(text);
+  return text;
 }
 
 async function requestAI(
@@ -479,17 +624,24 @@ async function requestAI(
   prompt: string,
   expectJson: boolean,
   externalSignal?: AbortSignal,
+  onChunk?: (partial: string) => void,
+  options?: { enforceConsent?: boolean },
 ): Promise<string> {
   if (config.provider === 'device') throw new AIError('ai_provider_required');
   const modelId = config.model.trim();
   const model = config.provider === 'google' ? modelId.replace(/^models\//, '') : modelId;
   if (!model) throw new AIError('ai_model_required');
   const customEndpoint = config.provider === 'custom' ? resolveCustomEndpoint(config.customEndpoint) : '';
-  if (config.provider === 'custom' && !isAllowedCustomAIEndpoint(customEndpoint)) {
+  if (config.provider === 'custom' && !isAllowedCustomAIEndpoint(customEndpoint, { allowLanHttpOnAndroid: config.allowLanHttpOnAndroid })) {
     throw new AIError('ai_invalid_custom_endpoint');
   }
+  const mustEnforceConsent = options?.enforceConsent ?? (typeof window !== 'undefined');
+  if (mustEnforceConsent && !hasAIConsent(config.provider)) {
+    throw new AIError('ai_consent_required');
+  }
 
-  const { signal, cleanup } = combineAbortSignal(25_000, externalSignal);
+  // Adaptive timeout: 15s start target via streaming, 60s total budget.
+  const { signal, cleanup } = combineAbortSignal(60_000, externalSignal);
   // Transparenz-Log (Issue #274): nur Empfänger + Weg merken, nie den Prompt selbst
   let transferPath: 'server' | 'direct' | null = null;
   const transferRecipient =
@@ -510,7 +662,7 @@ async function requestAI(
       // never pass through /api/ai/proxy unless a transport/CORS error forces fallback.
       transferPath = 'direct';
       try {
-        return await callDirectProvider(config, model, customEndpoint, prompt, expectJson, signal);
+        return await callDirectProvider(config, model, customEndpoint, prompt, expectJson, signal, onChunk);
       } catch (err) {
         if (!(err instanceof TypeError) || !canUseProxy) {
           throw err;
@@ -549,22 +701,29 @@ async function requestAI(
 export async function testAIConnection(
   config: AIProviderConfig,
   lang: AppLanguage = 'de',
-): Promise<{ ok: boolean; code?: AIErrorCode; message: string }> {
+): Promise<{ ok: boolean; code?: AIErrorCode; message: string; latencyMs?: number; path?: 'device' | 'direct' | 'server' }> {
   if (config.provider === 'device') {
-    const ok = await localAIAvailable();
+    const start = Date.now();
+    const ok = await localAIAvailable(lang);
     const code: AIErrorCode = ok ? 'ai_device_ready' : 'ai_device_unavailable';
-    return { ok, code, message: formatAIError(code, lang) };
+    return { ok, code, message: formatAIError(code, lang), latencyMs: Date.now() - start, path: 'device' };
   }
   if (!config.apiKey.trim() && config.provider !== 'custom') {
     return { ok: false, code: 'ai_missing_api_key', message: formatAIError('ai_missing_api_key', lang) };
   }
-  if (config.provider === 'custom' && !isAllowedCustomAIEndpoint(resolveCustomEndpoint(config.customEndpoint))) {
+  if (config.provider === 'custom' && !isAllowedCustomAIEndpoint(resolveCustomEndpoint(config.customEndpoint), { allowLanHttpOnAndroid: config.allowLanHttpOnAndroid })) {
     return { ok: false, code: 'ai_invalid_custom_endpoint', message: formatAIError('ai_invalid_custom_endpoint', lang) };
   }
+  const start = Date.now();
+  const expectedPath: 'direct' | 'server' = !Capacitor.isNativePlatform() && !CORS_READY_BYOK_PROVIDERS.has(config.provider)
+    ? 'server'
+    : 'direct';
   try {
-    const reply = await requestAI(config, 'Antworte nur mit dem Wort OK.', false);
+    const reply = await requestAI(config, 'Antworte nur mit dem Wort OK.', false, undefined, undefined, { enforceConsent: false });
     if (!reply.trim()) return { ok: false, code: 'ai_empty_reply', message: formatAIError('ai_empty_reply', lang) };
-    return { ok: true, message: `OK · ${config.model.trim()}` };
+    const latencyMs = Date.now() - start;
+    const pathLabel = expectedPath === 'server' ? 'Proxy' : 'direkt';
+    return { ok: true, message: `OK · ${config.model.trim()} · ${latencyMs} ms · ${pathLabel}`, latencyMs, path: expectedPath };
   } catch {
     return { ok: false, code: 'ai_connection_failed', message: formatAIError('ai_connection_failed', lang) };
   }
@@ -636,8 +795,15 @@ export function askArticleQuestion(
     });
   }
   const { prompt, text } = buildArticleQuestionPrompt(article, question);
-  return withAIResult(config, 'question', [article.id], prompt,
-    async () => parseArticleAnswer(await requestAI(config, prompt, true), text));
+  return withAIResult(config, 'question', [article.id], prompt, async () => {
+    const raw = config.provider === 'device'
+      ? (Capacitor.getPlatform() === 'android'
+        ? await generateOnAndroidPrompt(prompt)
+        : (await promptWithChromeAI(prompt, 'de')) ?? '')
+      : await requestAI(config, prompt, true);
+    if (!raw.trim()) throw new AIError('ai_device_unavailable');
+    return parseArticleAnswer(raw, text);
+  });
 }
 
 export function comparePerspectives(
