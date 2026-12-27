@@ -1,0 +1,28 @@
+{
+  "$schema": "https://unpkg.com/knip@5/schema.json",
+  "entry": [
+    "src/main.tsx",
+    "src/workers/*.ts",
+    "server.ts",
+    "functions/api/[[path]].ts",
+    "scripts/**/*.{ts,mjs}",
+    "e2e/*.spec.ts",
+    "src/**/*.test.{ts,tsx}",
+    "apps/website/src/main.ts",
+    "apps/website/scripts/*.tsx",
+    "apps/website/src/**/*.test.ts",
+    "apps/website/e2e/*.spec.ts"
+  ],
+  "project": [
+    "src/**/*.{ts,tsx}",
+    "server.ts",
+    "functions/**/*.ts",
+    "scripts/**/*.{ts,mjs}",
+    "apps/website/src/**/*.{ts,tsx}"
+  ],
+  "ignoreDependencies": [
+    "@capacitor/android",
+    "@capacitor/ios"
+  ],
+  "ignoreExportsUsedInFile": true
+}

@@ -62,8 +62,6 @@ const shortChannels = [
   ['bbc-br-yt', 'BBC News Brasil Vídeo', 'UCthbIFAxbXTTQEC7EcQvP1Q', 'politics', 'Reportagens, explicações e Shorts em português.', 'BBC', 'pt', 'BR'],
 ] as const;
 
-export const clipSourceIds = new Set<string>(['tagesschau-youtube', ...shortChannels.map(([id]) => id)]);
-
 const clipSources: NewsSource[] = shortChannels.map(([id, name, channelId, category, description, shortCode, language, region]) => ({
   id,
   name,

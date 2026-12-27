@@ -25,7 +25,8 @@ Diese Checkliste bündelt alle Punkte, die **Secrets, externe Konten, echte Hard
 
 - [ ] **GitHub-Actions-Cron (Story-Pool):** Der Workflow `.github/workflows/story-pool.yml` (`*/30 * * * *`) kann sich zeitlich verzögern und wird von GitHub nach 60 Tagen Repo-Inaktivität automatisch pausiert; bei Bedarf manuell reaktivieren.
 - [ ] **Lokales Android SDK / JDK 21:** In dieser Arbeitsumgebung fehlen `ANDROID_HOME`/`ANDROID_SDK_ROOT` und JDK 21 (nur OpenJDK 25 vorhanden). Android-JUnit-Tests und Debug-APK-Builds werden stattdessen über `.github/workflows/android-test-apk.yml` in GitHub Actions verifiziert.
-- [ ] **Optionale Installation von `knip`:** Gemäß Regel 7 (keine Paketinstallation ohne Freigabe) wurde `knip` nicht installiert. In C2 wird eine fertige `knip.json` plus abhängigkeitsfreier TypeScript-Exportcheck angelegt; bei Bedarf kann `knip` manuell als `devDependency` ergänzt werden.
+- [ ] **Optionale Installation von `knip`:** Gemäß Regel 7 (keine Paketinstallation ohne Freigabe) wurde `knip` nicht installiert. In C2 wurde `knip.json` plus der abhängigkeitsfreie Check `npm run lint:unused` (`scripts/check-unused-exports.mjs`) ergänzt; bei Bedarf kann `knip` manuell als `devDependency` ergänzt werden.
+- [ ] **Ungenutzte Dependency-Kandidaten (`autoprefixer`, `dotenv`):** Beide Pakete haben laut Prüfung in C2 keine Aufrufer im Code und keine transitiven Nutzer in `package-lock.json`. Um `package-lock.json` nicht ohne `npm uninstall` manuell umzuschreiben, bei Gelegenheit manuell `npm uninstall autoprefixer dotenv && npm run notices:generate` ausführen.
 
 ## 5. Remote-Branches (Audit in C1 abgeschlossen)
 

@@ -1,4 +1,4 @@
-import { safeStorageGet, safeStorageRemove, safeStorageSet } from '../storage/storage';
+import { safeStorageSet } from '../storage/storage';
 
 export const RADIO_PLAY_COUNTS_STORAGE_KEY = 'opennews_radio_play_counts';
 
@@ -19,11 +19,6 @@ export function normalizeRadioPlayCounts(raw: unknown): RadioPlayCounts {
   return result;
 }
 
-export function readRadioPlayCounts(): RadioPlayCounts {
-  const parsed = safeStorageGet<unknown>(RADIO_PLAY_COUNTS_STORAGE_KEY, null);
-  return parsed ? normalizeRadioPlayCounts(parsed) : {};
-}
-
 export function writeRadioPlayCounts(counts: RadioPlayCounts): void {
   safeStorageSet(RADIO_PLAY_COUNTS_STORAGE_KEY, normalizeRadioPlayCounts(counts));
 }
@@ -36,9 +31,4 @@ export function recordRadioPlay(counts: RadioPlayCounts, stationId: string): Rad
   };
   writeRadioPlayCounts(next);
   return next;
-}
-
-export function resetRadioPlayCounts(): RadioPlayCounts {
-  safeStorageRemove(RADIO_PLAY_COUNTS_STORAGE_KEY);
-  return {};
 }
