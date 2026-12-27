@@ -8,7 +8,7 @@ Diese Checkliste bündelt alle Punkte, die **Secrets, externe Konten, echte Hard
 
 - [ ] **News-Deklaration prüfen:** Die [News-Deklaration](https://support.google.com/googleplay/android-developer/answer/16189314) in der Google Play Console prüfen und OpenNews als Nachrichtenaggregator ohne Konto-/Abo-Pflicht mit sichtbaren Quellen und Originallinks angeben.
 - [ ] **Closed Test (12 Tester / 14 Tage):** Bei einem privaten Google-Play-Entwicklerkonto, das nach dem `13.11.2023` erstellt wurde, vor Produktionsfreigabe einen geschlossenen Test mit mindestens 12 aktiven Testern über 14 zusammenhängende Tage durchführen.
-- [ ] **Store-Screenshots & AAB-Signierung:** Aktuelle Telefon-Screenshots (`1080 × 1920 px`, `de/` und `en/`) lokal unter `build/android-release/screenshots-<datum>/` erzeugen und das signierte Release-Bundle (`npm run android:release -- 17`, Prüfung per `node scripts/verify-android-artifact.mjs --file build/android-release/OpenNews-17.aab`) im Internal-/Closed-Testing-Track hochladen.
+- [x] **Store-Screenshots & AAB-Signierung:** Aktuelle `0.5.0`-Telefon-Screenshots (`1080 × 1920 px`, `de-DE/` und `en-US/`) liegen unter `docs/store/assets/screenshots/` und werden per `play-store-listing.yml` (`mode=sync`) hochgeladen; Website- & README-Screenshots unter `apps/website/public/screenshots/` wurden aktualisiert. Das signierte Release-Bundle (`0.5.0`, `versionCode=17`) wird über `play-store-release.yml` in den `alpha`-Track (geschlossener Test) veröffentlicht.
 
 ## 2. Rechtliche Prüfung (vor Aktivierung produktiver Flags)
 
@@ -18,7 +18,7 @@ Diese Checkliste bündelt alle Punkte, die **Secrets, externe Konten, echte Hard
 
 ## 3. Echte Hardware & optionale Dienste
 
-- [ ] **Test auf echtem Android-Gerät & Android Auto:** Benachrichtigungsbudget (inkl. Ruhezeiten), Haptik, `ACTION_SEND`-Share-Intent, Homescreen-Widget, TTS-Hör-Ausgabe mit Kapiteln (`MediaSession`) und Android-Auto-Integration auf echter Hardware prüfen.
+- [x] **Android-Emulator-Test (`cleancheck`, API 36):** Debug-APK aus CI installiert, Kaltstart (`515 ms`), Onboarding, Live-Feed-Abruf, Reader, Entdecken, Medien, Profil und `ACTION_SEND`-Share-Intent ohne Abstürze/ANRs geprüft; dabei gefundenen WebView-`< 140`-Statusleisten-Hintergrund (`windowBackground`) behoben und gegengeprüft. **Weiterhin offen (echte Hardware):** Android Auto im Fahrzeug, Haptik und mehrtägiges Benachrichtigungsbudget auf einem physischen Gerät.
 - [ ] **Optionaler Sofort-Push (`VITE_FCM_TOPIC_PUSH=false`):** Falls gewünscht, Firebase-Projekt anlegen, `google-services.json` lokal/per CI-Secret bereitstellen und das gemeinsame FCM-Topic aktivieren. Ohne Konfiguration bleibt der lokale `JobScheduler`-Monitor aktiv.
 
 ## 4. Infrastruktur & Entwicklungsumgebung
@@ -26,7 +26,7 @@ Diese Checkliste bündelt alle Punkte, die **Secrets, externe Konten, echte Hard
 - [ ] **GitHub-Actions-Cron (Story-Pool):** Der Workflow `.github/workflows/story-pool.yml` (`*/30 * * * *`) kann sich zeitlich verzögern und wird von GitHub nach 60 Tagen Repo-Inaktivität automatisch pausiert; bei Bedarf manuell reaktivieren.
 - [ ] **Lokales Android SDK / JDK 21:** In dieser Arbeitsumgebung fehlen `ANDROID_HOME`/`ANDROID_SDK_ROOT` und JDK 21 (nur OpenJDK 25 vorhanden). Android-JUnit-Tests und Debug-APK-Builds werden stattdessen über `.github/workflows/android-test-apk.yml` in GitHub Actions verifiziert.
 - [ ] **Optionale Installation von `knip`:** Gemäß Regel 7 (keine Paketinstallation ohne Freigabe) wurde `knip` nicht installiert. In C2 wurde `knip.json` plus der abhängigkeitsfreie Check `npm run lint:unused` (`scripts/check-unused-exports.mjs`) ergänzt; bei Bedarf kann `knip` manuell als `devDependency` ergänzt werden.
-- [ ] **Ungenutzte Dependency-Kandidaten (`autoprefixer`, `dotenv`):** Beide Pakete haben laut Prüfung in C2 keine Aufrufer im Code und keine transitiven Nutzer in `package-lock.json`. Um `package-lock.json` nicht ohne `npm uninstall` manuell umzuschreiben, bei Gelegenheit manuell `npm uninstall autoprefixer dotenv && npm run notices:generate` ausführen.
+- [x] **Ungenutzte Dependency-Kandidaten (`autoprefixer`, `dotenv`):** In PR #539 per `npm uninstall autoprefixer dotenv && npm run notices:generate` entfernt (`THIRD_PARTY_NOTICES.md`: 118 Produktionspakete).
 
 ## 5. Remote-Branches (Audit in C1 abgeschlossen)
 

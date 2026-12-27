@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { JWT } from 'google-auth-library';
-import { describeListingDiff, listingMatches, parseStoreListing } from './lib/playListing.mjs';
+import { describeListingDiff, findStoreScreenshots, listingMatches, parseStoreListing } from './lib/playListing.mjs';
 
 /**
  * Sync the Google Play store listing (de-DE, en-US) from
@@ -19,16 +19,21 @@ import { describeListingDiff, listingMatches, parseStoreListing } from './lib/pl
  */
 const PACKAGE_NAME = 'io.opennews.app';
 const API_BASE = 'https://androidpublisher.googleapis.com/androidpublisher/v3/applications';
+const UPLOAD_API_BASE = 'https://androidpublisher.googleapis.com/upload/androidpublisher/v3/applications';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const mode = process.argv.includes('--check') ? 'check' : process.argv.includes('--dry-run') ? 'dry' : 'sync';
 
 const markdown = fs.readFileSync(path.join(root, 'docs/store/play-store-listing.md'), 'utf8');
 const desired = parseStoreListing(markdown);
+const screenshotsByLang = findStoreScreenshots(root, Object.keys(desired));
 
 if (mode === 'dry') {
   for (const [lang, entry] of Object.entries(desired)) {
-    console.log(`${lang}: short=${[...entry.shortDescription].length} chars, full=${[...entry.fullDescription].length} chars`);
+    const shots = screenshotsByLang[lang] ?? [];
+    console.log(
+      `${lang}: short=${[...entry.shortDescription].length} chars, full=${[...entry.fullDescription].length} chars, screenshots=${shots.length}`,
+    );
   }
   console.log('Dry run ok (no API calls).');
   process.exit(0);
@@ -98,7 +103,8 @@ if (mode === 'check') {
   console.log('Check edit discarded (nothing was changed).');
   process.exit(drift ? 1 : 0);
 }
-if (!drift) {
+const hasScreenshots = Object.values(screenshotsByLang).some(list => list.length > 0);
+if (!drift && !hasScreenshots) {
   await api('DELETE', `/edits/${editId}`);
   console.log('Nothing to update.');
   process.exit(0);
@@ -106,9 +112,33 @@ if (!drift) {
 
 try {
   for (const [lang, entry] of Object.entries(desired)) {
-    if (listingMatches(remotes[lang], entry)) continue;
-    await api('PUT', `/edits/${editId}/listings/${lang}`, entry);
-    console.log(`${lang}: updated in edit ${editId}`);
+    if (!listingMatches(remotes[lang], entry)) {
+      await api('PUT', `/edits/${editId}/listings/${lang}`, entry);
+      console.log(`${lang}: updated text in edit ${editId}`);
+    }
+    const shots = screenshotsByLang[lang] ?? [];
+    if (shots.length > 0) {
+      await api('DELETE', `/edits/${editId}/listings/${lang}/phoneScreenshots`);
+      for (const shotPath of shots) {
+        const png = fs.readFileSync(shotPath);
+        const uploadRes = await fetch(
+          `${UPLOAD_API_BASE}/${PACKAGE_NAME}/edits/${editId}/listings/${lang}/phoneScreenshots?uploadType=media`,
+          {
+            method: 'POST',
+            headers: {
+              Authorization: `Bearer ${token}`,
+              'Content-Type': 'image/png',
+            },
+            body: png,
+          },
+        );
+        const uploadText = await uploadRes.text();
+        if (!uploadRes.ok) {
+          throw new Error(`POST phoneScreenshots (${lang}/${path.basename(shotPath)}) failed (${uploadRes.status}): ${uploadText.slice(0, 500)}`);
+        }
+        console.log(`${lang}: uploaded screenshot ${path.basename(shotPath)} (${png.byteLength} bytes)`);
+      }
+    }
   }
   await api('POST', `/edits/${editId}:commit`, {});
   console.log('Edit committed. Google may still review listing changes before they become visible.');

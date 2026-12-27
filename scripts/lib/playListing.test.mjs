@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { listingMatches, parseStoreListing } from './playListing.mjs';
+import { findStoreScreenshots, listingMatches, parseStoreListing } from './playListing.mjs';
 
 test('parses DE/EN store texts from the real listing doc', () => {
   const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -22,4 +23,20 @@ test('listingMatches compares short and full description', () => {
   assert.equal(listingMatches({ ...desired }, desired), true);
   assert.equal(listingMatches({ shortDescription: 'x', fullDescription: 'b' }, desired), false);
   assert.equal(listingMatches(undefined, desired), false);
+});
+
+test('findStoreScreenshots returns sorted PNG files per locale', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'opennews-shots-'));
+  try {
+    const deDir = path.join(tmp, 'docs/store/assets/screenshots/de-DE');
+    fs.mkdirSync(deDir, { recursive: true });
+    fs.writeFileSync(path.join(deDir, '02-b.png'), 'b');
+    fs.writeFileSync(path.join(deDir, '01-a.png'), 'a');
+    fs.writeFileSync(path.join(deDir, 'ignore.txt'), 'x');
+    const found = findStoreScreenshots(tmp, ['de-DE', 'en-US']);
+    assert.deepEqual(found['de-DE'].map(p => path.basename(p)), ['01-a.png', '02-b.png']);
+    assert.deepEqual(found['en-US'], []);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
 });

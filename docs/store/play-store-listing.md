@@ -81,12 +81,13 @@ Hinweis fürs Formular: „Geteilt" bedeutet hier immer: nur an den vom Nutzer g
   512 × 512 px. Grafikdatei vor Upload gegen die Store-Vorschau prüfen.
 - [Feature-Grafik](assets/feature-graphic.png): 1024 × 500 px,
   PNG ohne Transparenz. Für beide Sprachen verwendbar.
-- Aktuelle Telefon-Aufnahmen (1080 × 1920 px) vor dem Store-Upload lokal
-  unter `build/android-release/screenshots-<datum>/` ablegen. Die Ordner `de/`
-  und `en/` enthalten die deutsche und englische App-Ansicht mit
-  Beispielmeldungen. Motive für beide Store-Einträge sind Heute, Für dich,
-  Neueste, Entdecken, Artikelansicht und Video & Audio. Die Aufnahmen bleiben
-  außerhalb von Git.
+- Aktuelle Telefon-Aufnahmen (1080 × 1920 px, PNG) liegen unter
+  `docs/store/assets/screenshots/de-DE/` und
+  `docs/store/assets/screenshots/en-US/` und werden durch
+  `scripts/sync-play-listing.mjs` (Workflow `play-store-listing.yml`, Modus
+  `sync`) automatisch mit den Store-Texten synchronisiert. Motive für beide
+  Sprachen sind Heute/Today, Tagesausgabe/Daily Edition, Für dich/For you,
+  Artikel-Reader, Entdecken/Discover und Video & Audio/Media.
 
 
 [Google-Vorgaben für Grafiken](https://support.google.com/googleplay/android-developer/answer/9866151)

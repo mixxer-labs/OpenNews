@@ -1,3 +1,6 @@
+import fs from 'node:fs';
+import path from 'node:path';
+
 const PLAY_LIMITS = { shortDescription: 80, fullDescription: 4000 };
 
 function sectionBetween(text, startMarker, endMarker) {
@@ -67,4 +70,25 @@ export function describeListingDiff(remote, desired) {
 export function listingMatches(remote, desired) {
   return remote?.shortDescription === desired.shortDescription
     && remote?.fullDescription === desired.fullDescription;
+}
+
+/**
+ * Discover sorted phone screenshot PNGs per locale under
+ * `docs/store/assets/screenshots/<locale>/`.
+ */
+export function findStoreScreenshots(rootDir, locales = ['de-DE', 'en-US']) {
+  const result = {};
+  for (const locale of locales) {
+    const dir = path.join(rootDir, 'docs/store/assets/screenshots', locale);
+    if (!fs.existsSync(dir)) {
+      result[locale] = [];
+      continue;
+    }
+    result[locale] = fs
+      .readdirSync(dir)
+      .filter(name => name.toLowerCase().endsWith('.png'))
+      .sort()
+      .map(name => path.join(dir, name));
+  }
+  return result;
 }
