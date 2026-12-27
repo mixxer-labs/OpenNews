@@ -211,7 +211,6 @@ export const CompactArticleCard: React.FC<CardActionsProps> = React.memo(({
         type="button"
         onClick={() => onOpen(article)}
         className="flex min-w-0 w-full items-start gap-3 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] rounded-xl"
-        aria-label={`${t('openArticle')}: ${article.title}`}
       >
         <div className="article-thumbnail relative h-[76px] w-[76px] sm:h-[84px] sm:w-[112px] shrink-0 overflow-hidden rounded-[12px] bg-[var(--control)]">
           <ArticleImage

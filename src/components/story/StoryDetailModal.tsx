@@ -32,6 +32,7 @@ export function StoryDetailModal({ story, onOpenReport, onClose }: StoryDetailMo
   const [copied, setCopied] = useState(false);
   const [followedEntries, setFollowedEntries] = useState<FollowedStoryEntry[]>(() => readFollowedStories());
   const closeBtnRef = useRef<HTMLButtonElement>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
   const followedEntry = followedEntries.find(e => e.storyId === vm.storyId) ?? null;
 
   useEffect(() => {
@@ -63,7 +64,17 @@ export function StoryDetailModal({ story, onOpenReport, onClose }: StoryDetailMo
   };
 
   useEffect(() => {
+    previousFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     closeBtnRef.current?.focus();
+    return () => {
+      const prev = previousFocusRef.current;
+      if (prev && document.body.contains(prev)) {
+        prev.focus();
+      }
+    };
+  }, []);
+
+  useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         event.preventDefault();
@@ -71,7 +82,9 @@ export function StoryDetailModal({ story, onOpenReport, onClose }: StoryDetailMo
       }
     };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+    };
   }, [onClose]);
 
   const handleCopyDeepLink = async () => {
@@ -256,7 +269,7 @@ export function StoryDetailModal({ story, onOpenReport, onClose }: StoryDetailMo
                         {copy.paywallBadge}
                       </span>
                     ) : (
-                      <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
+                      <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[11px] font-semibold text-emerald-800 dark:text-emerald-200">
                         {copy.freeBadge}
                       </span>
                     )}

@@ -287,7 +287,7 @@ export function MobileDock({
                 action({ via: 'tap' });
               }}
               aria-current={active ? 'page' : undefined}
-              aria-label={label}
+              aria-label={label.includes(shortLabel) ? label : `${shortLabel} – ${label}`}
               data-scrub-target={scrubTarget === idx ? 'true' : undefined}
               className="dock-tab"
             >

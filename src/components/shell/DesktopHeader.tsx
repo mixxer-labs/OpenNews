@@ -35,7 +35,7 @@ export function DesktopHeader({
         <button type="button" className="brand" onClick={onBrandClick}>
           <img src={`${import.meta.env.BASE_URL}logo.png`} alt="" width={32} height={32} decoding="async" /> OpenNews
         </button>
-        <nav aria-label={t('navMainAria')} className="hidden items-center gap-1.5 md:flex">
+        <nav aria-label={t('navMainAria')} className="hidden flex-wrap items-center gap-1.5 md:flex">
           {navItems.map(item => {
             const active = activeTab === item.id || (item.id === 'profile' && activeTab === 'settings');
             return (
