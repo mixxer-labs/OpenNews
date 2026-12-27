@@ -13,7 +13,7 @@ Diese Checkliste bündelt alle Punkte, die **Secrets, externe Konten, echte Hard
 ## 2. Rechtliche Prüfung (vor Aktivierung produktiver Flags)
 
 - [ ] **Story-Pool (`§§ 87f ff. UrhG`):** Rechtliche Prüfung des öffentlichen Story-Pools (`pool.json`, nur Titel, Link, Quelle, Zeit, Paywall-Hinweis) zum Presseleistungsschutzrecht abschließen, bevor `VITE_STORY_POOL=true` im Produktivbetrieb aktiviert wird (derzeit Default **aus** in Produktion).
-- [ ] **KI-Kennzeichnung (`Art. 50 AI Act`):** Rechtliche Prüfung der Kennzeichnungstexte („KI-generiert“) und Quellenbeleg-Hinweise für BYOK-/lokale KI-Zusammenfassungen und Fragen zur Story (wirksam seit `02.08.2026`).
+- [ ] **KI-Kennzeichnung (`Art. 50 AI Act`):** Rechtliche Prüfung der Kennzeichnungstexte („KI-erstellt“) und Einwilligungstexte anhand des Entwurfs [ENTWURF-KI-KENNZEICHNUNG.md](../legal/ENTWURF-KI-KENNZEICHNUNG.md) sowie der Google-Play-Data-Safety-Angaben für optionale Cloud-KI abschließen (wirksam seit `02.08.2026`).
 - [ ] **Datenschutzerklärung & Impressum:** Version `1.1` (`2026-12-27`, `docs/legal/datenschutz.md`) vor Einreichung gegen Live-Betreiberdaten im Impressum und die Data-Safety-Angaben in der Play Console abgleichen.
 
 ## 3. Echte Hardware & optionale Dienste
