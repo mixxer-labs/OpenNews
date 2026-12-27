@@ -1,5 +1,11 @@
-import { CheckCircle2, Compass, RotateCcw } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { CheckCircle2, Compass, Headphones, Pause, Play, RotateCcw, SkipBack, SkipForward } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  buildEditionPlaylist,
+  nextChapterIndex,
+  prevChapterIndex,
+  toMediaMetadataInit,
+} from '../../lib/audio/editionPlaylist';
 import type { HomeStory } from '../../lib/feeds/newsFeed';
 import { useI18n } from '../../lib/i18n/i18n';
 import {
@@ -21,6 +27,11 @@ interface EditionCopy {
   progress: (read: number, total: number) => string;
   publishers: (count: number) => string;
   minLabel: (min: number) => string;
+  listen: string;
+  pause: string;
+  prevChapter: string;
+  nextChapter: string;
+  chapterLabel: (idx: number, total: number) => string;
 }
 
 const EDITION_COPY: Record<AppLanguage, EditionCopy> = {
@@ -35,6 +46,11 @@ const EDITION_COPY: Record<AppLanguage, EditionCopy> = {
     progress: (read, total) => `${read} von ${total} gelesen`,
     publishers: (count) => (count === 1 ? '1 Verlag' : `${count} Verlage`),
     minLabel: (min) => `${min} Min`,
+    listen: 'Hör-Ausgabe',
+    pause: 'Pause',
+    prevChapter: 'Vorheriges Kapitel',
+    nextChapter: 'Nächstes Kapitel',
+    chapterLabel: (idx, total) => `Kapitel ${idx}/${total}`,
   },
   en: {
     morning: 'Morning edition',
@@ -47,6 +63,11 @@ const EDITION_COPY: Record<AppLanguage, EditionCopy> = {
     progress: (read, total) => `${read} of ${total} read`,
     publishers: (count) => (count === 1 ? '1 publisher' : `${count} publishers`),
     minLabel: (min) => `${min} min`,
+    listen: 'Listen',
+    pause: 'Pause',
+    prevChapter: 'Previous chapter',
+    nextChapter: 'Next chapter',
+    chapterLabel: (idx, total) => `Chapter ${idx}/${total}`,
   },
   fr: {
     morning: 'Édition du matin',
@@ -59,6 +80,11 @@ const EDITION_COPY: Record<AppLanguage, EditionCopy> = {
     progress: (read, total) => `${read} sur ${total} lus`,
     publishers: (count) => (count === 1 ? '1 éditeur' : `${count} éditeurs`),
     minLabel: (min) => `${min} min`,
+    listen: 'Écouter',
+    pause: 'Pause',
+    prevChapter: 'Chapitre précédent',
+    nextChapter: 'Chapitre suivant',
+    chapterLabel: (idx, total) => `Chapitre ${idx}/${total}`,
   },
   es: {
     morning: 'Edición de la mañana',
@@ -71,6 +97,11 @@ const EDITION_COPY: Record<AppLanguage, EditionCopy> = {
     progress: (read, total) => `${read} de ${total} leídas`,
     publishers: (count) => (count === 1 ? '1 medio' : `${count} medios`),
     minLabel: (min) => `${min} min`,
+    listen: 'Escuchar',
+    pause: 'Pausa',
+    prevChapter: 'Capítulo anterior',
+    nextChapter: 'Capítulo siguiente',
+    chapterLabel: (idx, total) => `Capítulo ${idx}/${total}`,
   },
   it: {
     morning: 'Edizione del mattino',
@@ -83,6 +114,11 @@ const EDITION_COPY: Record<AppLanguage, EditionCopy> = {
     progress: (read, total) => `${read} di ${total} letti`,
     publishers: (count) => (count === 1 ? '1 editore' : `${count} editori`),
     minLabel: (min) => `${min} min`,
+    listen: 'Ascolta',
+    pause: 'Pausa',
+    prevChapter: 'Capitolo precedente',
+    nextChapter: 'Capitolo successivo',
+    chapterLabel: (idx, total) => `Capitolo ${idx}/${total}`,
   },
   pt: {
     morning: 'Edição da manhã',
@@ -95,6 +131,11 @@ const EDITION_COPY: Record<AppLanguage, EditionCopy> = {
     progress: (read, total) => `${read} de ${total} lidas`,
     publishers: (count) => (count === 1 ? '1 editor' : `${count} editores`),
     minLabel: (min) => `${min} min`,
+    listen: 'Ouvir',
+    pause: 'Pausa',
+    prevChapter: 'Capítulo anterior',
+    nextChapter: 'Próximo capítulo',
+    chapterLabel: (idx, total) => `Capítulo ${idx}/${total}`,
   },
 };
 
@@ -116,6 +157,72 @@ export function DailyEditionPanel({ stories, profile, onOpenArticle, now }: Dail
     () => buildEdition(stories, profile, progress.minutes, referenceNow),
     [stories, profile, progress.minutes, referenceNow],
   );
+  const playlist = useMemo(() => buildEditionPlaylist(edition, lang), [edition, lang]);
+  const [chapterIdx, setChapterIdx] = useState<number | null>(null);
+  const [isSpeaking, setIsSpeaking] = useState(false);
+  const chapterIdxRef = useRef<number | null>(null);
+  chapterIdxRef.current = chapterIdx;
+
+  const stopSpeech = useCallback(() => {
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+    }
+    setIsSpeaking(false);
+  }, []);
+
+  const speakChapter = useCallback((idx: number) => {
+    const chapter = playlist.chapters[idx];
+    if (!chapter) {
+      stopSpeech();
+      setChapterIdx(null);
+      return;
+    }
+    setChapterIdx(idx);
+    if (typeof navigator !== 'undefined' && 'mediaSession' in navigator && typeof MediaMetadata !== 'undefined') {
+      navigator.mediaSession.metadata = new MediaMetadata(toMediaMetadataInit(chapter, playlist.title));
+      navigator.mediaSession.playbackState = 'playing';
+    }
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
+      setIsSpeaking(true);
+      return;
+    }
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(chapter.spokenText);
+    utterance.lang = lang;
+    utterance.onend = () => {
+      const next = nextChapterIndex(idx, playlist.chapters.length);
+      if (next !== null) {
+        speakChapter(next);
+      } else {
+        setIsSpeaking(false);
+        setChapterIdx(null);
+      }
+    };
+    utterance.onerror = () => setIsSpeaking(false);
+    setIsSpeaking(true);
+    window.speechSynthesis.speak(utterance);
+  }, [playlist, lang, stopSpeech]);
+
+  useEffect(() => {
+    if (typeof navigator === 'undefined' || !('mediaSession' in navigator)) return;
+    navigator.mediaSession.setActionHandler('play', () => speakChapter(chapterIdxRef.current ?? 0));
+    navigator.mediaSession.setActionHandler('pause', stopSpeech);
+    navigator.mediaSession.setActionHandler('previoustrack', () => {
+      const prev = prevChapterIndex(chapterIdxRef.current ?? 0, playlist.chapters.length);
+      if (prev !== null) speakChapter(prev);
+    });
+    navigator.mediaSession.setActionHandler('nexttrack', () => {
+      const next = nextChapterIndex(chapterIdxRef.current ?? 0, playlist.chapters.length);
+      if (next !== null) speakChapter(next);
+    });
+    return () => {
+      stopSpeech();
+      navigator.mediaSession.setActionHandler('play', null);
+      navigator.mediaSession.setActionHandler('pause', null);
+      navigator.mediaSession.setActionHandler('previoustrack', null);
+      navigator.mediaSession.setActionHandler('nexttrack', null);
+    };
+  }, [playlist.chapters.length, speakChapter, stopSpeech]);
 
   if (edition.items.length === 0) return null;
 
@@ -264,7 +371,57 @@ export function DailyEditionPanel({ stories, profile, onOpenArticle, now }: Dail
         })}
       </ol>
 
-      <div className="flex justify-end border-t border-[var(--line)] pt-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--line)] pt-2.5">
+        <div className="flex flex-wrap items-center gap-1.5" data-testid="edition-audio-controls">
+          <button
+            type="button"
+            data-testid="edition-audio-toggle"
+            onClick={() => (isSpeaking ? stopSpeech() : speakChapter(chapterIdx ?? 0))}
+            className="choice-pill inline-flex min-h-9 items-center gap-1.5 px-3 text-xs font-semibold"
+          >
+            {isSpeaking ? <Pause size={13} aria-hidden="true" /> : <Headphones size={13} aria-hidden="true" />}
+            <span>{isSpeaking ? copy.pause : copy.listen}</span>
+          </button>
+          {chapterIdx !== null && (
+            <>
+              <button
+                type="button"
+                aria-label={copy.prevChapter}
+                onClick={() => {
+                  const prev = prevChapterIndex(chapterIdx, playlist.chapters.length);
+                  if (prev !== null) speakChapter(prev);
+                }}
+                className="choice-pill inline-flex min-h-9 items-center px-2"
+              >
+                <SkipBack size={13} aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                aria-label={copy.nextChapter}
+                onClick={() => {
+                  const next = nextChapterIndex(chapterIdx, playlist.chapters.length);
+                  if (next !== null) speakChapter(next);
+                }}
+                className="choice-pill inline-flex min-h-9 items-center px-2"
+              >
+                <SkipForward size={13} aria-hidden="true" />
+              </button>
+              {!isSpeaking && (
+                <button
+                  type="button"
+                  aria-label={copy.listen}
+                  onClick={() => speakChapter(chapterIdx)}
+                  className="choice-pill inline-flex min-h-9 items-center px-2"
+                >
+                  <Play size={13} aria-hidden="true" />
+                </button>
+              )}
+              <span className="text-[11px] font-semibold tabular-nums text-[var(--muted)]">
+                {copy.chapterLabel(chapterIdx + 1, playlist.chapters.length)}
+              </span>
+            </>
+          )}
+        </div>
         <button
           type="button"
           data-testid="edition-finish-button"
