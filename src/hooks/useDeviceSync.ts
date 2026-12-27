@@ -1,11 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useI18n } from '../lib/i18n/i18n';
 import { safeStorageGetRaw, safeStorageSetRaw } from '../lib/storage/storage';
-import {
-  applySyncedState,
-  buildSyncStateInput,
-  type AppStateController,
-} from '../lib/storage/appStateSnapshot';
+import type { AppStateController } from '../lib/storage/appStateSnapshot';
 import {
   DEFAULT_SYNC_SETTINGS,
   SYNC_LEDGER_STORAGE_KEY,
@@ -141,10 +137,13 @@ export function useDeviceSync(controller: AppStateController) {
     busyRef.current = true;
     setStatus({ kind: 'busy', message: t('syncBusy'), conflicts: [] });
     try {
-      const mod = await loadSyncModule();
+      const [mod, snapshot] = await Promise.all([
+        loadSyncModule(),
+        import('../lib/storage/appStateSnapshot'),
+      ]);
 
       const currentLedger = ledgerRef.current;
-      let merged = mod.buildLocalSyncDocument(buildSyncStateInput(controllerRef.current.state), currentLedger);
+      let merged = mod.buildLocalSyncDocument(snapshot.buildSyncStateInput(controllerRef.current.state), currentLedger);
       const allConflicts: SyncConflict[] = [];
       const reachable: SyncPeer[] = [];
       let lastError = '';
@@ -187,7 +186,7 @@ export function useDeviceSync(controller: AppStateController) {
       }
 
       // 3) Ergebnis einmal anwenden und Ledger fortschreiben
-      applySyncedState(controllerRef.current, mod.materializeSyncDocument(merged));
+      snapshot.applySyncedState(controllerRef.current, mod.materializeSyncDocument(merged));
       persistLedger(mod.ledgerFromDocument(merged, currentLedger));
 
       if (pushed === 0) {
@@ -322,8 +321,11 @@ export function useDeviceSync(controller: AppStateController) {
   }, [persistSettings]);
 
   const exportSyncFile = useCallback(async () => {
-    const mod = await loadSyncModule();
-    const doc = mod.buildLocalSyncDocument(buildSyncStateInput(controllerRef.current.state), ledgerRef.current);
+    const [mod, snapshot] = await Promise.all([
+      loadSyncModule(),
+      import('../lib/storage/appStateSnapshot'),
+    ]);
+    const doc = mod.buildLocalSyncDocument(snapshot.buildSyncStateInput(controllerRef.current.state), ledgerRef.current);
     const text = mod.serializeSyncDocument(mod.stripSyncSecrets(doc));
     const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
     const link = document.createElement('a');
@@ -335,15 +337,18 @@ export function useDeviceSync(controller: AppStateController) {
 
   const importSyncFile = useCallback(async (file: File) => {
     try {
-      const mod = await loadSyncModule();
+      const [mod, snapshot] = await Promise.all([
+        loadSyncModule(),
+        import('../lib/storage/appStateSnapshot'),
+      ]);
       const remote = mod.parseSyncDocument(await file.text());
       if (!remote) {
         setStatus({ kind: 'error', message: t('syncErrBadFile'), conflicts: [] });
         return;
       }
-      const local = mod.buildLocalSyncDocument(buildSyncStateInput(controllerRef.current.state), ledgerRef.current);
+      const local = mod.buildLocalSyncDocument(snapshot.buildSyncStateInput(controllerRef.current.state), ledgerRef.current);
       const { document: merged, conflicts } = mod.mergeSyncDocuments(local, remote);
-      applySyncedState(controllerRef.current, mod.materializeSyncDocument(merged));
+      snapshot.applySyncedState(controllerRef.current, mod.materializeSyncDocument(merged));
       persistLedger(mod.ledgerFromDocument(merged, ledgerRef.current));
       setStatus({
         kind: 'ok',

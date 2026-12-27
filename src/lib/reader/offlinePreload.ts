@@ -1,6 +1,5 @@
 import { Capacitor } from '@capacitor/core';
 import type { NewsArticle } from '../../types/news';
-import { extractNativeArticle } from '../feeds/nativeFeed';
 import { isOfflineStorageSupported, readOfflineArticle, storeOfflineArticle } from './offlineArticle';
 import { selectArticlesToPreload, shouldPreloadOffline, type ConnectionLike } from './readerExtras';
 
@@ -53,6 +52,7 @@ export async function runIntelligentOfflinePreload(
         unavailable?: boolean;
       };
       if (Capacitor.isNativePlatform()) {
+        const { extractNativeArticle } = await import('../feeds/nativeFeed');
         data = await extractNativeArticle(article.link, article.title);
       } else {
         const response = await fetch(

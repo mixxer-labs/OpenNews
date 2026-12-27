@@ -3,8 +3,7 @@ import { Capacitor } from '@capacitor/core';
 import { Download, Globe, Loader2, Plus, Search, Upload } from 'lucide-react';
 import type { NewsCategory, NewsSource } from '../../types/news';
 import { useI18n } from '../../lib/i18n/i18n';
-import { discoverNativeFeeds, publicHttpUrl } from '../../lib/feeds/nativeFeed';
-import { exportOpml, importOpml } from '../../lib/feeds/opml';
+import { publicClientHttpUrl as publicHttpUrl } from '../../lib/api/clientHttpUrl';
 
 const CUSTOM_CATEGORIES: ReadonlyArray<Exclude<NewsCategory, 'Alle' | 'Für dich'>> = [
   'Politik',
@@ -66,6 +65,7 @@ export const CustomSourcePanel: React.FC<CustomSourcePanelProps> = ({
     try {
       let found: typeof discoveredFeeds;
       if (Capacitor.isNativePlatform()) {
+        const { discoverNativeFeeds } = await import('../../lib/feeds/nativeFeed');
         found = await discoverNativeFeeds(q);
       } else {
         const resp = await fetch(`/api/feeds/discover?q=${encodeURIComponent(q)}`, {
@@ -293,6 +293,7 @@ export const CustomSourcePanel: React.FC<CustomSourcePanelProps> = ({
                 const file = input.files?.[0];
                 if (!file) return;
                 try {
+                  const { importOpml } = await import('../../lib/feeds/opml');
                   const imported = importOpml(await file.text());
                   onImportSources(imported);
                   setTransferStatus(t('sourcesOpmlImported', { count: imported.length }));
@@ -308,6 +309,7 @@ export const CustomSourcePanel: React.FC<CustomSourcePanelProps> = ({
             type="button"
             className="choice-pill inline-flex items-center gap-1.5 text-xs"
             onClick={async () => {
+              const { exportOpml } = await import('../../lib/feeds/opml');
               const file = new File([exportOpml(sources)], 'OpenNews.opml', { type: 'text/x-opml' });
               if (navigator.canShare?.({ files: [file] })) {
                 try {

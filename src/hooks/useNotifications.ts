@@ -4,12 +4,6 @@ import { pushSources } from '../lib/feeds/catalog';
 import { useI18n } from '../lib/i18n/i18n';
 import type { MutedKeywordRule } from '../lib/search/keywordFilter';
 import { articleIdentity } from '../lib/feeds/newsFeed';
-import {
-  buildWebBreakingSyncPayload,
-  findBreakingAlertCandidates,
-  isWithinAlertWindow,
-  syncWebBreakingAlertsToServiceWorker,
-} from '../lib/platform/webBreakingAlerts';
 import type { NewsArticle, NewsSource, NotificationSettings } from '../types/news';
 import { useLocalStorage } from './useLocalStorage';
 
@@ -61,6 +55,9 @@ export function useNotifications({
     if (Capacitor.getPlatform() !== 'android') {
       const mutedKeywords = activeMutedRules.map(rule => rule.keyword);
       const seenIds = [...initialArticleIds.current, ...announcedArticles.current];
+      const { buildWebBreakingSyncPayload, syncWebBreakingAlertsToServiceWorker } = await import(
+        '../lib/platform/webBreakingAlerts'
+      );
       const payload = buildWebBreakingSyncPayload(settings, activeSources, mutedKeywords, seenIds);
       const capability = await syncWebBreakingAlertsToServiceWorker(payload);
       if (version !== pushSyncVersion.current) return;
@@ -145,15 +142,10 @@ export function useNotifications({
 
   const checkForAlert = useCallback((articles: NewsArticle[]) => {
     const firstLoad = !feedHasLoaded.current;
-    const now = new Date();
     const seenBefore = new Set<string>([
       ...announcedArticles.current,
       ...initialArticleIds.current,
     ]);
-    const candidates = findBreakingAlertCandidates(articles, notifications, seenBefore, {
-      nowMs: now.getTime(),
-      mutedKeywords: activeMutedRules.map(rule => rule.keyword),
-    });
     for (const article of articles) {
       const identity = articleIdentity(article);
       if (announcedArticles.current.has(identity) || initialArticleIds.current.has(identity)) continue;
@@ -163,8 +155,15 @@ export function useNotifications({
         if (oldest !== undefined) announcedArticles.current.delete(oldest);
       }
     }
-    const candidate = candidates[0];
-    if (!firstLoad && notifications.enabled && isWithinAlertWindow(now, notifications.from ?? '00:00', notifications.until ?? '23:59') && candidate) {
+    if (firstLoad || !notifications.enabled) return;
+    const now = new Date();
+    void import('../lib/platform/webBreakingAlerts').then(({ findBreakingAlertCandidates, isWithinAlertWindow }) => {
+      const candidates = findBreakingAlertCandidates(articles, notifications, seenBefore, {
+        nowMs: now.getTime(),
+        mutedKeywords: activeMutedRules.map(rule => rule.keyword),
+      });
+      const candidate = candidates[0];
+      if (!isWithinAlertWindow(now, notifications.from ?? '00:00', notifications.until ?? '23:59') || !candidate) return;
       if (document.visibilityState === 'visible') {
         showAlert(candidate.title, candidate.sourceName);
       } else if (
@@ -189,7 +188,7 @@ export function useNotifications({
             }
           });
       }
-    }
+    });
   }, [activeMutedRules, feedHasLoaded, initialArticleIds, notifications, showAlert]);
 
   const handleNotificationSettings = useCallback(async (next: NotificationSettings) => {

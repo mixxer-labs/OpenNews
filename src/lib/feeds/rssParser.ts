@@ -1,4 +1,4 @@
-import { isSafeHttpUrl } from '../api/publicHttpUrl';
+import { isSafeClientHttpUrl as isSafeHttpUrl } from '../api/clientHttpUrl';
 import { transcriptFormat } from '../audio/transcript';
 import { XMLParser } from 'fast-xml-parser';
 import { deduplicateAttachments, isTrackingPixelUrl } from '../reader/articleMedia';

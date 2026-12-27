@@ -1,11 +1,7 @@
 import { useCallback, useRef, useState } from 'react';
 import { mergeImportedSources } from '../lib/feeds/catalog';
 import { useI18n } from '../lib/i18n/i18n';
-import {
-  applyImportedBackup,
-  buildBackupExtras,
-  type AppStateController,
-} from '../lib/storage/appStateSnapshot';
+import type { AppStateController } from '../lib/storage/appStateSnapshot';
 import { safeStorageGetRaw } from '../lib/storage/storage';
 
 async function formatBackupError(error: unknown, lang: ReturnType<typeof useI18n>['lang'], fallback: string): Promise<string> {
@@ -26,7 +22,10 @@ export function useBackupRestore(controller: AppStateController) {
 
   const exportBackup = useCallback(async () => {
     try {
-      const { createDeviceBackup } = await import('../lib/storage/deviceBackup');
+      const [{ createDeviceBackup }, { buildBackupExtras }] = await Promise.all([
+        import('../lib/storage/deviceBackup'),
+        import('../lib/storage/appStateSnapshot'),
+      ]);
       const { state } = controllerRef.current;
       const savedSpeed = Number(safeStorageGetRaw('opennews_audio_speed'));
       const plainBackup = createDeviceBackup(
@@ -55,7 +54,10 @@ export function useBackupRestore(controller: AppStateController) {
 
   const importBackup = useCallback(async (file: File) => {
     try {
-      const { parseDeviceBackup, applyImportedSourceStates } = await import('../lib/storage/deviceBackup');
+      const [{ parseDeviceBackup, applyImportedSourceStates }, { applyImportedBackup }] = await Promise.all([
+        import('../lib/storage/deviceBackup'),
+        import('../lib/storage/appStateSnapshot'),
+      ]);
       const { isEncryptedBackupText, decryptBackupText } = await import('../lib/storage/backupCrypto');
       const rawText = await file.text();
       let backupText = rawText;

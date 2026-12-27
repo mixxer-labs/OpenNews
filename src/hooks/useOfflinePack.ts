@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { distinctArticles, type HomeStory } from '../lib/feeds/newsFeed';
 import { useI18n } from '../lib/i18n/i18n';
 import { listOfflineArticleLinks } from '../lib/reader/offlineArticle';
-import { downloadArticlesForOffline, type OfflinePackProgress } from '../lib/reader/offlinePack';
+import type { OfflinePackProgress } from '../lib/reader/offlinePack';
 import type { NewsArticle } from '../types/news';
 
 export function useOfflinePack({
@@ -65,13 +65,16 @@ export function useOfflinePack({
         if (connection?.saveData || connection?.effectiveType === '2g' || connection?.effectiveType === 'slow-2g') {
           return;
         }
-        void downloadArticlesForOffline(allArticles, {
-          maxCount: 15,
-          manual: false,
-          readIds: new Set(readIds),
-          fullTextSourceIds: allowedFullText,
-          signal: controller.signal,
-        })
+        void import('../lib/reader/offlinePack')
+          .then(({ downloadArticlesForOffline }) =>
+            downloadArticlesForOffline(allArticles, {
+              maxCount: 15,
+              manual: false,
+              readIds: new Set(readIds),
+              fullTextSourceIds: allowedFullText,
+              signal: controller.signal,
+            }),
+          )
           .then(result => {
             if (!controller.signal.aborted && result.newlySaved > 0) {
               void refreshOfflineLinks();
@@ -127,6 +130,7 @@ export function useOfflinePack({
     offlinePackAbortRef.current = controller;
     setOfflinePackStatus('');
     try {
+      const { downloadArticlesForOffline } = await import('../lib/reader/offlinePack');
       const result = await downloadArticlesForOffline(allArticles, {
         maxCount: 25,
         manual: true,

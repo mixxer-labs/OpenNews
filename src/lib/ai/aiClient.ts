@@ -4,7 +4,7 @@ import { withAIResult } from './aiCache';
 import { Capacitor } from '@capacitor/core';
 import { buildGroundedPrompt, parseArticleAnswer, parseBriefingText, parseSourcedReport, parseSummaryBullets } from './aiResponse';
 import { isReasoningModel } from './aiConfig';
-import { isSafeHttpUrl } from '../api/publicHttpUrl';
+import { isSafeClientHttpUrl as isSafeHttpUrl } from '../api/clientHttpUrl';
 import type { AIProviderConfig, AIProviderId, AISummaryResult, AppLanguage, NewsArticle, SummaryStyle } from '../../types/news';
 import { recordTransfer } from '../storage/transparencyLog';
 export { DEFAULT_AI_CONFIG, isReasoningModel, migrateAIConfig } from './aiConfig';

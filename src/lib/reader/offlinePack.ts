@@ -1,6 +1,5 @@
 import { Capacitor } from '@capacitor/core';
 import type { NewsArticle } from '../../types/news';
-import { extractNativeArticle } from '../feeds/nativeFeed';
 import {
   isOfflineStorageSupported,
   listOfflineArticleLinks,
@@ -50,6 +49,7 @@ async function defaultExtractArticle(
 ): Promise<OfflinePackExtractorResult | null> {
   if (Capacitor.isNativePlatform()) {
     recordTransfer({ category: 'extract', recipient: recipientHostOf(article.link), path: 'direct' });
+    const { extractNativeArticle } = await import('../feeds/nativeFeed');
     return extractNativeArticle(article.link, article.title);
   }
   recordTransfer({ category: 'extract', recipient: 'OpenNews-Server', path: 'server' });

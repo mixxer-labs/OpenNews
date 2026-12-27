@@ -1,7 +1,7 @@
 import { CapacitorHttp } from '@capacitor/core';
 import type { FeedResult, NewsArticle, NewsSource } from '../../types/news';
 import { parseFeedPayload, repairTruncatedFeedXml } from './rssParser';
-import { publicHttpUrl } from '../api/publicHttpUrl';
+import { publicClientHttpUrl as publicHttpUrl } from '../api/clientHttpUrl';
 export { publicHttpUrl };
 import {
   buildFallbackFeedCandidates,
