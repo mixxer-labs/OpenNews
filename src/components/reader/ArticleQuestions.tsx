@@ -3,15 +3,26 @@ import { askArticleQuestion } from '../../lib/ai/aiClient';
 import type { ArticleAnswer } from '../../lib/ai/aiResponse';
 import { useI18n } from '../../lib/i18n/i18n';
 import { getReaderCopy } from '../../lib/i18n/readerCopy';
-import type { AIProviderConfig, NewsArticle } from '../../types/news';
+import type { AIProviderConfig, AppLanguage, NewsArticle } from '../../types/news';
 
-export function ArticleQuestions({ article, config, disabled }: {
+const AI_GENERATED_LABELS: Record<AppLanguage, string> = {
+  de: 'KI-generiert',
+  en: 'AI-generated',
+  fr: 'Généré par IA',
+  es: 'Generado por IA',
+  it: 'Generato da IA',
+  pt: 'Gerado por IA',
+};
+
+export function ArticleQuestions({ article, reports, config, disabled }: {
   article: NewsArticle;
+  reports?: readonly NewsArticle[];
   config: AIProviderConfig;
   disabled: boolean;
 }) {
   const { lang } = useI18n();
   const copy = getReaderCopy(lang);
+  const aiLabel = AI_GENERATED_LABELS[lang] ?? AI_GENERATED_LABELS.de;
   const [question, setQuestion] = useState('');
   const [result, setResult] = useState<{ question: string; answer: ArticleAnswer }>();
   const [loading, setLoading] = useState(false);
@@ -24,7 +35,7 @@ export function ArticleQuestions({ article, config, disabled }: {
     setError('');
     setResult(undefined);
     try {
-      setResult({ question: submitted, answer: await askArticleQuestion(article, config, submitted) });
+      setResult({ question: submitted, answer: await askArticleQuestion(article, config, submitted, reports) });
     } catch {
       setError(copy.questionsError);
     } finally {
@@ -34,7 +45,15 @@ export function ArticleQuestions({ article, config, disabled }: {
 
   return (
     <div className="space-y-3 border-t border-slate-200 pt-3 dark:border-slate-700">
-      <h3 className="font-semibold">{copy.questionsTitle}</h3>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 className="font-semibold">{copy.questionsTitle}</h3>
+        <span
+          data-testid="ai-generated-badge"
+          className="rounded-full bg-[var(--control)] px-2 py-0.5 text-[11px] font-semibold text-[var(--muted)]"
+        >
+          {aiLabel}
+        </span>
+      </div>
       <p className="text-sm">{copy.questionsHint}</p>
       <div className="flex flex-wrap gap-2">
         {copy.questionsSuggestions.map(suggestion => (
