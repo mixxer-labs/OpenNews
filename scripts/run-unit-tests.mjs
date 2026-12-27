@@ -3,7 +3,7 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 
 const root = process.cwd();
-const searchDirs = [path.join(root, 'src', 'lib'), path.join(root, 'src', 'hooks')];
+const searchDirs = [path.join(root, 'src', 'lib'), path.join(root, 'src', 'hooks'), path.join(root, 'src', 'config')];
 const testFiles = [];
 
 function walk(dir) {

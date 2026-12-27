@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import type { NewsArticle, NewsSource } from '../src/types/news';
 
@@ -155,4 +156,87 @@ test('suggests long-unopened sources for unsubscribing without auto-removing the
   await zdfRow.getByRole('button', { name: 'Abbestellen', exact: true }).click();
   await expect(zdfRow).toBeHidden();
   await expect(page.getByRole('button', { name: 'ZDFheute: Auswählen' }).first()).toBeVisible();
+});
+
+test('fresh install shows >=5 stories from >=3 sources within 3s and supports why-info disclosure', async ({ page }) => {
+  await page.route('**/api/feeds/fetch', async route => {
+    const { feeds } = route.request().postDataJSON() as { feeds: NewsSource[] };
+    const topics = ['Wahl in Europa', 'Zinsentscheid', 'Klimastudie', 'KI-Regeln', 'Bahnnetz', 'Energiepreis'];
+    const articles: NewsArticle[] = feeds.slice(0, 6).map((source, index) => ({
+      id: `fast-${source.id}-${index}`,
+      sourceId: source.id,
+      sourceName: source.name,
+      sourceShortCode: source.shortCode,
+      sourceColor: source.accentColor,
+      title: `Top-Meldung ${index + 1} (${topics[index % topics.length]}) von ${source.name}`,
+      summary: `Eigenständige Testmeldung ${index + 1} zu ${topics[index % topics.length]} aus ${source.name}.`,
+      paragraphs: [`Eigenständige Testmeldung ${index + 1} zu ${topics[index % topics.length]} aus ${source.name}.`],
+      link: `https://example.org/fast/${source.id}/${index}`,
+      category: source.category,
+      publishedAt: new Date(Date.now() - (index + 1) * 60_000).toISOString(),
+      readingTimeMin: 2,
+      keywords: [source.id, topics[index % topics.length]],
+    }));
+    await route.fulfill({ json: { articles, feedStatuses: [] } });
+  });
+
+  const startedAt = Date.now();
+  await page.goto('/');
+  await page.getByTestId('onboarding-instant-start').click();
+
+  const cards = page.locator('article.article-card');
+  await expect(cards.first()).toBeVisible({ timeout: 3000 });
+  const elapsedMs = Date.now() - startedAt;
+  expect(elapsedMs).toBeLessThanOrEqual(3000);
+
+  // Count all rendered story items (lead card + focus rows + stream cards)
+  const storyHeadings = page.locator('h2, h3').filter({ hasText: /^Top-Meldung / });
+  await expect(storyHeadings.nth(4)).toBeVisible({ timeout: 3000 });
+  const storyStats = await storyHeadings.evaluateAll(els => {
+    const sources = new Set<string>();
+    for (const el of els) {
+      const m = el.textContent?.match(/ von (.+)$/);
+      if (m) sources.add(m[1].trim());
+    }
+    return { total: els.length, sources: sources.size };
+  });
+  expect(storyStats.total).toBeGreaterThanOrEqual(5);
+  expect(storyStats.sources).toBeGreaterThanOrEqual(3);
+
+  // "Warum sehe ich das?" disclosure on story card
+  const whyBtn = cards.first().getByTestId('card-why-button');
+  await whyBtn.click();
+  await expect(cards.first().getByTestId('card-why-panel')).toBeVisible();
+});
+
+test('3-step onboarding has edition size, AI privacy default, keyboard access, and no axe violations', async ({ page }) => {
+  await page.goto('/');
+
+  const axe0 = await new AxeBuilder({ page }).analyze();
+  expect(axe0.violations.filter(v => v.impact === 'critical' || v.impact === 'serious')).toEqual([]);
+
+  await page.getByRole('button', { name: 'Weiter', exact: true }).click();
+  await expect(page.locator('[data-edition-size="short"]')).toBeVisible();
+  await page.locator('[data-edition-size="detailed"]').click();
+  await expect(page.locator('[data-edition-size="detailed"]')).toHaveAttribute('aria-pressed', 'true');
+
+  const axe1 = await new AxeBuilder({ page }).analyze();
+  expect(axe1.violations.filter(v => v.impact === 'critical' || v.impact === 'serious')).toEqual([]);
+
+  await page.getByRole('button', { name: 'Weiter', exact: true }).click();
+  await expect(page.getByTestId('onboarding-ai-step')).toBeVisible();
+  await expect(page.locator('[data-ai-mode="auto-private"]')).toHaveAttribute('aria-pressed', 'true');
+
+  const axe2 = await new AxeBuilder({ page }).analyze();
+  expect(axe2.violations.filter(v => v.impact === 'critical' || v.impact === 'serious')).toEqual([]);
+
+  // Complete via keyboard Enter on final button
+  const finishBtn = page.getByRole('button', { name: 'Nachrichten öffnen', exact: true });
+  await finishBtn.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('region', { name: 'Startseite Nachrichten' })).toBeVisible();
+
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('opennews_preferences') || '{}'));
+  expect(saved.editionSize).toBe('detailed');
+  expect(saved.aiMode).toBe('auto-private');
 });

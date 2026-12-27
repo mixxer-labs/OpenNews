@@ -1,5 +1,5 @@
 import type { LanguageSetting } from '../i18n/i18n';
-import type { AppLanguage, NewsCategory } from '../../types/news';
+import type { AIMode, AppLanguage, NewsCategory } from '../../types/news';
 import { DEFAULT_FREE_FULL_TEXT_SOURCE_IDS } from '../api/publisherPolicy';
 import { DEFAULT_CONTENT_FORMATS, type ContentFormat, type UserRegion } from '../i18n/regionFormat';
 
@@ -56,11 +56,17 @@ export function resolveRetention(value: unknown): Retention {
     : DEFAULT_PREFERENCES.retention;
 }
 
+export const EDITION_SIZE_KEYS = ['short', 'normal', 'detailed'] as const;
+export type EditionSize = typeof EDITION_SIZE_KEYS[number];
+
 export interface AppPreferences {
   language: LanguageSetting;
   region?: UserRegion;
   contentLanguages?: AppLanguage[];
   preferredFormats?: ContentFormat[];
+  editionSize?: EditionSize;
+  aiMode?: AIMode;
+  wifiOnlyDownloads?: boolean;
   compactMode: boolean;
   feedDensity?: FeedDensity;
   hideMedia?: boolean;

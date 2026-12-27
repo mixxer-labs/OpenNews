@@ -110,7 +110,8 @@ function countAndroidTests(dir) {
 
 const unitTestFiles =
   countFilesRecursive(path.join(root, 'src/lib'), f => f.endsWith('.test.ts')) +
-  countFilesRecursive(path.join(root, 'src/hooks'), f => f.endsWith('.test.ts'));
+  countFilesRecursive(path.join(root, 'src/hooks'), f => f.endsWith('.test.ts')) +
+  countFilesRecursive(path.join(root, 'src/config'), f => f.endsWith('.test.ts'));
 const componentTestFiles = countFilesRecursive(
   path.join(root, 'src/components/__tests__'),
   f => f.endsWith('.test.tsx'),

@@ -15,6 +15,13 @@ import type { ThemeMode } from '../types/news';
 import { useLocalStorage } from './useLocalStorage';
 
 import {
+  DEFAULT_AI_MODE,
+  DEFAULT_EDITION_SIZE,
+  DEFAULT_WIFI_ONLY_DOWNLOADS,
+  resolveAIMode,
+  resolveEditionSize,
+} from '../config/defaults';
+import {
   DEFAULT_CONTENT_FORMATS,
   resolveContentLanguages,
   resolvePreferredFormats,
@@ -48,11 +55,19 @@ export function usePreferences() {
     const mutedSourceIds = Array.isArray(raw.mutedSourceIds)
       ? [...new Set(raw.mutedSourceIds.filter((id): id is string => typeof id === 'string' && id.length > 0))]
       : [];
+    const editionSize = resolveEditionSize(raw.editionSize ?? DEFAULT_EDITION_SIZE);
+    const aiMode = resolveAIMode(raw.aiMode ?? DEFAULT_AI_MODE);
+    const wifiOnlyDownloads = typeof raw.wifiOnlyDownloads === 'boolean'
+      ? raw.wifiOnlyDownloads
+      : DEFAULT_WIFI_ONLY_DOWNLOADS;
     return {
       language: raw.language ?? DEFAULT_PREFERENCES.language,
       ...(region ? { region } : {}),
       ...(Array.isArray(raw.contentLanguages) ? { contentLanguages: raw.contentLanguages } : {}),
       preferredFormats,
+      editionSize,
+      aiMode,
+      wifiOnlyDownloads,
       compactMode,
       feedDensity,
       hideMedia,

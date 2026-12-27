@@ -8,9 +8,11 @@ import {
   Palette,
   Plus,
   Radio,
+  ShieldCheck,
   Video,
 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { DEFAULT_AI_MODE, DEFAULT_EDITION_SIZE, EDITION_SIZES } from '../../config/defaults';
 import { RADIO_STATIONS } from '../../lib/audio/radioCatalog';
 import { STARTER_PACKS, type StarterPack } from '../../lib/feeds/catalog';
 import { APP_LANGUAGES, resolveLanguage, useI18n } from '../../lib/i18n/i18n';
@@ -27,8 +29,102 @@ import {
   type ContentFormat,
   type UserRegion,
 } from '../../lib/i18n/regionFormat';
-import type { AppLanguage, NewsSource } from '../../types/news';
+import type { EditionSize } from '../../lib/storage/preferences';
+import type { AIMode, AppLanguage, NewsSource } from '../../types/news';
 import { ThemeChoices, TopicChoices, type AppearanceProps } from '../settings/PreferenceControls';
+
+const VOLUME_COPY: Record<AppLanguage, {
+  heading: string;
+  short: string;
+  normal: string;
+  detailed: string;
+  stories: (count: number) => string;
+  aiTitle: string;
+  aiDesc: string;
+  aiAuto: string;
+  aiBest: string;
+  aiOff: string;
+  privacyBadge: string;
+}> = {
+  de: {
+    heading: 'Wie viel möchtest du lesen?',
+    short: 'Kurz',
+    normal: 'Normal',
+    detailed: 'Ausführlich',
+    stories: n => `${n} Storys`,
+    aiTitle: 'KI-Hilfe (Standard: Automatisch, privat)',
+    aiDesc: 'Auf Wunsch hilft KI beim Zusammenfassen: zuerst direkt auf deinem Gerät, ohne Daten zu senden. Cloud-Anbieter nutzt OpenNews erst, wenn du selbst einen Schlüssel hinterlegst und zustimmst – sonst bleibt KI einfach aus.',
+    aiAuto: 'Automatisch (privat)',
+    aiBest: 'Beste Qualität (Opt-in)',
+    aiOff: 'Aus',
+    privacyBadge: 'Kein Cloud-Versand ohne Zustimmung',
+  },
+  en: {
+    heading: 'How much do you want to read?',
+    short: 'Short',
+    normal: 'Normal',
+    detailed: 'Detailed',
+    stories: n => `${n} stories`,
+    aiTitle: 'AI help (Default: Automatic, private)',
+    aiDesc: 'AI can help summarize articles: first directly on your device without sending data. Cloud providers are only used after you add your own key and confirm consent — or you can turn AI off.',
+    aiAuto: 'Automatic (private)',
+    aiBest: 'Best quality (opt-in)',
+    aiOff: 'Off',
+    privacyBadge: 'No cloud transfer without consent',
+  },
+  fr: {
+    heading: 'Combien souhaitez-vous lire ?',
+    short: 'Court',
+    normal: 'Normal',
+    detailed: 'Détaillé',
+    stories: n => `${n} sujets`,
+    aiTitle: 'Aide IA (par défaut : Automatique, privé)',
+    aiDesc: 'L’IA résume d’abord directement sur votre appareil, sans envoyer de données. Le cloud n’est utilisé qu’avec votre propre clé et votre accord explicite — ou vous pouvez désactiver l’IA.',
+    aiAuto: 'Automatique (privé)',
+    aiBest: 'Meilleure qualité (opt-in)',
+    aiOff: 'Désactivé',
+    privacyBadge: 'Aucun envoi cloud sans accord',
+  },
+  es: {
+    heading: '¿Cuánto quieres leer?',
+    short: 'Corto',
+    normal: 'Normal',
+    detailed: 'Detallado',
+    stories: n => `${n} noticias`,
+    aiTitle: 'Ayuda IA (por defecto: Automática, privada)',
+    aiDesc: 'La IA resume primero en tu dispositivo sin enviar datos. La nube solo se usa con tu propia clave y tu consentimiento — o puedes desactivarla.',
+    aiAuto: 'Automática (privada)',
+    aiBest: 'Mejor calidad (opt-in)',
+    aiOff: 'Desactivada',
+    privacyBadge: 'Sin envío a la nube sin permiso',
+  },
+  it: {
+    heading: 'Quanto vuoi leggere?',
+    short: 'Breve',
+    normal: 'Normale',
+    detailed: 'Approfondito',
+    stories: n => `${n} notizie`,
+    aiTitle: 'Aiuto IA (predefinito: Automatico, privato)',
+    aiDesc: 'L’IA riassume prima direttamente sul tuo dispositivo senza inviare dati. Il cloud viene usato solo con la tua chiave e il tuo consenso — oppure puoi disattivarla.',
+    aiAuto: 'Automatico (privato)',
+    aiBest: 'Qualità migliore (opt-in)',
+    aiOff: 'Disattivata',
+    privacyBadge: 'Nessun invio cloud senza consenso',
+  },
+  pt: {
+    heading: 'Quanto queres ler?',
+    short: 'Curto',
+    normal: 'Normal',
+    detailed: 'Detalhado',
+    stories: n => `${n} histórias`,
+    aiTitle: 'Ajuda IA (padrão: Automática, privada)',
+    aiDesc: 'A IA resume primeiro no teu dispositivo sem enviar dados. A nuvem só é usada com a tua própria chave e consentimento — ou podes desativá-la.',
+    aiAuto: 'Automática (privada)',
+    aiBest: 'Melhor qualidade (opt-in)',
+    aiOff: 'Desativada',
+    privacyBadge: 'Sem envio para a nuvem sem consentimento',
+  },
+};
 
 const FORMAT_CARD_META: ReadonlyArray<{
   id: ContentFormat;
@@ -72,6 +168,9 @@ export function Onboarding({
   useEffect(() => { if (step > 0) title.current?.focus(); }, [step]);
   const { preferences, onPreferences } = appearance;
   const StepIcon = [Globe, Layers, Palette][step];
+  const volumeCopy = VOLUME_COPY[lang] ?? VOLUME_COPY.de;
+  const selectedEditionSize: EditionSize = preferences.editionSize ?? DEFAULT_EDITION_SIZE;
+  const selectedAIMode: AIMode = preferences.aiMode ?? DEFAULT_AI_MODE;
 
   const detected = useMemo(() => detectUserRegionAndLanguages(), []);
   const selectedRegion: UserRegion = preferences.region ?? detected.region;
@@ -206,7 +305,7 @@ export function Onboarding({
                       data-selected={active || undefined}
                     >
                       <span className="min-w-0 text-[13px] font-semibold leading-tight text-[var(--ink)]">{getRegionName(code, lang)}</span>
-                      <span className="shrink-0 text-[10.5px] font-bold tracking-wider text-[var(--muted)]">{formatRegionBadge(code)}</span>
+                      <span className={`shrink-0 text-[10.5px] font-bold tracking-wider ${active ? 'text-[var(--ink)]/75' : 'text-[var(--muted)]'}`}>{formatRegionBadge(code)}</span>
                     </button>
                   );
                 })}
@@ -239,7 +338,7 @@ export function Onboarding({
                       data-selected={active || undefined}
                     >
                       <span className="text-sm font-semibold text-[var(--ink)]">{item.label}</span>
-                      <span className="text-[11px] font-bold tracking-wider text-[var(--muted)]">{item.shortLabel}</span>
+                      <span className={`text-[11px] font-bold tracking-wider ${active ? 'text-[var(--ink)]/75' : 'text-[var(--muted)]'}`}>{item.shortLabel}</span>
                     </button>
                   );
                 })}
@@ -250,6 +349,32 @@ export function Onboarding({
 
         {step === 1 && (
           <div className="space-y-4">
+            <div className="space-y-2">
+              <p className="text-xs font-semibold text-[var(--muted)]">{volumeCopy.heading}</p>
+              <div className="grid grid-cols-3 gap-2" role="group" aria-label={volumeCopy.heading}>
+                {(['short', 'normal', 'detailed'] as const).map(size => {
+                  const active = selectedEditionSize === size;
+                  const label = size === 'short' ? volumeCopy.short : size === 'normal' ? volumeCopy.normal : volumeCopy.detailed;
+                  return (
+                    <button
+                      key={size}
+                      type="button"
+                      data-edition-size={size}
+                      aria-pressed={active}
+                      data-selected={active || undefined}
+                      onClick={() => onPreferences({ ...preferences, editionSize: size })}
+                      className="source-card flex min-h-[54px] flex-col items-center justify-center rounded-2xl border px-2 py-2 text-center"
+                    >
+                      <span className="text-sm font-bold text-[var(--ink)]">{label}</span>
+                      <span className="text-[11px] font-medium text-[var(--muted)] tabular-nums">
+                        {volumeCopy.stories(EDITION_SIZES[size].storyCount)}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2" role="group" aria-label={t('onboardingFormatsTitle')}>
               {FORMAT_CARD_META.map(({ id, icon: Icon, descKey }) => {
                 const active = selectedFormats.includes(id);
@@ -338,6 +463,38 @@ export function Onboarding({
 
         {step === 2 && (
           <div className="space-y-4">
+            <section className="settings-group space-y-3 p-4" aria-labelledby="onboarding-ai-heading" data-testid="onboarding-ai-step">
+              <div className="flex items-start justify-between gap-2">
+                <h2 id="onboarding-ai-heading" className="text-sm font-bold text-[var(--ink)]">{volumeCopy.aiTitle}</h2>
+                <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-emerald-500/12 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-900 dark:text-emerald-300">
+                  <ShieldCheck size={12} aria-hidden="true" />
+                  <span>{volumeCopy.privacyBadge}</span>
+                </span>
+              </div>
+              <p className="text-xs leading-relaxed text-[var(--muted)]">{volumeCopy.aiDesc}</p>
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-3" role="group" aria-label={volumeCopy.aiTitle}>
+                {([
+                  ['auto-private', volumeCopy.aiAuto],
+                  ['best-quality', volumeCopy.aiBest],
+                  ['off', volumeCopy.aiOff],
+                ] as const).map(([mode, label]) => {
+                  const active = selectedAIMode === mode;
+                  return (
+                    <button
+                      key={mode}
+                      type="button"
+                      data-ai-mode={mode}
+                      aria-pressed={active}
+                      data-selected={active || undefined}
+                      onClick={() => onPreferences({ ...preferences, aiMode: mode })}
+                      className="source-card flex min-h-[44px] items-center justify-center rounded-2xl border px-3 py-2 text-center text-xs font-semibold text-[var(--ink)]"
+                    >
+                      {label}
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
             <TopicChoices topics={preferences.topics} onChange={topics => onPreferences({ ...preferences, topics })} />
             <ThemeChoices {...appearance} />
             <div className="settings-group space-y-2 p-4">
@@ -388,13 +545,24 @@ export function Onboarding({
         </button>
         <div className="flex flex-wrap justify-between gap-2">
           {step > 0 && <button className="choice-pill" type="button" onClick={() => setStep(step - 1)}>{t('back')}</button>}
-          <button
-            className="choice-pill"
-            type="button"
-            onClick={() => completeWithTailoredSelection(step === 2 ? onConfigure : undefined)}
-          >
-            {step === 2 ? t('onboardingMoreSettings') : t('onboardingSkip')}
-          </button>
+          <div className="flex flex-wrap gap-2">
+            {step === 2 && (
+              <button
+                className="choice-pill"
+                type="button"
+                onClick={() => completeWithTailoredSelection()}
+              >
+                {t('onboardingSkip')}
+              </button>
+            )}
+            <button
+              className="choice-pill"
+              type="button"
+              onClick={() => completeWithTailoredSelection(step === 2 ? onConfigure : undefined)}
+            >
+              {step === 2 ? t('onboardingMoreSettings') : t('onboardingSkip')}
+            </button>
+          </div>
         </div>
       </div>
     </main>
