@@ -451,3 +451,55 @@ test('opens Live Radio, toggles favorites, and plays in MiniAudioPlayer without 
   await miniPlayer.getByRole('button', { name: 'Player schließen' }).click();
   await expect(miniPlayer).toBeHidden();
 });
+
+test('shows at least 3 stories above the fold on 390x844 mobile viewport', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  let seq = 0;
+  const titles = [
+    'Bundestag berät über neues Infrastrukturpaket für Bahn und Brücken',
+    'Forschungsteam stellt effiziente Speicherzelle für Solaranlagen vor',
+    'Kommunen fordern mehr Planungssicherheit beim Ausbau des Nahverkehrs',
+    'Industrieproduktion steigt im zweiten Monat in Folge leicht an',
+    'Neue Leitlinie stärkt Datenschutz bei kommunalen Verwaltungsportalen',
+    'Landeskirchen starten gemeinsame Initiative für digitale Archive',
+    'Hochschulen bauen gemeinsames Netzwerk für Quantencomputing aus',
+    'Handwerksbetriebe melden steigende Zahl an Ausbildungsverträgen',
+    'Kulturstiftungen veröffentlichen Förderprogramm für kleine Bühnen',
+    'Wetterdienst erweitert Frühwarnsystem für regionale Starkregenereignisse',
+  ];
+  await page.route('**/api/feeds/fetch', async route => {
+    const { feeds } = route.request().postDataJSON() as { feeds: NewsSource[] };
+    const now = Date.now();
+    const articles: NewsArticle[] = feeds
+      .filter(source => source.format !== 'podcast')
+      .map(source => {
+        const idx = seq++;
+        return {
+          id: `fold-story-${source.id}`,
+          sourceId: source.id,
+          sourceName: source.name,
+          sourceShortCode: source.shortCode,
+          sourceColor: source.accentColor,
+          title: titles[idx % titles.length],
+          summary: 'Kurze sachliche Einordnung zur aktuellen Entwicklung für die Übersicht auf dem Startbildschirm.',
+          paragraphs: ['Absatz eins.'],
+          link: `https://example.org/fold/${source.id}`,
+          category: idx % 2 === 0 ? 'politics' : 'economy',
+          publishedAt: new Date(now - (idx + 1) * 15 * 60_000).toISOString(),
+          readingTimeMin: 2,
+          keywords: [],
+        };
+      });
+    await route.fulfill({ json: { articles, feedStatuses: [] } });
+  });
+  await page.reload();
+  await enterApp(page);
+  await expect(page.locator('[data-story-id]').nth(4)).toBeVisible();
+  await page.waitForTimeout(150);
+  const visibleAboveFold = await page.evaluate(() => Array.from(document.querySelectorAll('[data-story-id]')).filter(el => {
+    const rect = el.getBoundingClientRect();
+    return rect.height > 0 && rect.top >= 0 && rect.top < 844;
+  }).length);
+  await page.screenshot({ path: 'test-results/after-screenshots/mobile-home-390x844.png' });
+  expect(visibleAboveFold).toBeGreaterThanOrEqual(3);
+});

@@ -182,7 +182,7 @@ Eine **für alle identische** öffentliche Datei mit Story-Clustern aus dem Kata
 
 Vorher `DESIGN.md` und `docs/design/` lesen. Bestehende Designsprache weiterentwickeln.
 
-- [ ] **U1** Header auf eine Zeile verdichten. Akzeptanz: bei 390×844 sind ≥ 3 Storys sichtbar.
+- [x] **U1** Header auf eine Zeile verdichten. Akzeptanz: bei 390×844 sind ≥ 3 Storys sichtbar.
 - [ ] **U2** Dichte „Kompakt / Komfortabel / Magazin“, Default Komfortabel, sofort umschaltbar.
 - [ ] **U3** Story-Karte: Titel, Quellenzahl, Alter, Paywall-Zeichen. Maximal eine Zusatzinfo.
 - [ ] **U4** Onboarding in ≤ 3 Schritten und überspringbar. Nachrichten sofort aus dem Pool.

@@ -183,7 +183,7 @@ export const HomeView: React.FC<HomeViewProps> = React.memo(function HomeView({
           {state.gestureRefresh ? <LoaderCircle size={17} className="animate-spin" /> : <ArrowDown size={17} />}
         </div>
 
-        <div ref={state.feedBody} className="pull-content space-y-4 sm:space-y-5">
+        <div ref={state.feedBody} className="pull-content space-y-2.5 sm:space-y-5">
           <HomeHeader
             hasActiveSources={hasActiveSources}
             isLoading={isLoading}
