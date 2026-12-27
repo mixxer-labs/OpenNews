@@ -1,6 +1,6 @@
 import { Capacitor, CapacitorHttp } from '@capacitor/core';
 import type { NewsArticle } from '../../types/news';
-import { publicHttpUrl } from '../feeds/nativeFeed';
+import { publicClientHttpUrl as publicHttpUrl } from '../api/clientHttpUrl';
 import { parseTranscript } from './transcript';
 
 export async function loadTranscript(transcript: NonNullable<NewsArticle['transcript']>) {

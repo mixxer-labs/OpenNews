@@ -1,5 +1,5 @@
 import { Capacitor, registerPlugin } from '@capacitor/core';
-import { isSafeHttpUrl } from '../api/publicHttpUrl.ts';
+import { isSafeClientHttpUrl as isSafeHttpUrl } from '../api/clientHttpUrl.ts';
 
 export interface SafeFetchImageResult {
   data: string;

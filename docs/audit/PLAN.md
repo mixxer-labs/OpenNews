@@ -100,7 +100,7 @@ Kommentare, soziales Netzwerk, Endlos-Feed, eigene Redaktion, Links/Rechts-Label
 
 ## 4. Phase 1 – Fundament
 
-- [ ] **T1 Startbundle entlasten** (blockiert alle Features)
+- [x] **T1 Startbundle entlasten** (blockiert alle Features)
   - Dateien: `useArticleLoader.ts`, `CustomSourcePanel.tsx`, `SourcesManager.tsx`, `mediaTranscript.ts`, `offlinePack.ts`, `offlinePreload.ts`, `deviceBackup.ts`, `publicHttpUrl.ts`
   - `nativeFeed`, `rssParser`, `opml` nur per `import()` laden. Für den Client eine leichte URL-Prüfung ohne `ipaddr.js` abtrennen. **Die serverseitige SSRF-Prüfung bleibt unverändert.**
   - Akzeptanz: Initial-JS ≤ 170 KiB gzip (Zielwert, geschätzt), keine `INEFFECTIVE_DYNAMIC_IMPORT`-Warnung, Offline-Start funktioniert, Android lädt Feeds.

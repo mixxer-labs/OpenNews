@@ -22,7 +22,7 @@ import {
 import { searchAndFilterSources, type SourceTypeFilter } from '../../lib/search/sourceSearch';
 import { buildUnifiedIndex, searchUnified } from '../../lib/search/unifiedSearch';
 import { TOPICS } from '../../lib/storage/preferences';
-import { publicHttpUrl } from '../../lib/feeds/nativeFeed';
+import { publicClientHttpUrl as publicHttpUrl } from '../../lib/api/clientHttpUrl';
 import { CustomSourcePanel } from './CustomSourcePanel';
 import { SourceCard } from './SourceCard';
 import { SourceIcon } from './SourceIcon';

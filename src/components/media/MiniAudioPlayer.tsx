@@ -16,7 +16,7 @@ import {
   X,
 } from 'lucide-react';
 import { useAudioPlayback } from '../../hooks/useAudioPlayback';
-import { isSafeHttpUrl } from '../../lib/api/publicHttpUrl';
+import { isSafeClientHttpUrl as isSafeHttpUrl } from '../../lib/api/clientHttpUrl';
 import { formatAudioClock, type ActiveAudioTrack } from '../../lib/audio/audioTypes';
 import { useI18n } from '../../lib/i18n/i18n';
 import { getMediaCopy } from '../../lib/i18n/mediaCopy';

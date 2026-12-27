@@ -26,7 +26,10 @@ import type { AppLanguage, NewsArticle, NewsCategory } from '../../types/news';
 import { ErrorBoundary } from './ErrorBoundary';
 import { HomeView } from '../home/HomeView';
 import { ViewStatus } from './ViewStatus';
-import { BackupAndSyncControls } from './BackupAndSyncControls';
+
+const BackupAndSyncControls = lazy(() =>
+  import('./BackupAndSyncControls').then(m => ({ default: m.BackupAndSyncControls })),
+);
 
 const DiscoverView = lazy(() => import('../discover/DiscoverView').then(m => ({ default: m.DiscoverView })));
 const SavedView = lazy(() => import('../saved/SavedView').then(m => ({ default: m.SavedView })));
@@ -312,15 +315,17 @@ export function AppMainContent({
               onTogglePersistWebKeys={ai.togglePersistWebKeys}
               androidAutoUsed={bridges.androidAutoUsed}
               backupControls={(
-                <BackupAndSyncControls
-                  backupStatus={backup.backupStatus}
-                  backupPassphrase={backup.backupPassphrase}
-                  onBackupPassphraseChange={backup.setBackupPassphrase}
-                  onExportBackup={backup.exportBackup}
-                  onImportBackup={file => void backup.importBackup(file)}
-                  onResetRadioUsage={() => audio.setRadioPlayCounts({})}
-                  deviceSync={deviceSync}
-                />
+                <Suspense fallback={null}>
+                  <BackupAndSyncControls
+                    backupStatus={backup.backupStatus}
+                    backupPassphrase={backup.backupPassphrase}
+                    onBackupPassphraseChange={backup.setBackupPassphrase}
+                    onExportBackup={backup.exportBackup}
+                    onImportBackup={file => void backup.importBackup(file)}
+                    onResetRadioUsage={() => audio.setRadioPlayCounts({})}
+                    deviceSync={deviceSync}
+                  />
+                </Suspense>
               )}
               autoTranslate={prefs.autoTranslate}
               onAutoTranslate={prefs.setAutoTranslate}

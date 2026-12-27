@@ -15,8 +15,9 @@ import { useI18n } from '../../lib/i18n/i18n';
 import type { AppPreferences } from '../../lib/storage/preferences';
 import type { NewsArticle } from '../../types/news';
 import { ErrorBoundary } from './ErrorBoundary';
-import { ShortcutsHelpModal } from './ShortcutsHelpModal';
 import { UndoToastHost } from './UndoToastHost';
+
+const ShortcutsHelpModal = lazy(() => import('./ShortcutsHelpModal').then(m => ({ default: m.ShortcutsHelpModal })));
 
 const AudioBriefing = lazy(() => import('../media/AudioBriefing').then(m => ({ default: m.AudioBriefing })));
 const ArticleReaderModal = lazy(() => import('../reader/ArticleReaderModal').then(m => ({ default: m.ArticleReaderModal })));
@@ -110,12 +111,16 @@ export function AppOverlays({
         onUndoDismiss={personalization.handleUndoDismiss}
       />
 
-      <ShortcutsHelpModal
-        open={shortcuts.showShortcutsHelp}
-        closing={shortcuts.shortcutsClosing}
-        reducedMotion={reducedMotion}
-        onClose={shortcuts.closeShortcutsHelp}
-      />
+      {shortcuts.showShortcutsHelp && (
+        <Suspense fallback={null}>
+          <ShortcutsHelpModal
+            open={shortcuts.showShortcutsHelp}
+            closing={shortcuts.shortcutsClosing}
+            reducedMotion={reducedMotion}
+            onClose={shortcuts.closeShortcutsHelp}
+          />
+        </Suspense>
+      )}
 
       {nav.activeArticle && (
         <ErrorBoundary inline resetKey={nav.activeArticle.id}><Suspense fallback={(

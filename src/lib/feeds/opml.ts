@@ -1,5 +1,5 @@
 import { XMLParser, XMLValidator } from 'fast-xml-parser';
-import { publicHttpUrl } from '../api/publicHttpUrl';
+import { publicClientHttpUrl as publicHttpUrl } from '../api/clientHttpUrl';
 import type { AppLanguage, FeedFormat, NewsCategory, NewsSource } from '../../types/news';
 
 const VALID_CATEGORIES = new Set<Exclude<NewsCategory, 'Alle' | 'Für dich'>>([

@@ -16,7 +16,7 @@ import {
   type TTSScenarioMeta,
 } from './ttsConfig';
 import { base64ToUint8Array } from '../storage/base64';
-import { isSafeHttpUrl } from '../api/publicHttpUrl';
+import { isSafeClientHttpUrl as isSafeHttpUrl } from '../api/clientHttpUrl';
 import { recipientHostOf, recordTransfer } from '../storage/transparencyLog';
 
 export {

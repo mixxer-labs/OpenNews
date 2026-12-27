@@ -2,7 +2,6 @@ import { Capacitor } from '@capacitor/core';
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { translateToGerman } from '../../lib/ai/localTranslation';
 import { isLikelyPaywalledArticle } from '../../lib/api/publisherPolicy';
-import { extractNativeArticle } from '../../lib/feeds/nativeFeed';
 import type { ReaderCopy } from '../../lib/i18n/readerCopy';
 import {
   isOfflineStorageSupported,
@@ -138,7 +137,7 @@ export function useArticleLoader({
         } | null = await (async () => {
           try {
             return Capacitor.isNativePlatform()
-              ? await extractNativeArticle(article.link, article.title)
+              ? await import('../../lib/feeds/nativeFeed').then(m => m.extractNativeArticle(article.link, article.title))
               : await fetch(
                 `/api/article/extract?url=${encodeURIComponent(article.link)}&title=${encodeURIComponent(article.title.slice(0, 200))}`,
                 { signal: controller.signal },
