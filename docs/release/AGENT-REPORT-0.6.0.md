@@ -35,14 +35,15 @@
 | --- | --- | --- | --- |
 | Initiales JS (`check-web-budget.mjs`) | `177,2 KiB gzip` | `178,6 KiB gzip` (+1,4 KiB) | ≤ `194,9 KiB` (Gate `210 KiB`) |
 | CSS (`perf-audit.mjs`) | `21,6 KiB gzip` | `21,8 KiB gzip` | ≤ `25 KiB gzip` |
-| Home FCP / LCP / CLS | `1656 ms` / `1748 ms` / `0` | `1660 ms` / `1752 ms` / `0` | LCP `< 2800 ms`, CLS `< 0,1` |
-| Home TBT / INP | `56 ms` / `74 ms` | `55 ms` / `71 ms` | TBT `< 600 ms`, INP `< 250 ms` |
-| Reader Open / Summary | `1380 ms` / `109 ms` | `1365 ms` / `103 ms` | `< 1500 ms` |
-| Settings Open / Search | `1011 ms` / `47 ms` | `1095 ms` / `48 ms` | `< 1600 ms` |
+| Home FCP / LCP / CLS | `1656 ms` / `1748 ms` / `0` | `1664 ms` / `1756 ms` / `0` | LCP `< 2800 ms`, CLS `< 0,1` |
+| Home TBT / INP | `56 ms` / `74 ms` | `49 ms` / `74 ms` | TBT `< 600 ms`, INP `< 250 ms` |
+| Reader Open / Summary | `1380 ms` / `109 ms` | `1370 ms` / `105 ms` | `< 1500 ms` |
+| Settings Open / Search | `1011 ms` / `47 ms` | `1100 ms` / `50 ms` | `< 1600 ms` |
 | Web-Unit-Test-Dateien | `94` (`573` Tests) | `105` (`610` Tests) | steigend, grün |
-| Web-Komponenten-Test-Dateien | `31` (`94` Tests) | `31` (`94` Tests) | grün |
-| Android-JUnit-`@Test`-Methoden | `31` | `32` | CI-Prüfung offen |
-| Playwright E2E | `11` Dateien (`47` Tests) | `14` Dateien (`54` Tests) | grün |
+| Web-Komponenten-Test-Dateien | `31` (`94` Tests) | `32` (`97` Tests) | grün |
+| Android-JUnit-`@Test`-Methoden | `31` | `32` (**32/32 grün**) | lokal via Gradle + JDK 21 |
+| Android Debug-APK (`assembleDebug`) | lokal nicht getestet | **70 MB APK grün** | Emulator `cleancheck` Kaltstart `548 ms` |
+| Playwright E2E | `11` Dateien (`47` Tests) | `14` Dateien (`56` Tests) | grün |
 | Dead Exports (`lint:unused`) | `0` | `0` | `0` |
 | `npm audit --omit=dev` | `0` | `0` | `0` |
 
@@ -53,16 +54,19 @@
 
 ## 5. Prüfstatus (strikt getrennt)
 
-### Automatisiert getestet
+### Automatisiert getestet (inkl. lokalem Android-Build & Emulator)
 - `tsc --noEmit`, `biome check` (0 Fehler/0 Warnungen), `license:check`, `notices:check`, `reuse:check`, `lint:unused` (0 dead exports), `npm audit --omit=dev` (0 Schwachstellen)
-- Web-Unit-Tests (`npm test`), Web-Komponenten-Tests (`npm run test:components`)
-- Web- & Cloudflare-Pages-Builds (`npm run build`, `check-web-budget.mjs`, `npm run build:pages`)
+- Web-Unit-Tests (`npm test`: **610/610** in 105 Dateien), Web-Komponenten-Tests (`npm run test:components`: **97/97** in 32 Dateien)
+- Web- & Cloudflare-Pages-Builds (`npm run build`, `check-web-budget.mjs`: **178,6 KiB gzip / 210 KiB**, `npm run build:pages`)
 - `node scripts/perf-audit.mjs --enforce --runs=3`
-- Playwright E2E inkl. neuer Specs für Onboarding/Erststart, Ollama-Discovery/Consent/CSP, Transparenz-Center, Desktop `1440×900` (`Ctrl+K`, `j`/`o`, axe) und Pixel 7 `412×915` (Overflow, axe)
-- `npm run docs:check` und `apps/website` Verify (siehe finales Kommando)
+- Playwright E2E (**56/56** Tests in 14 Specs inkl. Onboarding/Erststart, Ollama-Discovery/Consent/CSP, Chrome Built-in AI `available`/Streaming/`downloadable`/Fallback, Transparenz-Center, Desktop `1440×900` & Pixel 7 `412×915` mit axe)
+- Android: `npm run android:sync`, `./gradlew testDebugUnitTest` (**32/32** in `OpenNewsAndroidUnitTests`, 0 Fehler, 0 übersprungen) und `./gradlew assembleDebug` (70 MB APK) mit `JAVA_HOME=~/.local/share/jdks/temurin-21` & `ANDROID_HOME=~/Android/sdk`
+- Android-Emulator (`cleancheck`, API 36, `-gpu host`): Clean-Install (`versionName=0.6.0`, `versionCode=18`), Kaltstart **`548 ms`**, `LocalAI`-Plugin registriert, Edge-to-Edge-Onboarding per Screenshot geprüft, **0 Abstürze / 0 ANRs** im Logcat
+- `npm run docs:check` und `apps/website` Verify (`10/10` Unit, `15/15` E2E)
 
-### Nur gebaut / statisch geprüft (nicht lokal ausgeführt)
-- `native/android/LocalAI.java`, `LocalSummary.java`, `MainActivity.java`, `NewsMessagingService.java`, `sync-manifest.mjs`, `OpenNewsAndroidUnitTests.java`: In dieser Umgebung fehlen Android SDK (`ANDROID_HOME`/`ANDROID_SDK_ROOT`), JDK 21 (nur OpenJDK 25), `adb` und Emulator. Kein `assembleDebug` und kein `./gradlew testDebugUnitTest` lokal ausgeführt; Prüfung erfolgt über GitHub Actions (`android-test-apk.yml`).
+### Nur lokal vorbereitet / nicht ausführbar
+- Signiertes Release-AAB (`versionCode=18`) und Google-Play-Upload wurden gemäß Auftrag bewusst **nicht** ausgeführt.
+- `ACTION_SEND`-Share-Intent wurde im Emulator wegen Leerzeichen-Quoting in `adb shell am start` (`pkg=Testartikel`) in diesem Lauf nicht zugestellt; Unit-Test `extractSafeSharedUrlValidatesAndRejectsUnsafeInputs` ist grün.
 
 ### Offen (Hardware, Recht, Play Console)
 - Echttest von `LocalAI` / Gemini Nano auf Pixel 9/10 (inkl. Deutsch über Prompt API) und einem Nicht-Nano-Android-Gerät.

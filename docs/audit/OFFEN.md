@@ -18,13 +18,13 @@ Diese Checkliste bündelt alle Punkte, die **Secrets, externe Konten, echte Hard
 
 ## 3. Echte Hardware & optionale Dienste
 
-- [x] **Android-Emulator-Test (`cleancheck`, API 36):** Debug-APK aus CI installiert, Kaltstart (`515 ms`), Onboarding, Live-Feed-Abruf, Reader, Entdecken, Medien, Profil und `ACTION_SEND`-Share-Intent ohne Abstürze/ANRs geprüft; dabei gefundenen WebView-`< 140`-Statusleisten-Hintergrund (`windowBackground`) behoben und gegengeprüft. **Weiterhin offen (echte Hardware):** Android Auto im Fahrzeug, Haptik, mehrtägiges Benachrichtigungsbudget sowie **Gemini Nano (`LocalAI`) auf Pixel 9/10 und einem Nicht-Nano-Gerät** (und Desktop Chrome mit/ohne Built-in-KI).
+- [x] **Android-Emulator-Test (`cleancheck`, API 36) & lokaler Gradle-Build (`0.6.0`, `versionCode=18`):** Lokal mit Temurin JDK 21 (`~/.local/share/jdks/temurin-21`) und Android SDK (`~/Android/sdk`) erfolgreich `npm run android:sync`, `./gradlew testDebugUnitTest` (**32/32** in `OpenNewsAndroidUnitTests`, 0 Fehler) und `./gradlew assembleDebug` (70 MB APK) ausgeführt. Auf AVD `cleancheck` (API 36, `-gpu host`) sauber installiert, Kaltstart **`548 ms`** (`Status: ok`), `LocalAI`-Plugin registriert, Edge-to-Edge-Onboarding per Screenshot geprüft, **0 Abstürze / 0 ANRs** im Logcat. **Weiterhin offen (echte Hardware):** Android Auto im Fahrzeug, Haptik, mehrtägiges Benachrichtigungsbudget, **Gemini Nano (`LocalAI`) auf Pixel 9/10 und einem Nicht-Nano-Gerät** sowie Desktop-Chrome mit aktivierter Built-in-KI.
 - [ ] **Optionaler Sofort-Push (`VITE_FCM_TOPIC_PUSH=false`):** Falls gewünscht, Firebase-Projekt anlegen, `google-services.json` lokal/per CI-Secret bereitstellen und das gemeinsame FCM-Topic aktivieren. Ohne Konfiguration bleibt der lokale `JobScheduler`-Monitor aktiv.
 
 ## 4. Infrastruktur & Entwicklungsumgebung
 
 - [ ] **GitHub-Actions-Cron (Story-Pool):** Der Workflow `.github/workflows/story-pool.yml` (`*/30 * * * *`) kann sich zeitlich verzögern und wird von GitHub nach 60 Tagen Repo-Inaktivität automatisch pausiert; bei Bedarf manuell reaktivieren.
-- [ ] **Lokales Android SDK / JDK 21:** In dieser Arbeitsumgebung fehlen `ANDROID_HOME`/`ANDROID_SDK_ROOT` und JDK 21 (nur OpenJDK 25 vorhanden). Android-JUnit-Tests und Debug-APK-Builds werden stattdessen über `.github/workflows/android-test-apk.yml` in GitHub Actions verifiziert.
+- [x] **Lokales Android SDK / JDK 21:** Lokal vorhanden unter `~/Android/sdk` (API 34–37, AVD `cleancheck`) und `~/.local/share/jdks/temurin-21` (nicht im Standard-`PATH` gesetzt, daher explizit über `ANDROID_HOME` und `JAVA_HOME` angesprochen).
 - [ ] **Optionale Installation von `knip`:** Gemäß Regel 7 (keine Paketinstallation ohne Freigabe) wurde `knip` nicht installiert. In C2 wurde `knip.json` plus der abhängigkeitsfreie Check `npm run lint:unused` (`scripts/check-unused-exports.mjs`) ergänzt; bei Bedarf kann `knip` manuell als `devDependency` ergänzt werden.
 - [x] **Ungenutzte Dependency-Kandidaten (`autoprefixer`, `dotenv`):** In PR #539 per `npm uninstall autoprefixer dotenv && npm run notices:generate` entfernt (`THIRD_PARTY_NOTICES.md`: 118 Produktionspakete).
 
