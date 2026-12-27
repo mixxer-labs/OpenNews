@@ -39,6 +39,7 @@ interface HomeFeedListProps {
   isStoryRead: (story: HomeStory) => boolean;
   explainStory: (story: HomeStory) => string | undefined;
   onOpenArticle: (article: NewsArticle) => void;
+  onOpenStory?: (story: HomeStory) => void;
   onPlayBriefing?: () => void;
   onToggleBookmark: (article: NewsArticle) => void;
   onToggleLike: (article: NewsArticle) => void;
@@ -78,6 +79,7 @@ export function HomeFeedList({
   isStoryRead,
   explainStory,
   onOpenArticle,
+  onOpenStory,
   onPlayBriefing,
   onToggleBookmark,
   onToggleLike,
@@ -112,7 +114,7 @@ export function HomeFeedList({
   };
 
   const storyDetails = (story: HomeStory) => (
-    <StoryClusterDisclosure story={story} onOpenReport={onOpenArticle} />
+    <StoryClusterDisclosure story={story} onOpenReport={onOpenArticle} onOpenStory={onOpenStory} />
   );
 
   const renderStories = (items: HomeStory[]) => items.map(story => {

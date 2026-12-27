@@ -17,7 +17,7 @@ import type { useUserCollections } from '../../hooks/useUserCollections';
 import { clearAIResults } from '../../lib/ai/aiCache';
 import type { AndroidAutoSettings } from '../../lib/audio/androidAuto';
 import { mergeImportedSources } from '../../lib/feeds/catalog';
-import { distinctArticles } from '../../lib/feeds/newsFeed';
+import { distinctArticles, type HomeStory } from '../../lib/feeds/newsFeed';
 import { useI18n } from '../../lib/i18n/i18n';
 import type { ContentFormat, UserRegion } from '../../lib/i18n/regionFormat';
 import { normalizeProfile } from '../../lib/search/personalization';
@@ -64,6 +64,7 @@ export interface AppMainContentProps {
   handleApplyTailoredSetup: (opts: { region: UserRegion; contentLanguages: AppLanguage[]; preferredFormats: ContentFormat[] }) => void;
   handleLoadDefaultFeed: () => void;
   handleOpenArticle: (article: NewsArticle, contextList?: readonly NewsArticle[]) => void;
+  onOpenStory?: (story: HomeStory) => void;
   onPlayBriefing: () => void;
   profileStats: { sources: number; saved: number; read: number };
 }
@@ -95,6 +96,7 @@ export function AppMainContent({
   handleApplyTailoredSetup,
   handleLoadDefaultFeed,
   handleOpenArticle,
+  onOpenStory,
   onPlayBriefing,
   profileStats,
 }: AppMainContentProps) {
@@ -142,6 +144,7 @@ export function AppMainContent({
               onOpenDiscover={() => nav.navigate({ tab: 'discover' })}
               onApplyStarterPack={ids => src.setSourceSubscriptions(ids, true)}
               onOpenArticle={handleOpenArticle}
+              onOpenStory={onOpenStory}
               onToggleBookmark={personalization.handleToggleBookmark}
               onToggleLike={personalization.handleToggleLike}
               onToggleQueue={collections.handleToggleQueue}

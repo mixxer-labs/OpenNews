@@ -150,7 +150,7 @@ Eine **für alle identische** öffentliche Datei mit Story-Clustern aus dem Kata
 
 ## 6. Phase 3 – Funktionen, die den Unterschied machen
 
-- [ ] **F1 Story-Seite** (`src/components/story/`)
+- [x] **F1 Story-Seite** (`src/components/story/`)
   - Alle Quellen, Timeline, Überschriften nebeneinander, „frei lesbar“ zuerst, Originallinks, Deep-Link `#story-<id>`.
   - Akzeptanz: Zahl der Quellen zählt Verlage, nicht Feeds. Identische Agenturtitel als „gleicher Text“ markieren.
 - [ ] **F2 „Fertig für heute“**
