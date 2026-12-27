@@ -75,6 +75,34 @@ describe('HomeView', () => {
     expect(onSelectCategory).toHaveBeenCalledWith('latest');
   });
 
+  it('displays Story Pool stories immediately even when the user has zero subscriptions', () => {
+    const stories: HomeStory[] = [
+      makeStory('pool-1', 'Sofortige Nachricht aus dem Story-Pool', 'politics'),
+    ];
+
+    render(
+      <I18nProvider lang="de">
+        <HomeView
+          stories={stories}
+          hasActiveSources={false}
+          showHero={true}
+          selectedCategory="today"
+          onSelectCategory={vi.fn()}
+          profile={createDefaultProfile()}
+          isLoading={false}
+          onRefresh={async () => {}}
+          onOpenSources={vi.fn()}
+          onApplyStarterPack={vi.fn()}
+          onOpenArticle={vi.fn()}
+          onToggleBookmark={vi.fn()}
+          onToggleLike={vi.fn()}
+        />
+      </I18nProvider>,
+    );
+
+    expect(screen.getAllByText('Sofortige Nachricht aus dem Story-Pool').length).toBeGreaterThan(0);
+  });
+
   it('exposes focusStories rows as data-story-id targets for j/k navigation', () => {
     Element.prototype.scrollIntoView = vi.fn();
     const stories: HomeStory[] = [

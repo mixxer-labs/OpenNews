@@ -136,9 +136,11 @@ export const HomeView: React.FC<HomeViewProps> = React.memo(function HomeView({
     [lang],
   );
 
+  const hasDisplayableFeed = hasActiveSources || stories.length > 0;
+
   const state = useHomeStories({
     stories,
-    hasActiveSources,
+    hasActiveSources: hasDisplayableFeed,
     showHero,
     selectedCategory,
     profile,
@@ -189,7 +191,7 @@ export const HomeView: React.FC<HomeViewProps> = React.memo(function HomeView({
 
         <div ref={state.feedBody} className="pull-content space-y-2.5 sm:space-y-5">
           <HomeHeader
-            hasActiveSources={hasActiveSources}
+            hasActiveSources={hasDisplayableFeed}
             isLoading={isLoading}
             lastUpdatedAt={lastUpdatedAt}
             selectedCategory={selectedCategory}
@@ -210,7 +212,7 @@ export const HomeView: React.FC<HomeViewProps> = React.memo(function HomeView({
             onRefresh={onRefresh}
           />
 
-          {!hasActiveSources ? (
+          {!hasDisplayableFeed ? (
             <HomeNoSourcesState
               quickPacks={quickPacks}
               onOpenSources={onOpenSources}
