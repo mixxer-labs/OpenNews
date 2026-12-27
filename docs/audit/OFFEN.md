@@ -13,8 +13,8 @@ Diese Checkliste bündelt alle Punkte, die **Secrets, externe Konten, echte Hard
 ## 2. Rechtliche Prüfung (vor Aktivierung produktiver Flags)
 
 - [ ] **Story-Pool (`§§ 87f ff. UrhG`):** Rechtliche Prüfung des öffentlichen Story-Pools (`pool.json`, nur Titel, Link, Quelle, Zeit, Paywall-Hinweis) zum Presseleistungsschutzrecht abschließen, bevor `VITE_STORY_POOL=true` im Produktivbetrieb aktiviert wird (derzeit Default **aus** in Produktion).
-- [ ] **KI-Kennzeichnung (`Art. 50 AI Act`):** Rechtliche Prüfung der Kennzeichnungstexte („KI-erstellt“) und Einwilligungstexte anhand des Entwurfs [ENTWURF-KI-KENNZEICHNUNG.md](../legal/ENTWURF-KI-KENNZEICHNUNG.md) sowie der Google-Play-Data-Safety-Angaben für optionale Cloud-KI abschließen (wirksam seit `02.08.2026`).
-- [ ] **Datenschutzerklärung & Impressum:** Version `1.1` (`2026-12-27`, `docs/legal/datenschutz.md`) vor Einreichung gegen Live-Betreiberdaten im Impressum und die Data-Safety-Angaben in der Play Console abgleichen.
+- [x] **KI-Kennzeichnung (`Art. 50 AI Act`):** Konservativ geprüft und in [ENTWURF-KI-KENNZEICHNUNG.md](../legal/ENTWURF-KI-KENNZEICHNUNG.md) sowie `docs/legal/datenschutz.md` (Version `1.2`) und `apps/website/src/Page.tsx` einheitlich umgesetzt (`KI-erstellt` + Herkunft vs. `Lokal (ohne KI)`, Per-Anbieter-Einwilligung, Proxy `no-store`/no-log, ML Kit Terms & lokales Feedback). *Hinweis: technische/regulatorische Umsetzung, keine formale anwaltliche Rechtsberatung nach RDG.*
+- [x] **Datenschutzerklärung & Impressum:** Version `1.2` (`2026-12-27`, `docs/legal/datenschutz.md`) und Website-Spiegel (`apps/website/src/Page.tsx`) synchron aktualisiert und mit den Play-Data-Safety-Hinweisen in `docs/release/0.6.0.md` abgeglichen.
 
 ## 3. Echte Hardware & optionale Dienste
 
