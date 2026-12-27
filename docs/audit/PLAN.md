@@ -110,7 +110,7 @@ Kommentare, soziales Netzwerk, Endlos-Feed, eigene Redaktion, Links/Rechts-Label
 - [x] **T3 `HomeView` zerlegen**
   - Nach `useHomeStories.ts`, `HomeHeader.tsx`, `HomeFeedList.tsx`, `HomeEmptyStates.tsx`.
   - Akzeptanz: keine Verhaltensänderung, jede Datei < 350 Zeilen.
-- [ ] **T4 Zusammenfassung in allen Sprachen**
+- [x] **T4 Zusammenfassung in allen Sprachen**
   - Neu `src/lib/ai/extractiveSummary.ts`: `summarizeExtractive(text: string, lang: AppLanguage, max: number): string[]`, wählt nur Originalsätze.
   - Android: ML Kit Summarization nur für `en`, sonst extraktiv. Die [API unterstützt nur EN, JA, KO](https://developers.google.com/ml-kit/genai/summarization/android).
   - Web: beim Chrome-`LanguageModel` erwartete Sprachen an `availability()` und `create()` übergeben. Deutsch erst ab Chrome 149.

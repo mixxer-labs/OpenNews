@@ -48,6 +48,11 @@ public class LocalSummary extends Plugin {
     @PluginMethod
     public void summarize(PluginCall call) {
         String text = call.getString("text", "");
+        String language = call.getString("language", "en");
+        if (!"en".equalsIgnoreCase(language)) {
+            call.reject("ML Kit Summarization is only enabled for English; use extractive summary for other languages.");
+            return;
+        }
         if (Build.VERSION.SDK_INT < 26 || text.length() <= 400 || text.length() > 6000) {
             call.reject("Für das lokale Modell wird ein längerer englischer Artikel benötigt.");
             return;
