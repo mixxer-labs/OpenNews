@@ -71,6 +71,11 @@ export function syncManifestXml(rawXml, fragmentsDir = __dirname) {
   // Keep Android cloud backups disabled so reading history stays on-device.
   xml = xml.replace(/android:allowBackup="true"/g, 'android:allowBackup="false"');
 
+  // Enable predictive back gesture (Android 13+).
+  if (!xml.includes('android:enableOnBackInvokedCallback=')) {
+    xml = xml.replace(/<application(?=[\s>])/, '<application android:enableOnBackInvokedCallback="true"');
+  }
+
   // Geräte-Abgleich ohne Cloud (Issue #273): Das Ziel-Gerät im eigenen WLAN wird per
   // HTTP angesprochen (Token-geschützt). Ohne Clearnet-Erlaubnis würde Android das blockieren.
   if (!xml.includes('android:usesCleartextTraffic=')) {

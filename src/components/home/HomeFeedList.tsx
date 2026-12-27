@@ -288,7 +288,7 @@ export function HomeFeedList({
                             onClick={() => onOpenArticle(article)}
                             className="group flex w-full items-start gap-3 px-4 py-3.5 text-left transition-colors hover:bg-[var(--control)]/55 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--accent)]"
                           >
-                            <span className="w-5 shrink-0 pt-0.5 text-xs font-bold tabular-nums text-[var(--muted)]/80">
+                            <span className="w-5 shrink-0 pt-0.5 text-xs font-bold tabular-nums text-[var(--muted)]">
                               0{idx + 2}
                             </span>
                             <div className="min-w-0 flex-1">

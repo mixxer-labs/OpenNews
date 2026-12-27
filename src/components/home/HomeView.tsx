@@ -151,6 +151,7 @@ export const HomeView: React.FC<HomeViewProps> = React.memo(function HomeView({
     isLoading,
     onRefresh,
     onOpenArticle,
+    onToggleBookmark,
     onDismissLessLikeThis,
     shortcutsSuspended,
     selectedTopics,

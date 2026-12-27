@@ -47,9 +47,11 @@ export function ShortcutsHelpModal({
             <ul className="space-y-1.5 text-xs">
               {[
                 ['/', t('shortcutFocusSearch')],
+                ['Ctrl/Cmd + K', 'Befehlspalette'],
                 ['?', t('shortcutShowHelp')],
                 ['j / k', t('shortcutNextPrevStory')],
-                ['Enter', t('shortcutOpenStory')],
+                ['o / Enter', t('shortcutOpenStory')],
+                ['s', t('shortcutReaderBookmark')],
                 ['r', t('shortcutRefresh')],
               ].map(([keys, desc]) => (
                 <li key={keys} className="flex items-center justify-between gap-2">

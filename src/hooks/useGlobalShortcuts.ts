@@ -21,6 +21,7 @@ export function useGlobalShortcuts({
   fetchLatest: MutableRefObject<(force?: boolean) => Promise<void>>;
 }) {
   const [showShortcutsHelp, setShowShortcutsHelp] = useState(false);
+  const [showCommandPalette, setShowCommandPalette] = useState(false);
   const [shortcutsClosing, setShortcutsClosing] = useState(false);
   const shortcutsCloseTimerRef = useRef<number | undefined>(undefined);
   const [pendingSearchFocus, setPendingSearchFocus] = useState(0);
@@ -42,10 +43,21 @@ export function useGlobalShortcuts({
 
   const openQuickSearch = useCallback(() => {
     setShowShortcutsHelp(false);
+    setShowCommandPalette(false);
     setShortcutsClosing(false);
     navigate({ tab: 'discover' });
     setPendingSearchFocus(n => n + 1);
   }, [navigate]);
+
+  const openCommandPalette = useCallback(() => {
+    setShowShortcutsHelp(false);
+    setShortcutsClosing(false);
+    setShowCommandPalette(true);
+  }, []);
+
+  const closeCommandPalette = useCallback(() => {
+    setShowCommandPalette(false);
+  }, []);
 
   useEffect(() => {
     if (activeTab !== 'discover' || pendingSearchFocus === 0) return;
@@ -70,16 +82,21 @@ export function useGlobalShortcuts({
   useEffect(() => {
     if (!onboarded || activeArticle || briefingOpen) return;
     const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && showCommandPalette) {
+        event.preventDefault();
+        closeCommandPalette();
+        return;
+      }
       if (event.key === 'Escape' && showShortcutsHelp) {
         event.preventDefault();
         closeShortcutsHelp();
         return;
       }
-      // Cmd/Ctrl+K must be handled before the guard, which rejects all
-      // modifier combinations (otherwise quick search is unreachable).
+      // Cmd/Ctrl+K opens the Command Palette (handled before the modifier guard).
       if (event.key.toLowerCase() === 'k' && (event.metaKey || event.ctrlKey) && !event.altKey) {
         event.preventDefault();
-        openQuickSearch();
+        if (showCommandPalette) closeCommandPalette();
+        else openCommandPalette();
         return;
       }
       if (!shouldHandleGlobalShortcut(event)) return;
@@ -90,18 +107,33 @@ export function useGlobalShortcuts({
         event.preventDefault();
         if (showShortcutsHelp) closeShortcutsHelp();
         else setShowShortcutsHelp(true);
-      } else if (event.key === 'r' && activeTab === 'home' && !showShortcutsHelp) {
+      } else if (event.key === 'r' && activeTab === 'home' && !showShortcutsHelp && !showCommandPalette) {
         event.preventDefault();
         void fetchLatest.current(true);
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [onboarded, activeArticle, briefingOpen, showShortcutsHelp, activeTab, openQuickSearch, closeShortcutsHelp, fetchLatest]);
+  }, [
+    onboarded,
+    activeArticle,
+    briefingOpen,
+    showShortcutsHelp,
+    showCommandPalette,
+    activeTab,
+    openQuickSearch,
+    openCommandPalette,
+    closeCommandPalette,
+    closeShortcutsHelp,
+    fetchLatest,
+  ]);
 
   return {
     showShortcutsHelp,
     setShowShortcutsHelp,
+    showCommandPalette,
+    openCommandPalette,
+    closeCommandPalette,
     shortcutsClosing,
     closeShortcutsHelp,
     openQuickSearch,

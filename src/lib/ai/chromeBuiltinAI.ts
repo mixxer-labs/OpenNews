@@ -333,5 +333,3 @@ export async function promptWithChromeAI(
     session.destroy();
   }
 }
-
-export const CHROME_AI_MODEL_SIZE_HINT_GB = 22;

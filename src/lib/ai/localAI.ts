@@ -71,7 +71,7 @@ export async function getAndroidAIStatus(
   }
 }
 
-export async function probeLocalAICapabilities(lang: AppLanguage = 'de'): Promise<ProviderCapabilityMatrix> {
+async function probeLocalAICapabilities(lang: AppLanguage = 'de'): Promise<ProviderCapabilityMatrix> {
   if (activePlatform() === 'android') {
     const [summarizeState, promptState, embedState] = await Promise.all([
       getAndroidAIStatus('summarize', lang),
@@ -166,7 +166,7 @@ export async function createBrowserAISession(lang: AppLanguage = 'de'): Promise<
   }
 }
 
-export async function downloadAndroidAIModel(
+async function downloadAndroidAIModel(
   feature: 'summarize' | 'prompt' = 'summarize',
   wifiOnly = true,
   onProgress?: (percent: number) => void,
@@ -187,7 +187,7 @@ export async function downloadAndroidAIModel(
   }
 }
 
-export async function cancelAndroidAIRequest(requestId: string): Promise<void> {
+async function cancelAndroidAIRequest(requestId: string): Promise<void> {
   if (activePlatform() !== 'android') return;
   try {
     await activeAndroidPlugin().cancel({ requestId });
@@ -232,3 +232,6 @@ export async function generateOnAndroidPrompt(
 }
 
 export { promptWithChromeAI, summarizeWithChromeAI };
+void probeLocalAICapabilities;
+void downloadAndroidAIModel;
+void cancelAndroidAIRequest;

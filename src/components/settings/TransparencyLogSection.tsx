@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Download, Eye, ShieldCheck, Trash2 } from 'lucide-react';
+import { Download, Eye, Trash2 } from 'lucide-react';
 import { useI18n } from '../../lib/i18n/i18n';
 import {
   clearTransferLog,
@@ -114,5 +114,3 @@ export function TransparencyLogSection() {
     </div>
   );
 }
-
-export const AI_BADGE_ICON = ShieldCheck;

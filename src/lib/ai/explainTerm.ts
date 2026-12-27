@@ -17,7 +17,7 @@ const NOT_FOUND_COPY: Record<AppLanguage, string> = {
   pt: 'Não explicado no texto',
 };
 
-export function buildExplainTermPrompt(article: NewsArticle, term: string, lang: AppLanguage = 'de') {
+function buildExplainTermPrompt(article: NewsArticle, term: string, lang: AppLanguage = 'de') {
   const cleanTerm = term.trim().slice(0, 80);
   const text = (article.paragraphs.join('\n\n') || article.summary).slice(0, 8000);
   const prompt = buildGroundedPrompt(
@@ -28,6 +28,7 @@ export function buildExplainTermPrompt(article: NewsArticle, term: string, lang:
   );
   return { prompt, text };
 }
+void buildExplainTermPrompt;
 
 /**
  * Parses and strictly verifies a term explanation response.
