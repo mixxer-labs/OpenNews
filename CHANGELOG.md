@@ -4,8 +4,23 @@ Alle wesentlichen Änderungen an **OpenNews** werden in dieser Datei dokumentier
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-27
+
+### Hinzugefügt
+- **Story-Vergleich & Transparenz (F1–F6, F10, F11):** Eigene Story-Ansicht (`#story-<id>`) mit Verlag-Zählung, Zeitachse und „gleicher Text“-Markierung; **„Fertig für heute“**-Ausgabe (3 / 5 / 10 Min. inkl. Hör-Ausgabe mit Kapiteln und `MediaSession`); **„Seit du weg warst“**-Rückblick (> 8 Std.); **Story folgen** (lokal, Backup/Sync, 14 Tage Ablauf); **Ehrliche Schlagzeile** (rein aus vorhandenen Titeln); **Quellen-Transparenz** (`sourceFacts.ts` mit 23 belegten Medien und Blinder-Fleck-Hinweis); **16 regionale Starterpakete** für alle deutschen Bundesländer (32 geprüfte Feeds); **Fragen zur Story** mit Pflichtbeleg und sichtbarer „KI-generiert“-Kennzeichnung.
+- **Kontrolle, Ruhe & Benachrichtigungen (F7–F9, F13):** Einstellbare Ranking-Regler (Aktualität, Vielfalt, Interessen); **Ruhemodus** mit editierbarer Regelliste (wichtige Eilmeldungen bleiben als reine Textzeile); gemeinsames **Benachrichtigungsbudget** für Web und Android (Standard max. 3/Tag, Ruhezeiten, 1/Story, Eilmeldung nur bei Kennzeichnung & ≥ 3 Verlagen; optionales FCM-Topic hinter Default-OFF-Flag `VITE_FCM_TOPIC_PUSH`); **Teilen an OpenNews** (PWA `share_target` & Android `ACTION_SEND` mit strenger URL-Prüfung).
+- **Öffentlicher Story-Pool (S1–S4, Flag `VITE_STORY_POOL`):** Schema, Builder, GitHub-Actions-Workflow (`pool`-Branch), `/api/pool`-Cache-Proxy und Client (im Produktivbetrieb bis zur Rechtsprüfung standardmäßig aus) sowie geprüfter DACH-Clustering-Benchmark (`precision = 1.0`, `recall = 0.963`).
+- **Oberfläche & Barrierefreiheit (U1–U6):** Kompakter mobiler Header (≥ 3 Storys oberhalb des Falzes bei 390×844), Dichte-Umschalter (`Kompakt` / `Komfortabel` / `Magazin`), verschlankte Story-Karten mit Verlagsanzahl, sofortiger Einstieg aus dem Pool bei 0 Abos, Desktop-Split-Pane mit Tastaturbedienung (`j`/`k`/Pfeile/`p`/`Escape`) sowie automatisierte WCAG-2.2-AA-, 200-%-Zoom-, Fokus-Wiederherstellungs- und Reduced-Motion-Prüfungen.
+- **Qualität & Sicherheit (T1–T5, Q1–Q3):** Kanonische interne IDs (Migrationen), zerlegte `HomeView`, extraktive 6-Sprachen-Zusammenfassung (Originalsätze), WebCrypto-Tresor für optionale Web-API-Schlüssel (`opennews_web_secret_vault_v1`, Schema v7), neue Audit-E2E-Suite (`e2e/audit-features.spec.ts`, 47 Playwright-Tests) und 6-Sprachen-Vollständigkeitstest.
+
 ### Geändert
+- **Startbundle-Budget (T1, Q2):** `Initial JS` von **208,4 KiB** auf **177,2 KiB gzip** gesenkt (u. a. dynamische Imports für `nativeFeed`/`rssParser`/`opml`, clientseitige URL-Prüfung ohne `ipaddr.js` und Lazy-Loading von `DailyBriefingCard`); Home-LCP `1740 ms`, CLS `0`.
 - **Lizenzkonsistenz (AGPL-3.0-or-later):** Einheitlicher kanonischer Wortlaut „Open Source (AGPL-3.0-or-later)“ in Store-Texten, Website-Fußzeilen (mit LICENSE-Link), JSON-LD, App-Über-Bereich (inkl. Link zu den Drittlizenzen) und `llms.txt`. Neue Prüfungen `npm run license:check`, `npm run notices:check` und REUSE-Check in der CI, generierte `THIRD_PARTY_NOTICES.md`, Doku unter `docs/licensing.md` sowie DCO-Checkbox im PR-Template und DCO-CI-Check (Bots/Inhaber ausgenommen). LICENSE-Texte und Historie unverändert.
+
+### Behoben
+- `usePreferences.ts` verwarf `feedDensity`, `rankingWeights` und `calmMode` im memoisierten Rückgabeobjekt.
+- WCAG-2.2-AA-Verstöße (2.5.3 Label in Name in `MobileDock` und `CompactArticleCard`, Kontrast und Trefferfläche ≥ 28 px in `StoryDetailModal`, Header-Umbruch bei 1280 px / 200 % Schriftgröße).
+- Vier verbliebene deutsch/englische UI-Ternaries auf alle 6 Sprachen umgestellt.
 
 ## [0.4.1] - 2026-12-15
 
