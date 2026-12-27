@@ -1,0 +1,340 @@
+import { CheckCircle2, Lock } from 'lucide-react';
+import type { NewsArticle } from '../../types/news';
+import type { HomeStory } from '../../lib/feeds/newsFeed';
+import type { ReadingProgressEntry } from '../../lib/reader/readerExtras';
+import { isLikelyPaywalledArticle } from '../../lib/api/publisherPolicy';
+import { useI18n } from '../../lib/i18n/i18n';
+import type { HomeTopicFilter } from './HomeTopicRail';
+import { ArticleImage } from './ArticleImage';
+import { SourceIcon } from '../sources/SourceIcon';
+import { CATEGORY_TEXT_STYLES, CompactArticleCard, HeadlineArticleCard, SwipeableArticleCard } from './ArticleCards';
+import { DailyBriefingCard } from './DailyBriefingCard';
+import { StoryClusterDisclosure, uniqueSourcesOf } from './StoryClusterDisclosure';
+
+interface HomeFeedListProps {
+  batchKey: string;
+  isToday: boolean;
+  isLatest: boolean;
+  activeTopic: HomeTopicFilter;
+  unreadOnly: boolean;
+  visibleArticles: HomeStory[];
+  filteredStoriesCount: number;
+  visibleLimit: number;
+  lead?: HomeStory;
+  hasFocusColumn: boolean;
+  focusStories: HomeStory[];
+  streamStories: HomeStory[];
+  featured: ReadonlySet<string>;
+  days: Map<string, HomeStory[]>;
+  allArticles: NewsArticle[];
+  stories: HomeStory[];
+  focusedStoryId: string | null;
+  bookmarkedSet: ReadonlySet<string>;
+  likedSet: ReadonlySet<string>;
+  queueSet: ReadonlySet<string>;
+  readSet: ReadonlySet<string>;
+  offlineLinks?: ReadonlySet<string>;
+  readingProgress: Record<string, ReadingProgressEntry>;
+  canSwipeDismiss: boolean;
+  isStoryRead: (story: HomeStory) => boolean;
+  explainStory: (story: HomeStory) => string | undefined;
+  onOpenArticle: (article: NewsArticle) => void;
+  onPlayBriefing?: () => void;
+  onToggleBookmark: (article: NewsArticle) => void;
+  onToggleLike: (article: NewsArticle) => void;
+  onToggleQueue?: (article: NewsArticle) => void;
+  onToggleRead?: (article: NewsArticle) => void;
+  onMuteSource?: (sourceId: string, sourceName: string) => void;
+  onDismissLessLikeThis?: (article: NewsArticle) => void;
+  onShowMore: () => void;
+  onOpenDiscover?: () => void;
+}
+
+export function HomeFeedList({
+  batchKey,
+  isToday,
+  isLatest,
+  activeTopic,
+  unreadOnly,
+  visibleArticles,
+  filteredStoriesCount,
+  visibleLimit,
+  lead,
+  hasFocusColumn,
+  focusStories,
+  streamStories,
+  featured,
+  days,
+  allArticles,
+  stories,
+  focusedStoryId,
+  bookmarkedSet,
+  likedSet,
+  queueSet,
+  readSet,
+  offlineLinks,
+  readingProgress,
+  canSwipeDismiss,
+  isStoryRead,
+  explainStory,
+  onOpenArticle,
+  onPlayBriefing,
+  onToggleBookmark,
+  onToggleLike,
+  onToggleQueue,
+  onToggleRead,
+  onMuteSource,
+  onDismissLessLikeThis,
+  onShowMore,
+  onOpenDiscover,
+}: HomeFeedListProps) {
+  const { t, categoryLabel, formatRelative } = useI18n();
+
+  const cardProps = (story: HomeStory) => {
+    const article = story.lead;
+    return {
+      article,
+      isBookmarked: bookmarkedSet.has(article.id),
+      isLiked: likedSet.has(article.id),
+      inQueue: queueSet.has(article.id),
+      isRead: isStoryRead(story),
+      isOfflineReady: offlineLinks?.has(article.link),
+      rankingReason: explainStory(story),
+      readingProgress: readingProgress[article.id]?.ratio,
+      onOpen: onOpenArticle,
+      onToggleBookmark,
+      onToggleLike,
+      onToggleQueue,
+      onToggleRead,
+      onMuteSource,
+      onDismissLessLikeThis: canSwipeDismiss ? onDismissLessLikeThis : undefined,
+    };
+  };
+
+  const storyDetails = (story: HomeStory) => (
+    <StoryClusterDisclosure story={story} onOpenReport={onOpenArticle} />
+  );
+
+  const renderStories = (items: HomeStory[]) => items.map(story => {
+    const large = featured.has(story.lead.id);
+    const Card = large ? HeadlineArticleCard : CompactArticleCard;
+    const isFocused = focusedStoryId === story.lead.id;
+    return (
+      <div
+        key={story.lead.id}
+        data-story-id={story.lead.id}
+        className={`${large ? 'min-w-0 md:col-span-2' : 'min-w-0'} ${isFocused ? 'rounded-[var(--card-radius)] ring-2 ring-[var(--accent)]' : ''}`}
+      >
+        <SwipeableArticleCard article={story.lead} enabled={canSwipeDismiss} onDismiss={onDismissLessLikeThis}>
+          <Card {...cardProps(story)} />
+        </SwipeableArticleCard>
+        {storyDetails(story)}
+      </div>
+    );
+  });
+
+  return (
+    <div className="feed-content space-y-6" key={batchKey}>
+      {isToday ? (
+        <>
+          {activeTopic === 'all' && !unreadOnly && visibleArticles.length >= 3 && (
+            <DailyBriefingCard
+              articles={allArticles.length > 0 ? allArticles : stories.map(s => s.lead)}
+              onOpenArticle={onOpenArticle}
+              onPlayBriefing={onPlayBriefing}
+            />
+          )}
+          {lead && (
+            <div className={hasFocusColumn ? 'grid gap-5 lg:grid-cols-12 lg:items-start' : undefined}>
+              <div className={hasFocusColumn ? 'min-w-0 lg:col-span-7 xl:col-span-7' : 'min-w-0'}>
+                <SwipeableArticleCard article={lead.lead} enabled={canSwipeDismiss} onDismiss={onDismissLessLikeThis}>
+                  <HeadlineArticleCard {...cardProps(lead)} lead leadIndex={hasFocusColumn ? '01' : undefined} />
+                </SwipeableArticleCard>
+                {storyDetails(lead)}
+              </div>
+
+              {hasFocusColumn && (
+                <section
+                  aria-labelledby="today-headlines"
+                  className="settings-group article-card min-w-0 overflow-hidden lg:col-span-5 xl:col-span-5"
+                >
+                  <div className="flex items-center justify-between border-b border-[var(--line)] px-4 py-2.5">
+                    <h2
+                      id="today-headlines"
+                      className="text-[11px] font-bold uppercase tracking-[0.09em] text-[var(--muted)]"
+                    >
+                      {t('homeHeadlines')}
+                    </h2>
+                    <span className="text-[11px] font-semibold tabular-nums text-[var(--muted)]">
+                      02 – 0{focusStories.length + 1}
+                    </span>
+                  </div>
+                  <ol className="divide-y divide-[var(--line)]">
+                    {focusStories.map((story, idx) => {
+                      const article = story.lead;
+                      const distinctSources = uniqueSourcesOf(story.reports);
+                      const isRowRead = readSet.has(article.id);
+                      const paywalled = isLikelyPaywalledArticle(article);
+                      const rowRatio = readingProgress[article.id]?.ratio;
+                      const rowPct = rowRatio && rowRatio >= 0.12 && rowRatio < 0.92 ? Math.round(rowRatio * 100) : 0;
+                      const categoryColor = article.isBreaking
+                        ? 'text-rose-700 dark:text-rose-400'
+                        : (CATEGORY_TEXT_STYLES[article.category] || 'text-[var(--accent)]');
+                      const reason = explainStory(story);
+                      return (
+                        <li
+                          key={article.id}
+                          data-story-id={article.id}
+                          className={focusedStoryId === article.id ? 'ring-2 ring-inset ring-[var(--accent)]' : undefined}
+                        >
+                          <button
+                            type="button"
+                            onClick={() => onOpenArticle(article)}
+                            className="group flex w-full items-start gap-3 px-4 py-3.5 text-left transition-colors hover:bg-[var(--control)]/55 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--accent)]"
+                          >
+                            <span className="w-5 shrink-0 pt-0.5 text-xs font-bold tabular-nums text-[var(--muted)]/80">
+                              0{idx + 2}
+                            </span>
+                            <div className="min-w-0 flex-1">
+                              <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                                <span className={`text-[11px] font-bold tracking-wide ${categoryColor}`}>
+                                  {article.isBreaking
+                                    ? `${t('breaking')} · ${categoryLabel(article.category)}`
+                                    : categoryLabel(article.category)}
+                                </span>
+                                {paywalled && (
+                                  <span className="inline-flex items-center gap-0.5 text-[10.5px] font-semibold text-[var(--muted)]">
+                                    <Lock size={9} aria-hidden="true" />
+                                    {t('paywallSourceOnlyBadge')}
+                                  </span>
+                                )}
+                                {distinctSources.length > 1 && (
+                                  <span className="inline-flex items-center gap-1 text-[11px] font-semibold tabular-nums text-[var(--muted)]">
+                                    <span className="flex -space-x-1" aria-hidden="true">
+                                      {distinctSources.slice(0, 3).map(src => (
+                                        <span key={src.sourceId} className="inline-flex rounded-[4px] ring-1 ring-[var(--panel)]">
+                                          <SourceIcon
+                                            source={{ id: src.sourceId, shortCode: src.sourceShortCode, accentColor: src.sourceColor }}
+                                            size="h-3.5 w-3.5 rounded-[3px] text-[6px]"
+                                          />
+                                        </span>
+                                      ))}
+                                    </span>
+                                    <span>+{distinctSources.length - 1}</span>
+                                  </span>
+                                )}
+                              </div>
+                              <h3 className={`mt-1 line-clamp-2 [overflow-wrap:break-word] hyphens-auto text-[14.5px] font-bold leading-[1.32] tracking-[-0.015em] [text-wrap:balance] transition-opacity [@media(hover:hover)]:group-hover:opacity-80 ${
+                                isRowRead && !rowPct ? 'text-[var(--ink)]/70' : 'text-[var(--ink)]'
+                              }`}>
+                                {article.title}
+                              </h3>
+                              <div className="mt-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11.5px] text-[var(--muted)] tabular-nums">
+                                <SourceIcon
+                                  source={{ id: article.sourceId, shortCode: article.sourceShortCode, accentColor: article.sourceColor }}
+                                  size="h-3.5 w-3.5 rounded-[3px] text-[6px]"
+                                />
+                                <span className="font-medium text-[var(--ink)]/85">{article.sourceName}</span>
+                                <span aria-hidden="true">·</span>
+                                <span className="whitespace-nowrap">{formatRelative(article.publishedAt)}</span>
+                                {rowPct > 0 ? (
+                                  <span className="whitespace-nowrap font-semibold text-[var(--accent)]">
+                                    <span aria-hidden="true">· </span>
+                                    {t('readingProgressLabel', { percent: rowPct })}
+                                  </span>
+                                ) : isRowRead ? (
+                                  <span className="hidden sm:inline whitespace-nowrap">
+                                    <span aria-hidden="true">· </span>
+                                    {t('readLabel')}
+                                  </span>
+                                ) : article.readingTimeMin > 0 ? (
+                                  <span className="hidden sm:inline whitespace-nowrap">
+                                    <span aria-hidden="true">· </span>
+                                    {t('briefingReadMin', { min: article.readingTimeMin })}
+                                  </span>
+                                ) : null}
+                                {offlineLinks?.has(article.link) && (
+                                  <span data-testid="offline-ready-badge" className="whitespace-nowrap font-semibold text-[var(--accent)]">
+                                    <span aria-hidden="true">· </span>
+                                    {t('offlineReadyBadge')}
+                                  </span>
+                                )}
+                              </div>
+                              {reason && (
+                                <p
+                                  data-testid="feed-reason"
+                                  className="mt-1 truncate text-[11px] font-medium text-[var(--muted)]/85"
+                                >
+                                  {reason}
+                                </p>
+                              )}
+                            </div>
+                            {article.imageUrl && (
+                              <div className="article-thumbnail h-[66px] w-[84px] shrink-0 overflow-hidden rounded-[10px] bg-[var(--control)]">
+                                <ArticleImage
+                                  src={article.imageUrl}
+                                  alt=""
+                                  sourceShortCode={article.sourceShortCode}
+                                  sourceColor={article.sourceColor}
+                                  className="h-full w-full transition-transform duration-300 ease-out group-hover:scale-[1.04]"
+                                />
+                              </div>
+                            )}
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ol>
+                </section>
+              )}
+            </div>
+          )}
+
+          {streamStories.length > 0 && (
+            <section aria-labelledby="today-more">
+              <h2 id="today-more" className="mb-3 text-xl font-bold tracking-tight">
+                {hasFocusColumn ? t('homeMore') : t('homeHeadlines')}
+              </h2>
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+                {renderStories(streamStories)}
+              </div>
+            </section>
+          )}
+        </>
+      ) : isLatest ? (
+        [...days].map(([day, items]) => (
+          <section key={day} aria-label={day}>
+            <h2 className="mb-3 text-sm font-semibold tracking-wide text-[var(--muted)]">{day}</h2>
+            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">{renderStories(items)}</div>
+          </section>
+        ))
+      ) : (
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {renderStories(visibleArticles)}
+        </div>
+      )}
+      {filteredStoriesCount > visibleLimit ? (
+        <div className="flex justify-center pt-1">
+          <button
+            type="button"
+            className="choice-pill px-6"
+            onClick={onShowMore}
+          >
+            {t('homeShowMore')}
+          </button>
+        </div>
+      ) : isToday && visibleArticles.length > 0 ? (
+        <div className="flex flex-col items-center gap-2 border-t border-[var(--line)] pt-7 pb-3 text-center">
+          <CheckCircle2 size={22} className="text-[var(--accent)]" aria-hidden="true" />
+          <p className="text-sm font-bold text-[var(--ink)]">{t('feedCaughtUpTitle')}</p>
+          <p className="text-xs text-[var(--muted)]">{t('feedCaughtUpHint')}</p>
+          {onOpenDiscover && (
+            <button type="button" className="choice-pill mt-1 text-xs" onClick={onOpenDiscover}>
+              {t('navDiscover')}
+            </button>
+          )}
+        </div>
+      ) : null}
+    </div>
+  );
+}

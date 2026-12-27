@@ -107,7 +107,7 @@ Kommentare, soziales Netzwerk, Endlos-Feed, eigene Redaktion, Links/Rechts-Label
 - [x] **T2 Interne IDs statt UI-Texte**
   - `src/types/`, `HomeView.tsx`, `preferences.ts`, Sync/Backup: `'for-you'`, `'all'` usw. Übersetzung nur in der UI.
   - Migration für alte Werte in Storage, Backup, Sync und Widget, je mit Test.
-- [ ] **T3 `HomeView` zerlegen**
+- [x] **T3 `HomeView` zerlegen**
   - Nach `useHomeStories.ts`, `HomeHeader.tsx`, `HomeFeedList.tsx`, `HomeEmptyStates.tsx`.
   - Akzeptanz: keine Verhaltensänderung, jede Datei < 350 Zeilen.
 - [ ] **T4 Zusammenfassung in allen Sprachen**
