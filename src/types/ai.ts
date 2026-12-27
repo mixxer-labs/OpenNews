@@ -67,4 +67,5 @@ export interface AISummaryResult {
   isPreviewOnly?: boolean;
   providerLabel: string;
   generatedAt: string;
+  provenance?: AIProvenance;
 }
