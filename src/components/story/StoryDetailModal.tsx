@@ -284,11 +284,11 @@ export function StoryDetailModal({ story, onOpenReport, onClose }: StoryDetailMo
                   {item.article.title}
                 </button>
 
-                <div className="mt-2 flex items-center gap-3 text-xs font-semibold">
+                <div className="mt-2 flex flex-wrap items-center gap-3 text-xs font-semibold">
                   <button
                     type="button"
                     onClick={() => onOpenReport(item.article)}
-                    className="text-[var(--accent)] hover:underline"
+                    className="inline-flex min-h-7 min-w-7 items-center text-[var(--accent)] hover:underline"
                   >
                     {copy.openInReader}
                   </button>
@@ -297,7 +297,7 @@ export function StoryDetailModal({ story, onOpenReport, onClose }: StoryDetailMo
                       href={item.article.link}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-[var(--muted)] hover:text-[var(--ink)] hover:underline"
+                      className="inline-flex min-h-7 min-w-7 items-center gap-1 text-[var(--muted)] hover:text-[var(--ink)] hover:underline"
                     >
                       <span>{copy.openOriginal}</span>
                       <ExternalLink size={12} aria-hidden="true" />
@@ -323,7 +323,7 @@ export function StoryDetailModal({ story, onOpenReport, onClose }: StoryDetailMo
                         href={fact.evidenceUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="underline hover:text-[var(--ink)]"
+                        className="inline-flex min-h-7 min-w-7 items-center underline hover:text-[var(--ink)]"
                       >
                         {copy.sourceEvidence}
                       </a>
