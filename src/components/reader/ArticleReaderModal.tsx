@@ -1,22 +1,3 @@
-import {
-  Bookmark,
-  Check,
-  CheckCircle2,
-  Download,
-  Ellipsis,
-  ExternalLink,
-  Folder,
-  Heart,
-  Highlighter,
-  ListPlus,
-  Share2,
-  Sparkles,
-  Square,
-  Tag,
-  ThumbsDown,
-  Volume2,
-  X,
-} from 'lucide-react';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSpeechEngine, type SpeechStep } from '../../hooks/useSpeechEngine';
 import { hasCloudAI } from '../../lib/ai/aiClient';
@@ -25,12 +6,10 @@ import { findRelatedMediaForArticle, type RelatedMediaLink } from '../../lib/aud
 import { TYPE_LABEL_KEY } from '../../lib/i18n/articleLabels';
 import { useI18n } from '../../lib/i18n/i18n';
 import { getReaderCopy } from '../../lib/i18n/readerCopy';
-import type { ShareCardInput } from '../../lib/platform/shareCard';
 import { shareArticle } from '../../lib/platform/shareArticle';
+import type { ShareCardInput } from '../../lib/platform/shareCard';
 import { safeHref } from '../../lib/reader/contentIdentity';
-import { isOfflineStorageSupported } from '../../lib/reader/offlineArticle';
 import { buildSpeechBlocks, selectFreeAlternatives, type ArticleHighlight } from '../../lib/reader/readerExtras';
-import { splitTextWithHighlights } from '../../lib/reader/readerHighlights';
 import type { BookmarkCollectionsState } from '../../lib/storage/bookmarkCollections';
 import type { TextScale } from '../../lib/storage/preferences';
 import { computeReadingProgress } from '../../lib/ui/pullPhysics';
@@ -44,9 +23,9 @@ import type {
   ThemeMode,
   TTSProviderConfig,
 } from '../../types/news';
-import { ArticleImage } from '../home/ArticleImage';
-import { ArticleMedia } from './ArticleMedia';
-import { ReaderAudioBar } from './ReaderAudioBar';
+import { ReaderArticleProse, ReaderFooterActions } from './ReaderArticleBody';
+import { ReaderBookmarkOrganize } from './ReaderBookmarkOrganize';
+import { ReaderBottomDock, ReaderQuoteToast } from './ReaderBottomDock';
 import { ReaderChapterBar } from './ReaderChapterBar';
 import { ReaderFeedNav } from './ReaderFeedNav';
 import { ReaderHeader } from './ReaderHeader';
@@ -57,6 +36,7 @@ import { ReaderSummaryDialog } from './ReaderSummaryDialog';
 import { ReaderToolbar } from './ReaderToolbar';
 import { useArticleLoader } from './useArticleLoader';
 import { useReaderKeyboard } from './useReaderKeyboard';
+import { useReaderModalEffects } from './useReaderModalEffects';
 import { useReaderSummary } from './useReaderSummary';
 
 const LazyShareCardModal = React.lazy(() =>
@@ -126,18 +106,6 @@ interface ArticleReaderModalProps {
   onToggleSubscribeSource?: (sourceId: string) => void;
 }
 
-function renderWithHighlights(text: string, quotes: string[]): React.ReactNode {
-  const segments = splitTextWithHighlights(text, quotes);
-  if (segments.length <= 1 && !segments[0]?.highlighted) return text;
-  return (
-    <>
-      {segments.map((seg, idx) =>
-        seg.highlighted ? <mark key={idx} className="reader-highlight-mark">{seg.text}</mark> : <React.Fragment key={idx}>{seg.text}</React.Fragment>,
-      )}
-    </>
-  );
-}
-
 export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
   article,
   allArticles,
@@ -199,8 +167,6 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
 }) => {
   const { lang, locale, t, categoryLabel } = useI18n();
   const copy = getReaderCopy(lang);
-  const openTimestampRef = useRef<number>(Date.now());
-  const recordedRef = useRef<boolean>(false);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const progressBarRef = useRef<HTMLDivElement>(null);
   const articleRef = useRef<HTMLElement>(null);
@@ -212,14 +178,6 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
   const bookmarkOrganizeButton = useRef<HTMLButtonElement>(null);
   const shareCardOpenerRef = useRef<HTMLElement | null>(null);
   const readerRootRef = useRef<HTMLDivElement>(null);
-  const openerRef = useRef<HTMLElement | null>(null);
-  // Capture the opener during the first render, before child autoFocus
-  // (e.g. ReaderSummaryDialog) steals focus during commit.
-  const openerCapturedRef = useRef(false);
-  if (!openerCapturedRef.current) {
-    openerCapturedRef.current = true;
-    openerRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-  }
   const blockNodesRef = useRef<Map<string, HTMLElement>>(new Map());
 
   const [trackActionsScroll] = useState(() => trackNavigationScroll(0));
@@ -228,7 +186,6 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
   const [showTypography, setShowTypography] = useState(false);
   const [twoColumns, setTwoColumns] = useState(true);
   const [bookmarkOrganizeOpen, setBookmarkOrganizeOpen] = useState(false);
-  const [readerTagDraft, setReaderTagDraft] = useState('');
   const [shareCardInput, setShareCardInput] = useState<ShareCardInput | null>(null);
   const [selectedQuote, setSelectedQuote] = useState('');
   const [quoteToast, setQuoteToast] = useState('');
@@ -245,26 +202,6 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
     window.clearTimeout(shareTimerRef.current);
     window.clearTimeout(closeTimerRef.current);
   }, []);
-
-  useEffect(() => {
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => { document.body.style.overflow = previousOverflow; };
-  }, []);
-
-  useEffect(() => {
-    openTimestampRef.current = Date.now();
-    recordedRef.current = false;
-    return () => {
-      if (!recordedRef.current) {
-        const secs = Math.round((Date.now() - openTimestampRef.current) / 1000);
-        if (secs >= 3) {
-          recordedRef.current = true;
-          onRecordReadingDuration(article, secs);
-        }
-      }
-    };
-  }, [article, onRecordReadingDuration]);
 
   const loader = useArticleLoader({
     article,
@@ -323,48 +260,11 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
       if (!step.id) return;
       blockNodesRef.current.get(step.id)?.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'center' });
     },
-    messages: {
-      loading: t('ttsLoadingAudio'),
-      fallback: t('ttsFallbackHint'),
-      retry: copy.speechError,
-    },
+    messages: { loading: t('ttsLoadingAudio'), fallback: t('ttsFallbackHint'), retry: copy.speechError },
   });
 
   const relatedMedia = useMemo(() => findRelatedMediaForArticle(article, allArticles, 3), [article, allArticles]);
   const articleQuotes = useMemo(() => highlights.filter(h => h.articleId === article.id).map(h => h.quote), [highlights, article.id]);
-
-  useEffect(() => {
-    const checkSelection = () => {
-      const sel = window.getSelection();
-      if (!sel || sel.isCollapsed || !articleRef.current) { setSelectedQuote(''); return; }
-      const anchor = sel.anchorNode;
-      if (!anchor || !articleRef.current.contains(anchor)) { setSelectedQuote(''); return; }
-      const text = sel.toString().replace(/\s+/g, ' ').trim();
-      setSelectedQuote(text.length >= 12 && text.length <= 420 ? text : '');
-    };
-    document.addEventListener('selectionchange', checkSelection);
-    return () => document.removeEventListener('selectionchange', checkSelection);
-  }, []);
-
-  useEffect(() => {
-    const dismiss = (event: PointerEvent) => {
-      if (menu.current?.open && event.target instanceof Node && !menu.current.contains(event.target)) menu.current.open = false;
-      if (showTypography && typographyRef.current && event.target instanceof Node && !typographyRef.current.contains(event.target)) {
-        setShowTypography(false);
-      }
-    };
-    document.addEventListener('pointerdown', dismiss, true);
-    return () => document.removeEventListener('pointerdown', dismiss, true);
-  }, [showTypography]);
-
-  useEffect(() => {
-    backButton.current?.focus();
-    return () => {
-      const target = openerRef.current;
-      openerRef.current = null;
-      if (target && target.isConnected) target.focus({ preventScroll: true });
-    };
-  }, []);
 
   const requestClose = useCallback(() => {
     if (isClosing) return;
@@ -380,60 +280,27 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
     if (target?.isConnected) target.focus({ preventScroll: true });
   }, []);
 
-  useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        if (showSummary) return;
-        event.preventDefault();
-        event.stopImmediatePropagation();
-        if (shareCardInput) {
-          closeShareCard();
-          return;
-        }
-        if (showTypography) {
-          setShowTypography(false);
-          typographyRef.current?.querySelector<HTMLButtonElement>('button')?.focus({ preventScroll: true });
-          return;
-        }
-        if (menu.current?.open) {
-          menu.current.open = false;
-          menu.current.querySelector<HTMLElement>('summary')?.focus({ preventScroll: true });
-          return;
-        }
-        if (bookmarkOrganizeOpen) {
-          setBookmarkOrganizeOpen(false);
-          bookmarkOrganizeButton.current?.focus({ preventScroll: true });
-          return;
-        }
-        requestClose();
-        return;
-      }
-      if (event.key !== 'Tab' || showSummary || Boolean(shareCardInput)) return;
-      const root = readerRootRef.current;
-      if (!root) return;
-      const focusables = Array.from(
-        root.querySelectorAll<HTMLElement>(
-          'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])',
-        ),
-      ).filter(el => el.offsetParent !== null && !el.closest('dialog:not([open])'));
-      if (focusables.length < 2) return;
-      const first = focusables[0];
-      const last = focusables[focusables.length - 1];
-      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
-      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
-    };
-    window.addEventListener('keydown', onKeyDown, true);
-    return () => window.removeEventListener('keydown', onKeyDown, true);
-  }, [showSummary, shareCardInput, showTypography, bookmarkOrganizeOpen, requestClose, closeShareCard]);
-
-  useEffect(() => {
-    const dialog = summaryDialog.current;
-    if (showSummary && !dialog?.open) dialog?.showModal();
-    if (!showSummary && dialog?.open) {
-      dialog.close();
-      summaryButton.current?.focus({ preventScroll: true });
-    }
-  }, [showSummary]);
+  useReaderModalEffects({
+    article,
+    showSummary,
+    shareCardOpen: Boolean(shareCardInput),
+    showTypography,
+    bookmarkOrganizeOpen,
+    readerRootRef,
+    articleRef,
+    typographyRef,
+    menuRef: menu,
+    backButtonRef: backButton,
+    bookmarkOrganizeButtonRef: bookmarkOrganizeButton,
+    summaryDialogRef: summaryDialog,
+    summaryButtonRef: summaryButton,
+    onRecordReadingDuration,
+    onSelectedQuoteChange: setSelectedQuote,
+    onSetShowTypography: setShowTypography,
+    onSetBookmarkOrganizeOpen: setBookmarkOrganizeOpen,
+    onRequestClose: requestClose,
+    onCloseShareCard: closeShareCard,
+  });
 
   useReaderKeyboard({
     showSummary, shareCardOpen: Boolean(shareCardInput), showTypography, setShowTypography, previousArticle, nextArticle,
@@ -526,116 +393,24 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
               onDismissResumeBanner={() => loader.setResumeBannerPct(null)}
               perspectiveCount={new Set([article.sourceId, ...perspectiveArticles.map(a => a.sourceId)]).size}
               onJumpToPerspectives={() => {
-                scrollContainerRef.current?.querySelector('#reader-perspectives')?.scrollIntoView({
-                  behavior: reducedMotion ? 'auto' : 'smooth',
-                  block: 'start',
-                });
+                scrollContainerRef.current?.querySelector('#reader-perspectives')?.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
               }}
-              isSourceSubscribed={isSourceSubscribed}
-              onToggleSubscribeSource={onToggleSubscribeSource}
-              copy={copy} />
+              isSourceSubscribed={isSourceSubscribed} onToggleSubscribeSource={onToggleSubscribeSource} copy={copy} />
 
-            {isBookmarked && bookmarkCollections && (onSetBookmarkFolder || onAddBookmarkTag) && (() => {
-              const meta = bookmarkCollections.items[article.id];
-              const activeFolderName = meta?.folderId
-                ? bookmarkCollections.folders.find(f => f.id === meta.folderId)?.name
-                : undefined;
-              const tagCount = meta?.tags?.length ?? 0;
-              return (
-                <div className="mb-4 space-y-2">
-                  <button
-                    ref={bookmarkOrganizeButton}
-                    type="button"
-                    data-testid="reader-bookmark-organize-toggle"
-                    aria-expanded={bookmarkOrganizeOpen}
-                    onClick={() => setBookmarkOrganizeOpen(prev => !prev)}
-                    className="choice-pill inline-flex min-h-9 items-center gap-1.5 px-3 text-xs font-semibold"
-                  >
-                    <Folder size={13} className="text-[var(--accent)]" aria-hidden="true" />
-                    <span>
-                      {activeFolderName || t('bookmarkOrganizeBtn')}
-                      {tagCount > 0 ? ` · ${tagCount} ${t('bookmarkTagsLabel')}` : ''}
-                    </span>
-                  </button>
-                  {bookmarkOrganizeOpen && (
-                    <div data-testid="reader-bookmark-organize" className="flex flex-wrap items-center gap-2 rounded-2xl border border-[var(--line)] bg-[var(--panel-2)] px-3 py-2 text-xs">
-                      {onSetBookmarkFolder && (
-                        <select data-testid="reader-bookmark-folder-select" aria-label={t('bookmarkFolderLabel')}
-                          value={meta?.folderId ?? ''} onChange={e => onSetBookmarkFolder(article.id, e.target.value || undefined)}
-                          className="preference-input min-h-8 rounded-full px-2.5 text-xs font-semibold">
-                          <option value="">{t('bookmarkNoFolder')}</option>
-                          {bookmarkCollections.folders.map(f => <option key={f.id} value={f.id}>{f.name}</option>)}
-                        </select>
-                      )}
-                      {(meta?.tags ?? []).map(tag => (
-                        <span key={tag} className="inline-flex items-center gap-0.5 rounded-full bg-[var(--control)] px-2 py-0.5 font-medium text-[var(--accent)]">
-                          #{tag}
-                          {onRemoveBookmarkTag && (
-                            <button type="button" onClick={() => onRemoveBookmarkTag(article.id, tag)}
-                              aria-label={`#${tag} ${t('sourcesDelete')}`} className="ml-0.5 text-[var(--muted)] hover:text-rose-500">
-                              <X size={11} aria-hidden="true" />
-                            </button>
-                          )}
-                        </span>
-                      ))}
-                      {onAddBookmarkTag && (
-                        <form onSubmit={e => { e.preventDefault(); if (!readerTagDraft.trim()) return; onAddBookmarkTag(article.id, readerTagDraft); setReaderTagDraft(''); }}
-                          className="inline-flex items-center gap-1">
-                          <Tag size={12} className="text-[var(--muted)]" aria-hidden="true" />
-                          <input type="text" data-testid="reader-bookmark-tag-input" value={readerTagDraft}
-                            onChange={e => setReaderTagDraft(e.target.value)} placeholder={t('bookmarkTagPlaceholder')}
-                            className="preference-input min-h-8 w-28 rounded-full px-2.5 text-xs sm:w-36" />
-                          <button type="submit" data-testid="reader-bookmark-tag-add" disabled={!readerTagDraft.trim()}
-                            className="choice-pill min-h-8 px-2.5 text-xs disabled:opacity-50">+</button>
-                        </form>
-                      )}
-                    </div>
-                  )}
-                </div>
-              );
-            })()}
+            {isBookmarked && bookmarkCollections && (onSetBookmarkFolder || onAddBookmarkTag) && (
+              <ReaderBookmarkOrganize articleId={article.id} bookmarkCollections={bookmarkCollections} open={bookmarkOrganizeOpen}
+                buttonRef={bookmarkOrganizeButton} onToggleOpen={() => setBookmarkOrganizeOpen(prev => !prev)}
+                onSetBookmarkFolder={onSetBookmarkFolder} onAddBookmarkTag={onAddBookmarkTag} onRemoveBookmarkTag={onRemoveBookmarkTag} />
+            )}
 
             <ReaderChapterBar items={headingItems} label={copy.chaptersLabel(headingItems.length)}
               onJumpTo={blockId => blockNodesRef.current.get(blockId)?.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' })} />
 
-            <div className={`reader-prose mt-6 space-y-5 ${textSizeClass} ${effectiveSerif ? 'font-editorial-serif' : ''}`}>
-              {lead && (
-                <p ref={registerBlockNode('lead')} className={`reader-speech-para reader-lead ${activeBlockId === 'lead' ? 'reader-speaking-active' : ''}`}>
-                  {renderWithHighlights(lead, articleQuotes)}
-                </p>
-              )}
-              {loader.heroImage && (
-                <ArticleImage key={loader.heroImage} src={loader.heroImage} alt="" sourceShortCode={article.sourceShortCode}
-                  sourceColor={article.sourceColor} priority className="aspect-video w-full overflow-hidden rounded-2xl" />
-              )}
-              <ArticleMedia key={article.id} article={article} heroImage={loader.heroImage} background={backgroundPlayback} />
-              <div className={`space-y-5 ${newspaperMode ? `reader-newspaper-body ${twoColumns ? 'reader-newspaper-columns' : ''}` : ''}`}>
-                {bodyParagraphs.map((paragraph, index) => {
-                  const blockId = `body-${index}`;
-                  const isSpeakingBlock = activeBlockId === blockId;
-                  const isHeading = headingSet.has(index + bodyStart);
-                  const isFirstProse = newspaperMode && !isHeading && index === firstProseIndex;
-                  return isHeading ? (
-                    <h2 key={index} ref={registerBlockNode(blockId)} className={`reader-speech-para text-[1.2em] ${isSpeakingBlock ? 'reader-speaking-active' : ''}`}>
-                      {paragraph}
-                    </h2>
-                  ) : (
-                    <p key={index} ref={registerBlockNode(blockId)} className={`reader-speech-para ${isFirstProse ? 'reader-dropcap' : ''} ${isSpeakingBlock ? 'reader-speaking-active' : ''}`}>
-                      {renderWithHighlights(paragraph, articleQuotes)}
-                    </p>
-                  );
-                })}
-              </div>
-            </div>
-
-            {loader.loadingFullText && (
-              <div className="mt-6 space-y-3" role="status">
-                <span className="sr-only">{t('readerLoadingText')}</span>
-                <div className="image-shimmer h-4 w-full rounded-md" aria-hidden="true" />
-                <div className="image-shimmer h-4 w-11/12 rounded-md" aria-hidden="true" />
-                <div className="image-shimmer h-4 w-4/5 rounded-md" aria-hidden="true" />
-              </div>
-            )}
+            <ReaderArticleProse article={article} lead={lead} heroImage={loader.heroImage} bodyParagraphs={bodyParagraphs}
+              bodyStart={bodyStart} headingSet={headingSet} firstProseIndex={firstProseIndex} articleQuotes={articleQuotes}
+              activeBlockId={activeBlockId} textSizeClass={textSizeClass} effectiveSerif={effectiveSerif}
+              newspaperMode={newspaperMode} twoColumns={twoColumns} backgroundPlayback={backgroundPlayback}
+              loadingFullText={loader.loadingFullText} registerBlockNode={registerBlockNode} />
 
             <ReaderPaywallNotice allowFullText={loader.effectiveAllowFullText} offlineSaved={loader.offlineSaved}
               loadingFullText={loader.loadingFullText} likelyPaywalled={loader.likelyPaywalled}
@@ -644,14 +419,8 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
               freeAlternatives={freeAlternatives} copy={copy} onEnableFullText={onEnableFullText}
               onOpenArticle={onOpenArticle} onSearchTopic={onSearchTopic} />
 
-            <ReaderPerspectivesStrip
-              currentArticle={article}
-              perspectiveArticles={perspectiveArticles}
-              sources={sources}
-              hasBYOKKey={hasCloudAI(aiConfig)}
-              onOpenArticle={onOpenArticle}
-              onOpenAISummary={onOpenSummary}
-            />
+            <ReaderPerspectivesStrip currentArticle={article} perspectiveArticles={perspectiveArticles} sources={sources}
+              hasBYOKKey={hasCloudAI(aiConfig)} onOpenArticle={onOpenArticle} onOpenAISummary={onOpenSummary} />
 
             <ReaderRelatedMedia relatedMedia={relatedMedia} backgroundPlayback={backgroundPlayback}
               onPlayRelatedAudio={onPlayRelatedAudio} onOpenRelatedClip={onOpenRelatedClip}
@@ -660,150 +429,48 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
             <ReaderFeedNav nextQueuedArticle={nextQueuedArticle} previousArticle={previousArticle} nextArticle={nextArticle}
               articlePosition={articlePosition} copy={copy} onOpenArticle={onOpenArticle} />
 
-            <footer className="mt-8 space-y-3 border-t border-[var(--line)] pt-5 pb-20">
-              <div className="flex flex-wrap items-center gap-2.5">
-                <button type="button" className="choice-pill inline-flex items-center gap-2" aria-pressed={inQueue} onClick={() => onToggleQueue(article)}>
-                  {inQueue ? <Check size={15} aria-hidden="true" /> : <ListPlus size={15} aria-hidden="true" />}
-                  {inQueue ? t('readerQueueAdded') : t('readerQueueAdd')}
-                </button>
-                {isOfflineStorageSupported() && !article.linkIsFeed && (
-                  <button type="button" className="choice-pill inline-flex items-center gap-2" disabled={loader.offlineBusy || loader.loadingFullText}
-                    onClick={() => void loader.saveOffline()}>
-                    <Download size={15} aria-hidden="true" />
-                    {loader.offlineSaved ? t('readerRemoveOffline') : t('readerSaveOffline')}
-                  </button>
-                )}
-                {loader.effectiveAllowFullText && onDisableFullText && article.sourceId && (
-                  <button type="button" className="choice-pill inline-flex items-center gap-2" onClick={() => onDisableFullText(article.sourceId)}>
-                    {copy.fullTextOptInDisable}
-                  </button>
-                )}
-                {loader.fullTextUnavailable && safeArticleHref && (
-                  <a href={safeArticleHref} target="_blank" rel="noopener noreferrer" className="choice-pill inline-flex items-center gap-2">
-                    <ExternalLink size={15} aria-hidden="true" />{t('readerContinueAtSource')}
-                  </a>
-                )}
-              </div>
-              {loader.offlineStatus && <p className="text-sm text-[var(--muted)]" role="status">{loader.offlineStatus}</p>}
-              {speech.error && <p role="status" className="text-sm text-[var(--muted)]">{copy.speechError}</p>}
-            </footer>
+            <ReaderFooterActions article={article} inQueue={inQueue} offlineSaved={loader.offlineSaved}
+              offlineBusy={loader.offlineBusy} loadingFullText={loader.loadingFullText}
+              effectiveAllowFullText={loader.effectiveAllowFullText} fullTextUnavailable={loader.fullTextUnavailable}
+              safeArticleHref={safeArticleHref} offlineStatus={loader.offlineStatus} speechError={Boolean(speech.error)}
+              copy={copy} onToggleQueue={onToggleQueue} onSaveOffline={() => void loader.saveOffline()}
+              onDisableFullText={onDisableFullText} />
           </article>
         </div>
 
-        {(selectedQuote || quoteToast) && (
-          <div className="pointer-events-none absolute inset-x-0 bottom-24 z-30 flex justify-center px-4">
-            {selectedQuote ? (
-              <div className="pointer-events-auto flex items-center gap-1.5">
-                <button type="button" onClick={handleSaveQuote} className="primary-action inline-flex min-h-11 items-center gap-2 px-4 shadow-xl">
-                  <Highlighter size={16} aria-hidden="true" />{t('readerHighlightAdd')}
-                </button>
-                <button
-                  type="button"
-                  data-testid="reader-quote-card-btn"
-                  onClick={() => {
-                    const quoteText = selectedQuote;
-                    window.getSelection()?.removeAllRanges();
-                    setSelectedQuote('');
-                    setShareCardInput({
-                      quote: quoteText,
-                      title: loader.title,
-                      sourceName: article.sourceName,
-                      categoryLabel: categoryLabel(article.category),
-                      publishedLabel: article.publishedAt ? new Date(article.publishedAt).toLocaleDateString(locale) : undefined,
-                    });
-                  }}
-                  className="liquid-glass-dock inline-flex min-h-11 items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold text-[var(--ink)] shadow-xl"
-                >
-                  <Share2 size={15} aria-hidden="true" />
-                  <span>{t('readerQuoteAsCard')}</span>
-                </button>
-              </div>
-            ) : (
-              <span role="status" className="liquid-glass-dock rounded-full px-4 py-2 text-xs font-semibold text-[var(--ink)] shadow-lg">{quoteToast}</span>
-            )}
-          </div>
-        )}
+        <ReaderQuoteToast selectedQuote={selectedQuote} quoteToast={quoteToast} onSaveQuote={handleSaveQuote}
+          onQuoteAsCard={() => {
+            const quoteText = selectedQuote;
+            window.getSelection()?.removeAllRanges();
+            setSelectedQuote('');
+            setShareCardInput({
+              quote: quoteText, title: loader.title, sourceName: article.sourceName, categoryLabel: categoryLabel(article.category),
+              publishedLabel: article.publishedAt ? new Date(article.publishedAt).toLocaleDateString(locale) : undefined,
+            });
+          }} />
 
-        <div className="reader-bottom-dock">
-          {speech.state !== 'idle' && (
-            <ReaderAudioBar speechState={speech.state} speechLoading={speech.loading} speechIndex={speech.activeIndex}
-              totalBlocks={speechBlocks.length} speechStatus={speech.status} speechRate={speech.rate} sleepMinutes={speech.sleepMinutes}
-              onPrev={() => speech.speakFromIndex(Math.max(0, speech.activeIndex - 1))} onTogglePause={() => void speech.togglePause()}
-              onNext={() => speech.speakFromIndex(Math.min(speechBlocks.length - 1, speech.activeIndex + 1))}
-              onCycleRate={speech.cycleRate} onCycleSleep={speech.cycleSleepTimer} onStop={speech.stop} />
-          )}
-          <div role="toolbar" className="reader-actions" aria-label={t('readerMoreActions')}
-            data-scroll-hidden={actionsHidden && !showSummary && !shareFeedback && speech.state === 'idle'}>
-            <button ref={summaryButton} type="button" className="glass-icon" aria-label={t('readerSummary')}
-              aria-haspopup="dialog" aria-controls="reader-summary" onClick={onOpenSummary}>
-              <Sparkles size={19} aria-hidden="true" />
-            </button>
-            {speech.canSpeak && (
-              <button type="button" className="glass-icon" aria-label={speech.state !== 'idle' ? t('readerStopAloud') : t('readerReadAloud')}
-                aria-pressed={speech.state !== 'idle'}
-                onClick={() => (speech.state !== 'idle' ? speech.stop() : speech.speakFromIndex(0))}>
-                {speech.state !== 'idle'
-                  ? <Square size={17} className="text-[var(--accent)]" fill="currentColor" aria-hidden="true" />
-                  : <Volume2 size={19} aria-hidden="true" />}
-              </button>
-            )}
-            <button type="button" className="glass-icon reaction-btn" data-active={isLiked || undefined}
-              aria-label={isLiked ? t('unlike') : t('like')} aria-pressed={isLiked} onClick={() => onToggleLike(article)}>
-              <Heart size={19} className={isLiked ? 'fill-current text-rose-500 dark:text-rose-400' : undefined} aria-hidden="true" />
-            </button>
-            <button type="button" className="glass-icon reaction-btn" data-active={isBookmarked || undefined}
-              aria-label={isBookmarked ? t('unbookmark') : t('bookmark')} aria-pressed={isBookmarked} onClick={() => onToggleBookmark(article)}>
-              <Bookmark size={19} className={isBookmarked ? 'fill-current text-[var(--accent)]' : undefined} aria-hidden="true" />
-            </button>
-            <button type="button" className="glass-icon" aria-label={t('share')} onClick={handleShare}>
-              <Share2 size={19} aria-hidden="true" />
-            </button>
-            {shareFeedback && <span className="reader-share-feedback" role="status">{shareFeedback}</span>}
-            <details ref={menu} className="reader-menu">
-              <summary className="glass-icon" aria-label={t('readerMoreActions')}><Ellipsis size={20} aria-hidden="true" /></summary>
-              <div className="settings-group">
-                <button type="button" className="preference-row settings-link" aria-pressed={inQueue}
-                  onClick={() => { onToggleQueue(article); if (menu.current) menu.current.open = false; }}>
-                  {inQueue ? <Check aria-hidden="true" /> : <ListPlus aria-hidden="true" />}
-                  <span>{inQueue ? t('readerQueueAdded') : t('readerQueueAdd')}</span>
-                </button>
-                {onToggleRead && (
-                  <button type="button" className="preference-row settings-link" aria-pressed={isRead}
-                    onClick={() => { onToggleRead(article); if (menu.current) menu.current.open = false; }}>
-                    <CheckCircle2 aria-hidden="true" />
-                    <span>{isRead ? t('markUnread') : t('markRead')}</span>
-                  </button>
-                )}
-                <button type="button" className="preference-row settings-link" aria-pressed={isDisliked} onClick={() => onToggleDislike(article)}>
-                  <ThumbsDown aria-hidden="true" /><span>{t('readerLessLikeThis')}</span>
-                </button>
-                <button
-                  type="button"
-                  data-testid="reader-share-card-btn"
-                  className="preference-row settings-link"
-                  onClick={() => {
-                    shareCardOpenerRef.current = menu.current?.querySelector<HTMLElement>('summary') ?? null;
-                    if (menu.current) menu.current.open = false;
-                    setShareCardInput({
-                      title: loader.title,
-                      summary: loader.summary,
-                      sourceName: article.sourceName,
-                      categoryLabel: categoryLabel(article.category),
-                      publishedLabel: article.publishedAt ? new Date(article.publishedAt).toLocaleDateString(locale) : undefined,
-                    });
-                  }}
-                >
-                  <Share2 aria-hidden="true" /><span>{t('readerShareAsCard')}</span>
-                </button>
-                {safeArticleHref && (
-                  <a href={safeArticleHref} target="_blank" rel="noopener noreferrer" className="preference-row settings-link">
-                    <ExternalLink aria-hidden="true" /><span>{t('readerOpenOriginal')}</span>
-                  </a>
-                )}
-              </div>
-            </details>
-          </div>
-        </div>
+        <ReaderBottomDock article={article} speechState={speech.state} speechLoading={speech.loading}
+          speechActiveIndex={speech.activeIndex} speechTotalBlocks={speechBlocks.length} speechStatus={speech.status}
+          speechRate={speech.rate} sleepMinutes={speech.sleepMinutes} canSpeak={speech.canSpeak} isLiked={isLiked}
+          isBookmarked={isBookmarked} inQueue={inQueue} isRead={isRead} isDisliked={isDisliked}
+          safeArticleHref={safeArticleHref} shareFeedback={shareFeedback} actionsHidden={actionsHidden}
+          showSummary={showSummary} summaryButtonRef={summaryButton} menuRef={menu} onOpenSummary={onOpenSummary}
+          onSpeechPrev={() => speech.speakFromIndex(Math.max(0, speech.activeIndex - 1))}
+          onSpeechTogglePause={() => void speech.togglePause()}
+          onSpeechNext={() => speech.speakFromIndex(Math.min(speechBlocks.length - 1, speech.activeIndex + 1))}
+          onSpeechCycleRate={speech.cycleRate} onSpeechCycleSleep={speech.cycleSleepTimer}
+          onSpeechStop={speech.stop} onSpeechStart={() => speech.speakFromIndex(0)}
+          onToggleLike={onToggleLike} onToggleBookmark={onToggleBookmark} onShare={() => void handleShare()}
+          onToggleQueue={onToggleQueue} onToggleRead={onToggleRead} onToggleDislike={onToggleDislike}
+          onOpenShareCard={() => {
+            shareCardOpenerRef.current = menu.current?.querySelector<HTMLElement>('summary') ?? null;
+            if (menu.current) menu.current.open = false;
+            setShareCardInput({
+              title: loader.title, summary: loader.summary, sourceName: article.sourceName,
+              categoryLabel: categoryLabel(article.category),
+              publishedLabel: article.publishedAt ? new Date(article.publishedAt).toLocaleDateString(locale) : undefined,
+            });
+          }} />
       </div>
 
       <ReaderSummaryDialog dialogRef={summaryDialog} article={article} originalParagraphs={loader.originalParagraphs}
@@ -818,11 +485,7 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
 
       {shareCardInput && (
         <React.Suspense fallback={null}>
-          <LazyShareCardModal
-            input={shareCardInput}
-            initialTheme={theme === 'dark' ? 'dark' : 'light'}
-            onClose={closeShareCard}
-          />
+          <LazyShareCardModal input={shareCardInput} initialTheme={theme === 'dark' ? 'dark' : 'light'} onClose={closeShareCard} />
         </React.Suspense>
       )}
     </div>
