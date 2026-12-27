@@ -9,7 +9,6 @@ import {
 
 export const WEB_BREAKING_SYNC_TAG = 'opennews-breaking-check';
 export const WEB_BREAKING_MESSAGE_SYNC = 'OPENNEWS_SYNC_ALERTS';
-export const WEB_BREAKING_MESSAGE_OPEN = 'OPENNEWS_OPEN_ARTICLE';
 
 export type WebBackgroundAlertCapability =
   | 'periodic-sync'

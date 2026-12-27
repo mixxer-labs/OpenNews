@@ -22,6 +22,7 @@
     "lint:types": "tsc --noEmit",
     "lint:biome": "biome check src server.ts functions scripts",
     "lint": "npm run lint:types && npm run lint:biome",
+    "lint:unused": "node scripts/check-unused-exports.mjs",
     "format": "biome check --write src server.ts functions scripts",
     "test": "node scripts/run-unit-tests.mjs",
     "test:components": "vitest run",

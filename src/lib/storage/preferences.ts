@@ -15,7 +15,6 @@ export { resolveHomeTab };
 export const TOPICS = [...CANONICAL_ARTICLE_CATEGORIES] as const satisfies readonly NewsCategory[];
 
 export const HOME_TABS = [...CANONICAL_HOME_TABS] as const;
-export const HOME_TAB_LABELS = { today: 'Heute', 'for-you': 'Für dich', latest: 'Neueste' } as const;
 export type HomeTab = CanonicalHomeTab;
 export type TextScale = 'small' | 'normal' | 'large';
 export const FEED_DENSITIES = ['compact', 'comfortable', 'magazine'] as const;

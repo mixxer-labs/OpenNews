@@ -46,6 +46,8 @@ jobs:
       - if: steps.scope.outputs.app == 'true'
         run: npm run lint
       - if: steps.scope.outputs.app == 'true'
+        run: npm run lint:unused
+      - if: steps.scope.outputs.app == 'true'
         run: npm run test:components
       - if: steps.scope.outputs.app == 'true'
         shell: bash
