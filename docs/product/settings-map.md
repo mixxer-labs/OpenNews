@@ -44,7 +44,7 @@ Die Einstellungen sind auf das Wesentliche reduziert, ohne Funktionen zu entfern
 | 19 | **Auto-Übersetzung (Android)** (`autoTranslate`) | Aussehen & Lesen *(Android)* | `false` | `opennews_auto_translate` |
 | 20 | **KI (BYOK) & lokaler Reset** (`aiConfig`) | KI (optional) | Kein Key | `opennews_ai_config` |
 | 21 | **Sicherung, Radio-Reset, Standards** | Daten & Datenschutz | — | `deviceBackup.ts` (bereinigt tote Felder) |
-| 22 | **Eigene Endpunkte, Web-Key-Persistenz, Diagnose** | Entwickler-Optionen *(eingeklappt)* | Leer / aus | `opennews_ai_config.customEndpoint`, `opennews_tts_config.customEndpoint`, `opennews_persist_web_keys`, `opennews_diagnostics` |
+| 22 | **Eigene Endpunkte, Web-Key-Tresor, Diagnose** | Entwickler-Optionen *(eingeklappt)* | Leer / aus | `opennews_ai_config.customEndpoint`, `opennews_tts_config.customEndpoint`, `opennews_web_secret_vault_v1`, `opennews_diagnostics` |
 
 ## Bewusst entfernte Schalter & tote Felder (Schema v4)
 

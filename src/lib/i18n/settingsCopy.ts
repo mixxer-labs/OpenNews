@@ -17,6 +17,18 @@ export interface SettingsCopy {
   webKeysPersistLabel: string;
   webKeysPersistHelp: string;
   webKeysSessionActive: string;
+  webVaultActive: string;
+  webVaultPassphrasePlaceholder: string;
+  webVaultSave: string;
+  webVaultUnlock: string;
+  webVaultClear: string;
+  webVaultSaved: string;
+  webVaultUnlocked: string;
+  webVaultCleared: string;
+  webVaultErrorPassphrase: string;
+  webVaultErrorEmpty: string;
+  webVaultErrorInvalid: string;
+  webVaultErrorStorage: string;
 }
 
 const COPY: Record<AppLanguage, SettingsCopy> = {
@@ -40,9 +52,21 @@ const COPY: Record<AppLanguage, SettingsCopy> = {
     ttsSystemPlaying: 'Systemstimme spielt Beispiel ab.',
     ttsProviderPlaying: name => `${name} spielt Beispiel ab.`,
     ttsTestFailed: 'Stimm-Test fehlgeschlagen.',
-    webKeysPersistLabel: 'API-Schlüssel dauerhaft im Browser speichern (weniger sicher)',
-    webKeysPersistHelp: 'Achtung, Klartext: Standardmäßig bleiben Web-Schlüssel nur in der Sitzung (sessionStorage). Dauerhaft gespeichert liegen sie im Klartext im Browser-Speicher (localStorage) – jede Browser-Erweiterung, jedes Skript auf dieser Seite und jeder mit Zugriff auf dieses Gerät kann sie lesen. Nur auf deinem eigenen Gerät einschalten.',
+    webKeysPersistLabel: 'API-Schlüssel verschlüsselt im Browser speichern',
+    webKeysPersistHelp: 'Standardmäßig liegen Web-Schlüssel nur im flüchtigen sessionStorage. Optional kannst du sie mit Passphrase (PBKDF2-SHA-256 + AES-GCM) verschlüsselt speichern. Hinweis: Auch Verschlüsselung und sessionStorage schützen nicht vollständig vor Schadcode (XSS) im selben Browser-Ursprung.',
     webKeysSessionActive: 'Aktuell nur für diese Browser-Sitzung gespeichert.',
+    webVaultActive: 'Verschlüsselter Tresor im Browser aktiv (PBKDF2 + AES-GCM).',
+    webVaultPassphrasePlaceholder: 'Passphrase (mind. 8 Zeichen)',
+    webVaultSave: 'Verschlüsselt speichern',
+    webVaultUnlock: 'Entsperren',
+    webVaultClear: 'Tresor löschen',
+    webVaultSaved: 'Schlüssel verschlüsselt gespeichert.',
+    webVaultUnlocked: 'Tresor für diese Sitzung entsperrt.',
+    webVaultCleared: 'Tresor gelöscht (Sitzungsschlüssel bleiben bis zum Schließen erhalten).',
+    webVaultErrorPassphrase: 'Bitte mindestens 8 Zeichen als Passphrase eingeben.',
+    webVaultErrorEmpty: 'Es sind aktuell keine API-Schlüssel zum Speichern vorhanden.',
+    webVaultErrorInvalid: 'Passphrase falsch oder Tresor beschädigt.',
+    webVaultErrorStorage: 'Tresor konnte im Browser-Speicher nicht gesichert werden.',
   },
   en: {
     motionOptions: { system: 'System', reduced: 'Reduced' },
@@ -64,9 +88,21 @@ const COPY: Record<AppLanguage, SettingsCopy> = {
     ttsSystemPlaying: 'System voice is playing a sample.',
     ttsProviderPlaying: name => `${name} is playing a sample.`,
     ttsTestFailed: 'Voice test failed.',
-    webKeysPersistLabel: 'Persist API keys across browser restarts (less secure)',
-    webKeysPersistHelp: 'Warning, plaintext: by default web keys stay in session only (sessionStorage). If persisted, they lie in plaintext in browser storage (localStorage) – any browser extension, any script on this page, and anyone with access to this device can read them. Only enable on your own device.',
+    webKeysPersistLabel: 'Store API keys encrypted in the browser',
+    webKeysPersistHelp: 'By default web keys live in ephemeral sessionStorage only. Optionally encrypt them with a passphrase (PBKDF2-SHA-256 + AES-GCM). Note: neither encryption nor sessionStorage can fully protect against same-origin XSS.',
     webKeysSessionActive: 'Currently kept for this browser session only.',
+    webVaultActive: 'Encrypted browser vault active (PBKDF2 + AES-GCM).',
+    webVaultPassphrasePlaceholder: 'Passphrase (min. 8 characters)',
+    webVaultSave: 'Save encrypted',
+    webVaultUnlock: 'Unlock',
+    webVaultClear: 'Delete vault',
+    webVaultSaved: 'Keys saved encrypted.',
+    webVaultUnlocked: 'Vault unlocked for this session.',
+    webVaultCleared: 'Vault deleted (session keys stay until the tab closes).',
+    webVaultErrorPassphrase: 'Enter a passphrase of at least 8 characters.',
+    webVaultErrorEmpty: 'No API keys are currently set to save.',
+    webVaultErrorInvalid: 'Incorrect passphrase or corrupted vault.',
+    webVaultErrorStorage: 'Could not save vault to browser storage.',
   },
   fr: {
     motionOptions: { system: 'Système', reduced: 'Réduit' },
@@ -88,9 +124,21 @@ const COPY: Record<AppLanguage, SettingsCopy> = {
     ttsSystemPlaying: 'Lecture d’un extrait avec la voix système.',
     ttsProviderPlaying: name => `Lecture d’un extrait avec ${name}.`,
     ttsTestFailed: 'Le test vocal a échoué.',
-    webKeysPersistLabel: 'Conserver les clés API dans le navigateur (moins sûr)',
-    webKeysPersistHelp: 'Attention, en clair : par défaut les clés web restent dans la session seulement (sessionStorage). Si elles sont stockées durablement, elles reposent en clair dans le stockage du navigateur (localStorage) – toute extension, tout script sur cette page et toute personne ayant accès à cet appareil peuvent les lire. À activer uniquement sur votre propre appareil.',
+    webKeysPersistLabel: 'Stocker les clés API chiffrées dans le navigateur',
+    webKeysPersistHelp: 'Par défaut, les clés web restent uniquement dans sessionStorage. En option, chiffrez-les avec une phrase secrète (PBKDF2-SHA-256 + AES-GCM). Remarque : ni le chiffrement ni sessionStorage ne protègent totalement contre le XSS de même origine.',
     webKeysSessionActive: 'Actuellement conservées uniquement pour cette session.',
+    webVaultActive: 'Coffre chiffré actif dans le navigateur (PBKDF2 + AES-GCM).',
+    webVaultPassphrasePlaceholder: 'Phrase secrète (8 caractères min.)',
+    webVaultSave: 'Enregistrer chiffré',
+    webVaultUnlock: 'Déverrouiller',
+    webVaultClear: 'Supprimer le coffre',
+    webVaultSaved: 'Clés enregistrées sous forme chiffrée.',
+    webVaultUnlocked: 'Coffre déverrouillé pour cette session.',
+    webVaultCleared: 'Coffre supprimé (les clés de session restent actives jusqu’à la fermeture).',
+    webVaultErrorPassphrase: 'Saisissez une phrase secrète d’au moins 8 caractères.',
+    webVaultErrorEmpty: 'Aucune clé API n’est actuellement définie.',
+    webVaultErrorInvalid: 'Phrase secrète incorrecte ou coffre endommagé.',
+    webVaultErrorStorage: 'Impossible d’enregistrer le coffre dans le navigateur.',
   },
   es: {
     motionOptions: { system: 'Sistema', reduced: 'Reducido' },
@@ -112,9 +160,21 @@ const COPY: Record<AppLanguage, SettingsCopy> = {
     ttsSystemPlaying: 'Reproduciendo muestra con la voz del sistema.',
     ttsProviderPlaying: name => `Reproduciendo muestra con ${name}.`,
     ttsTestFailed: 'Error en la prueba de voz.',
-    webKeysPersistLabel: 'Guardar claves API de forma permanente en el navegador (menos seguro)',
-    webKeysPersistHelp: 'Atención, texto plano: por defecto las claves web solo quedan en la sesión (sessionStorage). Si se guardan permanentemente, quedan en texto plano en el almacenamiento del navegador (localStorage): cualquier extensión, cualquier script en esta página y cualquiera con acceso a este dispositivo puede leerlas. Actívalo solo en tu propio dispositivo.',
+    webKeysPersistLabel: 'Guardar claves API cifradas en el navegador',
+    webKeysPersistHelp: 'Por defecto las claves web solo quedan en sessionStorage. Opcionalmente puedes cifrarlas con una frase de paso (PBKDF2-SHA-256 + AES-GCM). Nota: ni el cifrado ni sessionStorage protegen por completo frente a XSS del mismo origen.',
     webKeysSessionActive: 'Actualmente guardadas solo para esta sesión.',
+    webVaultActive: 'Bóveda cifrada activa en el navegador (PBKDF2 + AES-GCM).',
+    webVaultPassphrasePlaceholder: 'Frase de paso (mín. 8 caracteres)',
+    webVaultSave: 'Guardar cifrado',
+    webVaultUnlock: 'Desbloquear',
+    webVaultClear: 'Eliminar bóveda',
+    webVaultSaved: 'Claves guardadas de forma cifrada.',
+    webVaultUnlocked: 'Bóveda desbloqueada para esta sesión.',
+    webVaultCleared: 'Bóveda eliminada (las claves de sesión siguen hasta cerrar).',
+    webVaultErrorPassphrase: 'Introduce una frase de paso de al menos 8 caracteres.',
+    webVaultErrorEmpty: 'No hay claves API configuradas para guardar.',
+    webVaultErrorInvalid: 'Frase de paso incorrecta o bóveda dañada.',
+    webVaultErrorStorage: 'No se pudo guardar la bóveda en el navegador.',
   },
   it: {
     motionOptions: { system: 'Sistema', reduced: 'Ridotto' },
@@ -136,9 +196,21 @@ const COPY: Record<AppLanguage, SettingsCopy> = {
     ttsSystemPlaying: 'Riproduzione esempio con voce di sistema.',
     ttsProviderPlaying: name => `Riproduzione esempio con ${name}.`,
     ttsTestFailed: 'Test vocale non riuscito.',
-    webKeysPersistLabel: 'Salva le chiavi API in modo permanente nel browser (meno sicuro)',
-    webKeysPersistHelp: 'Attenzione, testo in chiaro: per impostazione predefinita le chiavi web restano solo nella sessione (sessionStorage). Se salvate in modo permanente, giacciono in chiaro nella memoria del browser (localStorage): qualsiasi estensione, qualsiasi script su questa pagina e chiunque abbia accesso a questo dispositivo può leggerle. Attiva solo sul tuo dispositivo.',
+    webKeysPersistLabel: 'Salva le chiavi API cifrate nel browser',
+    webKeysPersistHelp: 'Per impostazione predefinita le chiavi web restano solo in sessionStorage. Facoltativamente puoi cifrarle con una passphrase (PBKDF2-SHA-256 + AES-GCM). Nota: né la cifratura né sessionStorage proteggono completamente da XSS della stessa origine.',
     webKeysSessionActive: 'Attualmente salvate solo per questa sessione.',
+    webVaultActive: 'Cassaforte cifrata attiva nel browser (PBKDF2 + AES-GCM).',
+    webVaultPassphrasePlaceholder: 'Passphrase (min. 8 caratteri)',
+    webVaultSave: 'Salva cifrato',
+    webVaultUnlock: 'Sblocca',
+    webVaultClear: 'Elimina cassaforte',
+    webVaultSaved: 'Chiavi salvate in modo cifrato.',
+    webVaultUnlocked: 'Cassaforte sbloccata per questa sessione.',
+    webVaultCleared: 'Cassaforte eliminata (le chiavi di sessione restano fino alla chiusura).',
+    webVaultErrorPassphrase: 'Inserisci una passphrase di almeno 8 caratteri.',
+    webVaultErrorEmpty: 'Nessuna chiave API presente da salvare.',
+    webVaultErrorInvalid: 'Passphrase errata o cassaforte danneggiata.',
+    webVaultErrorStorage: 'Impossibile salvare la cassaforte nel browser.',
   },
   pt: {
     motionOptions: { system: 'Sistema', reduced: 'Reduzido' },
@@ -160,9 +232,21 @@ const COPY: Record<AppLanguage, SettingsCopy> = {
     ttsSystemPlaying: 'Reproduzindo amostra com a voz do sistema.',
     ttsProviderPlaying: name => `Reproduzindo amostra com ${name}.`,
     ttsTestFailed: 'O teste de voz falhou.',
-    webKeysPersistLabel: 'Salvar chaves de API permanentemente no navegador (menos seguro)',
-    webKeysPersistHelp: 'Aviso, texto simples: por padrão, as chaves da web ficam apenas na sessão (sessionStorage). Se guardadas permanentemente, ficam em texto simples no armazenamento do navegador (localStorage) – qualquer extensão, qualquer script nesta página e qualquer pessoa com acesso a este dispositivo pode lê-las. Ativar apenas no seu próprio dispositivo.',
+    webKeysPersistLabel: 'Salvar chaves de API criptografadas no navegador',
+    webKeysPersistHelp: 'Por padrão, as chaves da web ficam apenas em sessionStorage. Opcionalmente, criptografe-as com uma senha (PBKDF2-SHA-256 + AES-GCM). Aviso: nem a criptografia nem sessionStorage protegem totalmente contra XSS da mesma origem.',
     webKeysSessionActive: 'Atualmente mantidas apenas para esta sessão.',
+    webVaultActive: 'Cofre criptografado ativo no navegador (PBKDF2 + AES-GCM).',
+    webVaultPassphrasePlaceholder: 'Senha (mín. 8 caracteres)',
+    webVaultSave: 'Salvar criptografado',
+    webVaultUnlock: 'Desbloquear',
+    webVaultClear: 'Excluir cofre',
+    webVaultSaved: 'Chaves salvas de forma criptografada.',
+    webVaultUnlocked: 'Cofre desbloqueado para esta sessão.',
+    webVaultCleared: 'Cofre excluído (as chaves de sessão ficam até fechar).',
+    webVaultErrorPassphrase: 'Digite uma senha com pelo menos 8 caracteres.',
+    webVaultErrorEmpty: 'Nenhuma chave de API configurada para salvar.',
+    webVaultErrorInvalid: 'Senha incorreta ou cofre corrompido.',
+    webVaultErrorStorage: 'Não foi possível salvar o cofre no navegador.',
   },
 };
 

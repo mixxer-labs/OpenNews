@@ -115,7 +115,7 @@ Kommentare, soziales Netzwerk, Endlos-Feed, eigene Redaktion, Links/Rechts-Label
   - Android: ML Kit Summarization nur für `en`, sonst extraktiv. Die [API unterstützt nur EN, JA, KO](https://developers.google.com/ml-kit/genai/summarization/android).
   - Web: beim Chrome-`LanguageModel` erwartete Sprachen an `availability()` und `create()` übergeben. Deutsch erst ab Chrome 149.
   - Akzeptanz: deutscher Artikel liefert ohne API-Key und offline 3 Sätze mit Label „Originalsätze“.
-- [ ] **T5 Secrets im Web härten:** dauerhafte Klartext-Speicherung von API-Keys ersetzen durch WebCrypto mit Passphrase oder nur `sessionStorage`. Bestehende Keys migrieren. In `SECURITY.md` festhalten, dass XSS auch damit nicht vollständig abgedeckt ist.
+- [x] **T5 Secrets im Web härten:** dauerhafte Klartext-Speicherung von API-Keys ersetzen durch WebCrypto mit Passphrase oder nur `sessionStorage`. Bestehende Keys migrieren. In `SECURITY.md` festhalten, dass XSS auch damit nicht vollständig abgedeckt ist.
 
 ## 5. Phase 2 – Story Pool (wichtigster Hebel)
 

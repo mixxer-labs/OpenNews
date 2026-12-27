@@ -380,6 +380,45 @@ export function runStorageMigrations(
     }
   }
 
+  // Migration v7: remove all plaintext web API keys from localStorage (sessionStorage or encrypted vault only)
+  if (currentVersion < 7 && !options.isNative) {
+    for (const [configKey, secretName] of [
+      ['opennews_ai_config', 'ai_api_key'],
+      ['opennews_tts_config', 'tts_api_key'],
+    ] as const) {
+      const storageKey = `opennews_web_secret_${secretName}`;
+      try {
+        const plainSecret = local.getItem(storageKey)?.trim();
+        if (plainSecret) {
+          if (!session?.getItem(storageKey)?.trim()) {
+            session?.setItem(storageKey, plainSecret);
+          }
+          local.removeItem(storageKey);
+        }
+      } catch {
+        // Ignore storage restrictions
+      }
+      try {
+        const raw = local.getItem(configKey);
+        if (!raw) continue;
+        const parsed = JSON.parse(raw) as Record<string, unknown>;
+        const apiKey = typeof parsed?.apiKey === 'string' ? parsed.apiKey.trim() : '';
+        if (!apiKey) continue;
+        if (!session?.getItem(storageKey)?.trim()) {
+          session?.setItem(storageKey, apiKey);
+        }
+        local.setItem(configKey, JSON.stringify({ ...parsed, apiKey: '' }));
+      } catch {
+        // Ignore malformed legacy config
+      }
+    }
+    try {
+      local.removeItem('opennews_persist_web_keys');
+    } catch {
+      // Ignore storage restrictions
+    }
+  }
+
   try {
     local.setItem(STORAGE_SCHEMA_KEY, String(STORAGE_SCHEMA_VERSION));
   } catch {
