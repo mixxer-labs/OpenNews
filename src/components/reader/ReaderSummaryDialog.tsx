@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { Capacitor } from '@capacitor/core';
-import { ChevronDown, History, Loader2, Settings, Sparkles, X } from 'lucide-react';
+import { ChevronDown, History, Loader2, Settings, ShieldCheck, Sparkles, X } from 'lucide-react';
+import { estimatePromptWords, grantAIConsent } from '../../lib/ai/aiClient';
+import { explainTermExtractive, type TermExplanationResult } from '../../lib/ai/explainTerm';
 import { useI18n } from '../../lib/i18n/i18n';
 import type { ReaderCopy } from '../../lib/i18n/readerCopy';
 import { resolveSummaryStyle, SUMMARY_STYLES } from '../../lib/ai/summaryStyles';
@@ -10,13 +12,83 @@ import { ArticlePerspectives } from './ArticlePerspectives';
 import { ArticleQuestions } from './ArticleQuestions';
 import { TranscriptSummary } from './TranscriptSummary';
 
-const SUMMARY_BADGE_COPY: Record<AppLanguage, { aiLabel: string; reportBtn: string; reported: string }> = {
-  de: { aiLabel: 'KI-erstellt', reportBtn: 'Ist das falsch? Melden', reported: 'Lokal vorgemerkt' },
-  en: { aiLabel: 'AI-generated', reportBtn: 'Is this wrong? Report', reported: 'Saved locally' },
-  fr: { aiLabel: 'Généré par IA', reportBtn: 'Erreur ? Signaler', reported: 'Enregistré en local' },
-  es: { aiLabel: 'Generado por IA', reportBtn: '¿Error? Avisar', reported: 'Guardado en local' },
-  it: { aiLabel: 'Generato da IA', reportBtn: 'Errato? Segnala', reported: 'Salvato in locale' },
-  pt: { aiLabel: 'Gerado por IA', reportBtn: 'Errado? Assinalar', reported: 'Guardado localmente' },
+const SUMMARY_BADGE_COPY: Record<AppLanguage, {
+  aiLabel: string;
+  reportBtn: string;
+  reported: string;
+  consentTitle: string;
+  consentWords: (words: number) => string;
+  consentAllow: string;
+  termTitle: string;
+  termPlaceholder: string;
+  termSubmit: string;
+}> = {
+  de: {
+    aiLabel: 'KI-erstellt',
+    reportBtn: 'Ist das falsch? Melden',
+    reported: 'Lokal vorgemerkt',
+    consentTitle: 'Einwilligung vor dem Senden',
+    consentWords: w => `Ca. ${w} Wörter werden an den gewählten Anbieter gesendet.`,
+    consentAllow: 'Übertragung erlauben',
+    termTitle: 'Begriff erklären (nur aus Artikeltext)',
+    termPlaceholder: 'Begriff eingeben…',
+    termSubmit: 'Erklären',
+  },
+  en: {
+    aiLabel: 'AI-generated',
+    reportBtn: 'Is this wrong? Report',
+    reported: 'Saved locally',
+    consentTitle: 'Consent required before sending',
+    consentWords: w => `Approx. ${w} words will be sent to your chosen provider.`,
+    consentAllow: 'Allow transfer',
+    termTitle: 'Explain term (from article text only)',
+    termPlaceholder: 'Enter a term…',
+    termSubmit: 'Explain',
+  },
+  fr: {
+    aiLabel: 'Généré par IA',
+    reportBtn: 'Erreur ? Signaler',
+    reported: 'Enregistré en local',
+    consentTitle: 'Accord requis avant l’envoi',
+    consentWords: w => `Env. ${w} mots seront envoyés au fournisseur choisi.`,
+    consentAllow: 'Autoriser l’envoi',
+    termTitle: 'Expliquer un terme (texte uniquement)',
+    termPlaceholder: 'Saisir un terme…',
+    termSubmit: 'Expliquer',
+  },
+  es: {
+    aiLabel: 'Generado por IA',
+    reportBtn: '¿Error? Avisar',
+    reported: 'Guardado en local',
+    consentTitle: 'Permiso requerido antes de enviar',
+    consentWords: w => `Se enviarán aprox. ${w} palabras al proveedor elegido.`,
+    consentAllow: 'Permitir envío',
+    termTitle: 'Explicar término (solo del texto)',
+    termPlaceholder: 'Escribe un término…',
+    termSubmit: 'Explicar',
+  },
+  it: {
+    aiLabel: 'Generato da IA',
+    reportBtn: 'Errato? Segnala',
+    reported: 'Salvato in locale',
+    consentTitle: 'Consenso richiesto prima dell’invio',
+    consentWords: w => `Circa ${w} parole verranno inviate al provider scelto.`,
+    consentAllow: 'Consenti invio',
+    termTitle: 'Spiega termine (solo dal testo)',
+    termPlaceholder: 'Inserisci un termine…',
+    termSubmit: 'Spiega',
+  },
+  pt: {
+    aiLabel: 'Gerado por IA',
+    reportBtn: 'Errado? Assinalar',
+    reported: 'Guardado localmente',
+    consentTitle: 'Permissão necessária antes de enviar',
+    consentWords: w => `Aprox. ${w} palavras serão enviadas ao fornecedor escolhido.`,
+    consentAllow: 'Permitir envio',
+    termTitle: 'Explicar termo (apenas do texto)',
+    termPlaceholder: 'Introduza um termo…',
+    termSubmit: 'Explicar',
+  },
 };
 
 export function ReaderSummaryDialog({
@@ -73,15 +145,20 @@ export function ReaderSummaryDialog({
   const { lang, t, formatRelative } = useI18n();
   const [activeTab, setActiveTab] = useState<'summary' | 'questions'>('summary');
   const [reported, setReported] = useState(false);
+  const [termQuery, setTermQuery] = useState('');
+  const [termResult, setTermResult] = useState<TermExplanationResult | null>(null);
   const badgeCopy = SUMMARY_BADGE_COPY[lang] ?? SUMMARY_BADGE_COPY.de;
   const isPreviewOnly = Boolean(aiResult && aiResult.mode === 'local' && aiResult.isPreviewOnly);
   const dialogHeading = isPreviewOnly ? copy.summaryPreviewTitle : t('readerSummaryTitle');
+  const fullTextJoined = originalParagraphs.join('\n\n') || article.summary;
+  const promptWordCount = estimatePromptWords(fullTextJoined.slice(0, 6000));
+  const needsConsent = aiError === 'ai_consent_required';
 
   const showStylePicker = hasBYOKKey || (deviceSummary && Capacitor.getPlatform() !== 'android');
   const showContext = showSummary && (priorCoverage.length > 0 || hasBYOKKey);
-  const showPerspectives = showSummary && hasBYOKKey && perspectiveArticles.length >= 2;
+  const showPerspectives = showSummary && perspectiveArticles.length >= 2;
   const showTranscript = showSummary && Boolean(article.transcript || article.audioUrl || article.videoUrl || article.youtubeId);
-  const hasMoreAiTools = showStylePicker || showContext || showPerspectives || showTranscript;
+  const hasMoreAiTools = true;
 
   return (
     <dialog
@@ -160,7 +237,35 @@ export function ReaderSummaryDialog({
               )}
             </div>
 
-            {aiError && (
+            {needsConsent && hasBYOKKey && (
+              <div
+                role="region"
+                data-testid="inline-consent-prompt"
+                className="space-y-2 rounded-2xl border border-[var(--line)] bg-[var(--panel-2)] p-3.5 text-xs"
+              >
+                <p className="inline-flex items-center gap-1.5 font-bold text-[var(--ink)]">
+                  <ShieldCheck size={14} aria-hidden="true" />
+                  <span>{badgeCopy.consentTitle}</span>
+                </p>
+                <p className="text-[var(--muted)]">
+                  {badgeCopy.consentWords(promptWordCount)} ({aiConfig.provider} · {aiConfig.model})
+                </p>
+                <button
+                  type="button"
+                  data-testid="inline-consent-allow"
+                  className="primary-action min-h-[40px] px-4 text-xs"
+                  onClick={() => {
+                    const path = !Capacitor.isNativePlatform() && aiConfig.provider === 'openai' ? 'server' : 'direct';
+                    grantAIConsent(aiConfig.provider, { path, maxChars: 6000 });
+                    onRunBYOK();
+                  }}
+                >
+                  {badgeCopy.consentAllow}
+                </button>
+              </div>
+            )}
+
+            {aiError && !needsConsent && (
               <div role="status" className="rounded-2xl bg-rose-500/10 p-3 text-xs font-medium text-[var(--danger,#b42318)]">
                 {aiError}
               </div>
@@ -320,8 +425,42 @@ export function ReaderSummaryDialog({
                   key={perspectiveArticles.map(report => report.id).join(',')}
                   articles={perspectiveArticles}
                   config={aiConfig}
+                  hasBYOKKey={hasBYOKKey}
                 />
               )}
+
+              <div className="space-y-2 border-t border-[var(--line)] pt-3" data-testid="explain-term-section">
+                <p className="text-xs font-bold text-[var(--ink)]">{badgeCopy.termTitle}</p>
+                <form
+                  className="flex flex-wrap gap-2"
+                  onSubmit={event => {
+                    event.preventDefault();
+                    setTermResult(explainTermExtractive(fullTextJoined, termQuery, lang));
+                  }}
+                >
+                  <input
+                    type="text"
+                    data-testid="explain-term-input"
+                    value={termQuery}
+                    onChange={e => setTermQuery(e.target.value)}
+                    placeholder={badgeCopy.termPlaceholder}
+                    className="preference-input min-h-[40px] flex-1 text-xs"
+                  />
+                  <button
+                    type="submit"
+                    data-testid="explain-term-submit"
+                    disabled={!termQuery.trim()}
+                    className="choice-pill min-h-[40px] px-3 text-xs"
+                  >
+                    {badgeCopy.termSubmit}
+                  </button>
+                </form>
+                {termResult && (
+                  <p role="status" data-testid="explain-term-result" className="rounded-xl bg-[var(--panel)] p-2.5 text-xs text-[var(--ink)]">
+                    {termResult.found ? termResult.explanation : termResult.notFoundLabel}
+                  </p>
+                )}
+              </div>
 
               {showTranscript && (
                 <TranscriptSummary article={article} config={aiConfig} />

@@ -85,3 +85,68 @@ test('reader falls back cleanly when Chrome Built-in AI APIs are unavailable', a
   await expect(page.locator('#reader-summary')).toBeVisible();
   await expect(page.locator('#reader-summary')).toContainText('Strom');
 });
+
+test('reader uses mocked Chrome Built-in AI Summarizer streaming with zero proxy calls', async ({ page }) => {
+  let proxyCalls = 0;
+  await page.route('**/api/ai/proxy', route => {
+    proxyCalls += 1;
+    return route.abort();
+  });
+
+  await page.addInitScript(() => {
+    localStorage.setItem('opennews_ai_config', JSON.stringify({
+      provider: 'device',
+      apiKey: '',
+      model: 'gemini-nano',
+      autoSummarize: false,
+      summaryStyle: 'highlights',
+    }));
+    const g = globalThis as Record<string, unknown>;
+    g.Summarizer = {
+      availability: async () => 'available',
+      create: async () => ({
+        summarize: async () => '{"bullets":["Chromebook-Streaming-Kernpunkt aus lokaler KI."]}',
+        async *summarizeStreaming() {
+          yield '{"bullets":["Chromebook-Streaming-';
+          yield 'Kernpunkt aus lokaler KI."]}';
+        },
+        destroy: () => {},
+      }),
+    };
+    g.LanguageModel = undefined;
+  });
+
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Einrichtung überspringen' }).click();
+  await page.getByRole('button', { name: /Energiepreis sinkt im Winter deutlich/ }).first().click();
+  await page.getByRole('button', { name: 'Zusammenfassung', exact: true }).click();
+  await expect(page.locator('#reader-summary')).toBeVisible();
+  // Trigger on-device summary button
+  await page.locator('#reader-summary').getByRole('button', { name: /Gerät|KI/i }).first().click();
+  await expect(page.getByTestId('summary-ai-provenance')).toContainText('KI-erstellt');
+  await expect(page.locator('#reader-summary')).toContainText('Chromebook-Streaming-Kernpunkt');
+  expect(proxyCalls).toBe(0);
+});
+
+test('downloadable Chrome Built-in AI model never auto-downloads on page load', async ({ page }) => {
+  await page.addInitScript(() => {
+    (window as unknown as { __chromeAiCreateCalls: number }).__chromeAiCreateCalls = 0;
+    const g = globalThis as Record<string, unknown>;
+    g.Summarizer = {
+      availability: async () => 'downloadable',
+      create: async () => {
+        (window as unknown as { __chromeAiCreateCalls: number }).__chromeAiCreateCalls += 1;
+        return { summarize: async () => 'never', destroy: () => {} };
+      },
+    };
+    g.LanguageModel = undefined;
+  });
+
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Einrichtung überspringen' }).click();
+  await expect(page.locator('article.article-card').first()).toBeVisible();
+  const createCalls = await page.evaluate(
+    () => (window as unknown as { __chromeAiCreateCalls: number }).__chromeAiCreateCalls,
+  );
+  expect(createCalls).toBe(0);
+});

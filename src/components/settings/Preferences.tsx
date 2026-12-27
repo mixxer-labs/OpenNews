@@ -568,7 +568,14 @@ export function ProfileView({
         />
       )}
 
-      {page === 'about' && <AboutPage sourceUrl={SOURCE_URL} privacyUrl={PRIVACY_URL} imprintUrl={IMPRINT_URL} />}
+      {page === 'about' && (
+        <AboutPage
+          sourceUrl={SOURCE_URL}
+          privacyUrl={PRIVACY_URL}
+          imprintUrl={IMPRINT_URL}
+          onOpenPrivacy={() => onPage('privacy')}
+        />
+      )}
 
       {page === 'topics' && (
         <div className="space-y-4">

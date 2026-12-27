@@ -108,9 +108,9 @@ node scripts/verify-android-artifact.mjs --file build/android-release/OpenNews-1
 ## Tests & Qualitätssicherung
 
 - **Web-Unit-Tests:** 610 Tests in 105 Dateien (`npm test`, inkl. Coverage in CI)
-- **Web-Komponenten-Tests:** 94 Tests in 31 Dateien (`npm run test:components`, Vitest + Testing Library)
+- **Web-Komponenten-Tests:** 97 Tests in 32 Dateien (`npm run test:components`, Vitest + Testing Library)
 - **Android-JUnit-Tests:** 32 Tests in `OpenNewsAndroidUnitTests.java` (in CI via `android-test-apk.yml`)
-- **Playwright E2E:** 54 Browsertests in 14 Dateien (`npm run test:e2e`, inkl. WCAG 2.2 AA & Audit-Suite)
+- **Playwright E2E:** 56 Browsertests in 14 Dateien (`npm run test:e2e`, inkl. WCAG 2.2 AA & Audit-Suite)
 - **Budgets & Sicherheit:** Initial JS `178,6 KiB` gzip (Limit `210 KiB`), Biome 0 Fehler/0 Warnungen, `npm run lint:unused`, `npm audit --omit=dev`, gepinnte GitHub Actions, `docs:check` & `reuse:check`
 
 ## Dokumentation
