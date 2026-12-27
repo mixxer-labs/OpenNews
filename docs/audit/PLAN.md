@@ -136,7 +136,7 @@ Eine **für alle identische** öffentliche Datei mit Story-Clustern aus dem Kata
   - **Nur Titel, Link, Quelle, Zeit.** Keine Teaser, Bilder, Volltexte oder KI-Texte in der Pool-Datei.
   - ID bleibt erhalten, wenn ≥ 50 % der URLs zum vorigen Lauf passen.
   - Akzeptanz: max. 48 h, < 300 KiB gzip, ein defekter Feed bricht den Lauf nicht ab.
-- [ ] **S2 Veröffentlichung ohne Secrets**
+- [x] **S2 Veröffentlichung ohne Secrets**
   - `.github/workflows/story-pool.yml`, Cron alle 30 Minuten, schreibt nur `pool.json` in den Branch `pool` (ein Commit, überschrieben). Minimale Rechte, gepinnte Actions.
   - `/api/pool` in `functions/api/[[path]].ts` und `server.ts` als Cache-Proxy. Android lädt direkt.
   - Datenschutzdoku ergänzen (Android → GitHub sieht IP). Hinweis in `OFFEN.md`: GitHub-Cron kann sich verzögern und wird bei längerer Repo-Inaktivität deaktiviert.

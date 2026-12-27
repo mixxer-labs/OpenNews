@@ -6,3 +6,4 @@ export * from './feedsHandler.ts';
 export * from './articleHandler.ts';
 export * from './aiProxyHandler.ts';
 export * from './ttsProxyHandler.ts';
+export * from './poolHandler.ts';
