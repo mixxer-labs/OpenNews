@@ -313,6 +313,14 @@ describe('storage, migrations, and backups', () => {
           title: 'Verlauf', summary: '', paragraphs: [], link: 'https://x.example.org/1',
           category: 'society', publishedAt: '2026-11-26T10:00:00Z', readingTimeMin: 3, keywords: [],
         }],
+        followedStories: [{
+          storyId: 'story-b-1',
+          title: 'Gefolgte Backup-Story',
+          followedAt: 1000,
+          lastActivityAt: 2000,
+          seenReportUrls: ['https://x.example.org/1'],
+          alertEnabled: true,
+        }],
       },
     );
 
@@ -333,6 +341,14 @@ describe('storage, migrations, and backups', () => {
     assert.equal(parsed.radioPlayCounts.dlf, 12);
     assert.equal(parsed.aiSettings?.provider, 'openai');
     assert.equal(parsed.aiSettings?.model, 'gpt-6-luna');
+    assert.deepEqual(parsed.followedStories, [{
+      storyId: 'story-b-1',
+      title: 'Gefolgte Backup-Story',
+      followedAt: 1000,
+      lastActivityAt: 2000,
+      seenReportUrls: ['https://x.example.org/1'],
+      alertEnabled: true,
+    }]);
     assert.equal('apiKey' in (parsed.aiSettings ?? {}), false);
     assert.equal(parsed.ttsSettings?.voice, 'Anna');
     assert.equal(parsed.readArticles[0]?.title, 'Verlauf');

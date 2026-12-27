@@ -92,6 +92,12 @@ describe('StoryDetailModal', () => {
     fireEvent.click(screen.getByTestId('story-tab-timeline'));
     expect(screen.getByTestId('story-timeline-list')).toBeInTheDocument();
 
+    // Follow story and enable alert toggle
+    fireEvent.click(screen.getByTestId('story-follow-button'));
+    expect(screen.getByTestId('story-follow-button')).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(screen.getByTestId('story-follow-alert-button'));
+    expect(screen.getByTestId('story-follow-alert-button')).toHaveAttribute('aria-pressed', 'true');
+
     // Escape closes dialog
     fireEvent.keyDown(window, { key: 'Escape' });
     expect(onClose).toHaveBeenCalledTimes(1);

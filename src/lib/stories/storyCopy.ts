@@ -16,6 +16,9 @@ export interface StoryDetailCopy {
   linkCopied: string;
   close: string;
   openStoryPage: string;
+  followStory: string;
+  followingStory: string;
+  followAlertLabel: string;
 }
 
 const STORY_COPY: Record<AppLanguage, StoryDetailCopy> = {
@@ -35,6 +38,9 @@ const STORY_COPY: Record<AppLanguage, StoryDetailCopy> = {
     linkCopied: 'Kopiert',
     close: 'Schließen',
     openStoryPage: 'Alle Quellen vergleichen',
+    followStory: 'Story folgen',
+    followingStory: 'Folge ich',
+    followAlertLabel: 'Hinweis bei neuen Berichten',
   },
   en: {
     title: 'Story overview',
@@ -52,6 +58,9 @@ const STORY_COPY: Record<AppLanguage, StoryDetailCopy> = {
     linkCopied: 'Copied',
     close: 'Close',
     openStoryPage: 'Compare all sources',
+    followStory: 'Follow story',
+    followingStory: 'Following',
+    followAlertLabel: 'Notify on new reports',
   },
   fr: {
     title: 'Vue d’ensemble',
@@ -69,6 +78,9 @@ const STORY_COPY: Record<AppLanguage, StoryDetailCopy> = {
     linkCopied: 'Copié',
     close: 'Fermer',
     openStoryPage: 'Comparer toutes les sources',
+    followStory: 'Suivre',
+    followingStory: 'Suivi',
+    followAlertLabel: 'Alerte nouveaux articles',
   },
   es: {
     title: 'Resumen de la historia',
@@ -86,6 +98,9 @@ const STORY_COPY: Record<AppLanguage, StoryDetailCopy> = {
     linkCopied: 'Copiado',
     close: 'Cerrar',
     openStoryPage: 'Comparar todas las fuentes',
+    followStory: 'Seguir historia',
+    followingStory: 'Siguiendo',
+    followAlertLabel: 'Avisar de nuevos artículos',
   },
   it: {
     title: 'Panoramica storia',
@@ -103,6 +118,9 @@ const STORY_COPY: Record<AppLanguage, StoryDetailCopy> = {
     linkCopied: 'Copiato',
     close: 'Chiudi',
     openStoryPage: 'Confronta tutte le fonti',
+    followStory: 'Segui storia',
+    followingStory: 'Seguita',
+    followAlertLabel: 'Avviso nuovi articoli',
   },
   pt: {
     title: 'Visão geral da história',
@@ -120,6 +138,9 @@ const STORY_COPY: Record<AppLanguage, StoryDetailCopy> = {
     linkCopied: 'Copiado',
     close: 'Fechar',
     openStoryPage: 'Comparar todas as fontes',
+    followStory: 'Seguir história',
+    followingStory: 'Seguindo',
+    followAlertLabel: 'Aviso de novas reportagens',
   },
 };
 

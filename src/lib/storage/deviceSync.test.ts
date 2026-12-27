@@ -594,6 +594,34 @@ describe('device sync without cloud', () => {
     assert.ok(conflicts.some(c => c.kind === 'Like/Dislike' && c.id === 'tie-1' && c.winnerDeviceId === 'dev-b'));
   });
 
+  it('preserves followedStories across sync document round-trip and stays compatible with legacy docs', () => {
+    const { ledgerA, stateA } = twoDeviceDocs();
+    const followedEntry = {
+      storyId: 'story-followed-1',
+      title: 'Gefolgte Entwicklung',
+      followedAt: 1000,
+      lastActivityAt: 2000,
+      seenReportUrls: ['https://www.tagesschau.de/a'],
+      alertEnabled: true,
+    };
+    const docWithFollowed = buildLocalSyncDocument(
+      { ...stateA, followedStories: [followedEntry] },
+      ledgerA,
+      3000,
+    );
+    const parsed = parseSyncDocument(serializeSyncDocument(docWithFollowed));
+    assert.ok(parsed);
+    const mat = materializeSyncDocument(parsed);
+    assert.deepEqual(mat.followedStories, [followedEntry]);
+
+    // Legacy doc without followedStories stays valid
+    const legacyRaw = JSON.parse(serializeSyncDocument(docWithFollowed)) as Record<string, unknown>;
+    delete legacyRaw.followedStories;
+    const legacyParsed = parseSyncDocument(JSON.stringify(legacyRaw));
+    assert.ok(legacyParsed);
+    assert.equal(materializeSyncDocument(legacyParsed).followedStories, undefined);
+  });
+
   it('creates stable-looking device ids and keeps unchanged stamps across rebuilds', () => {
     assert.match(createDeviceId(() => 0.5), /^dev-[0-9a-f]{12}$/);
     const { ledgerA, stateA } = twoDeviceDocs();

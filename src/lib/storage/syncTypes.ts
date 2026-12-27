@@ -1,6 +1,7 @@
 import type { AndroidAutoSettings } from '../audio/androidAuto';
 import type { DailyBriefingSettings } from '../audio/dailyBriefing';
 import type { ArticleHighlight, AudioPositionEntry, ReadingProgressEntry } from '../reader/readerExtras';
+import type { FollowedStoryEntry } from '../stories/followedStories';
 import type { MutedKeywordRule } from '../search/keywordFilter';
 import type { SmartFeed } from '../search/smartFeeds';
 import type { BookmarkCollectionsState } from './bookmarkCollections';
@@ -108,6 +109,7 @@ export interface SyncDocument {
   highlights: Record<string, SyncEntry<ArticleHighlight>>;
   smartFeeds: Record<string, SyncEntry<SmartFeed>>;
   mutedKeywords: Record<string, SyncEntry<MutedKeywordRule>>;
+  followedStories?: Record<string, SyncEntry<FollowedStoryEntry>>;
   liked: Record<string, SyncSetEntry>;
   disliked: Record<string, SyncSetEntry>;
   bookmarked: Record<string, SyncSetEntry>;
@@ -150,6 +152,7 @@ export interface SyncStateInput {
   highlights: ArticleHighlight[];
   smartFeeds: SmartFeed[];
   mutedKeywords: MutedKeywordRule[];
+  followedStories?: FollowedStoryEntry[];
   trackedKeywords: string[];
   readingQueueIds: string[];
   radioFavorites: string[];
@@ -179,6 +182,7 @@ export interface SyncLedger {
   highlights: Record<string, SyncLedgerEntry>;
   smartFeeds: Record<string, SyncLedgerEntry>;
   mutedKeywords: Record<string, SyncLedgerEntry>;
+  followedStories?: Record<string, SyncLedgerEntry>;
   liked: Record<string, SyncLedgerEntry>;
   disliked: Record<string, SyncLedgerEntry>;
   bookmarked: Record<string, SyncLedgerEntry>;
@@ -237,6 +241,7 @@ export interface MaterializedSyncState {
   highlights: ArticleHighlight[];
   smartFeeds: SmartFeed[];
   mutedKeywords: MutedKeywordRule[];
+  followedStories?: FollowedStoryEntry[];
   likedIds: string[];
   dislikedIds: string[];
   bookmarkedIds: string[];
