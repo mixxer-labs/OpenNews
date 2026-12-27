@@ -8,7 +8,7 @@
 
 Open-Source-Nachrichten-App für Web (PWA) und Android — lokal personalisiert, ohne Konto, ohne Werbung und ohne Tracking.
 
-![Version](https://img.shields.io/badge/version-0.5.0-blue?style=flat-square)
+![Version](https://img.shields.io/badge/version-0.6.0-blue?style=flat-square)
 ![React](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-7-3178C6?style=flat-square&logo=typescript&logoColor=white)
 ![Capacitor](https://img.shields.io/badge/Capacitor-8-119EFF?style=flat-square&logo=capacitor&logoColor=white)
@@ -74,13 +74,26 @@ OpenNews/
 └── docs/                       # Vertiefende Dokumentation & Audit-Abschluss
 ```
 
-## Plattform-Status (`0.5.0`)
+## KI-Fähigkeitsmatrix (v0.6.0)
+
+| Fähigkeit | Android (Nano verfügbar) | Android (ohne Nano) | Desktop Chrome/Edge (Built-in-KI) | Firefox/Safari |
+| --- | --- | --- | --- | --- |
+| Zusammenfassen | Gerät | extraktiv / Cloud* | Gerät (sprachabhängig) / extraktiv | extraktiv / Cloud* |
+| Frag die Story | Gerät | Cloud* | Gerät | Cloud* |
+| Begriff erklären | Gerät | Cloud* | Gerät | Cloud* |
+| Übersetzen | Cloud* | Cloud* | Gerät | Cloud* |
+| Mehr wie das | Gerät (Embeddings) | lokal (TF-IDF) | lokal (TF-IDF) | lokal (TF-IDF) |
+| Vorlesen | System | System | System | System |
+
+\* nur mit eigenem Schlüssel oder eigenem Endpunkt und ausdrücklicher Zustimmung.
+
+## Plattform-Status (`0.6.0`)
 
 | Bereich | Status | Hinweis |
 | --- | --- | --- |
 | **Web-App & PWA** | Aktiv | Produktiv auf [opennews-app.pages.dev/app](https://opennews-app.pages.dev/app/), Service Worker & Offline-Unterstützung |
 | **Produktwebsite** | Aktiv | Statischer Prerender unter [opennews-app.pages.dev](https://opennews-app.pages.dev/) |
-| **Android-App** | Alpha (`0.5.0`) | Signiertes AAB (`versionCode=17`) im Google-Play-`alpha`-Track (geschlossener Test) und als Release [`v0.5.0`](https://github.com/mixxermannipro/OpenNews/releases/tag/v0.5.0); Produktionsfreigabe offen ([OFFEN.md](docs/audit/OFFEN.md)) |
+| **Android-App** | Vorbereitung (`0.6.0`) | `versionCode=18` vorbereitet (nicht signiert/hochgeladen); zuletzt signiertes `0.5.0`-AAB (`versionCode=17`) im Google-Play-`alpha`-Track ([OFFEN.md](docs/audit/OFFEN.md)) |
 | **iOS / WidgetKit** | Nicht verfügbar | Ungebaut und ungetestet; Entwurfsdateien in `native/ios/` ([ios-widget.md](docs/platform/ios-widget.md)) |
 
 Android-Build (mit `version.properties`, aktuell Code `17`):
@@ -94,11 +107,11 @@ node scripts/verify-android-artifact.mjs --file build/android-release/OpenNews-1
 
 ## Tests & Qualitätssicherung
 
-- **Web-Unit-Tests:** 572 Tests in 94 Dateien (`npm test`, inkl. Coverage in CI)
-- **Web-Komponenten-Tests:** 94 Tests in 31 Dateien (`npm run test:components`, Vitest + Testing Library)
-- **Android-JUnit-Tests:** 31 Tests in `OpenNewsAndroidUnitTests.java` (in CI via `android-test-apk.yml`)
-- **Playwright E2E:** 47 Browsertests in 11 Dateien (`npm run test:e2e`, inkl. WCAG 2.2 AA & Audit-Suite)
-- **Budgets & Sicherheit:** Initial JS `177,1 KiB` gzip (Limit `210 KiB`), Biome 0 Fehler/0 Warnungen, `npm run lint:unused`, `npm audit --omit=dev`, gepinnte GitHub Actions, `docs:check` & `reuse:check`
+- **Web-Unit-Tests:** 616 Tests in 106 Dateien (`npm test`, inkl. Coverage in CI)
+- **Web-Komponenten-Tests:** 98 Tests in 32 Dateien (`npm run test:components`, Vitest + Testing Library)
+- **Android-JUnit-Tests:** 32 Tests in `OpenNewsAndroidUnitTests.java` (in CI via `android-test-apk.yml`)
+- **Playwright E2E:** 56 Browsertests in 14 Dateien (`npm run test:e2e`, inkl. WCAG 2.2 AA & Audit-Suite)
+- **Budgets & Sicherheit:** Initial JS `178,6 KiB` gzip (Limit `210 KiB`), Biome 0 Fehler/0 Warnungen, `npm run lint:unused`, `npm audit --omit=dev`, gepinnte GitHub Actions, `docs:check` & `reuse:check`
 
 ## Dokumentation
 
@@ -126,6 +139,6 @@ Open Source, **AGPL-3.0-or-later** ([LICENSE](LICENSE), [LICENSES/AGPL-3.0-or-la
 
 <div align="center">
 
-**OpenNews** · `0.5.0` · Dezember 2026
+**OpenNews** · `0.6.0` · Dezember 2026
 
 </div>

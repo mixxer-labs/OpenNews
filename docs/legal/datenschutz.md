@@ -1,6 +1,6 @@
 # Datenschutzerklärung für OpenNews
 
-**Stand: 27. Dezember 2026 · Version 1.1.** Diese Fassung ist die einzige gültige: Sie liegt im Projektarchiv (`docs/legal/datenschutz.md`), wird aus der App unter **Profil → Einstellungen → Datenschutz** verlinkt und ist Grundlage der Datenschutz-Angaben im Store-Eintrag. Ändert sich die Datenverarbeitung, wird diese Erklärung mit neuem Stand und neuer Version ersetzt – überall gleichzeitig.
+**Stand: 27. Dezember 2026 · Version 1.2.** Diese Fassung ist die einzige gültige: Sie liegt im Projektarchiv (`docs/legal/datenschutz.md`), wird aus der App unter **Profil → Einstellungen → Datenschutz** verlinkt und ist Grundlage der Datenschutz-Angaben im Store-Eintrag. Ändert sich die Datenverarbeitung, wird diese Erklärung mit neuem Stand und neuer Version ersetzt – überall gleichzeitig.
 
 ## Verantwortlicher und Kontakt
 
@@ -23,9 +23,9 @@
 | Feed- & Volltext-Abruf im Web über den OpenNews-Server | Art. 6 Abs. 1 lit. b | OpenNews-Server (Cloudflare/self-hosted), danach die jeweilige Quelle | USA (Cloudflare) bzw. Standort des Servers | Server speichert nichts; IP + Quellen-URLs sieht der Server nur für die Dauer der Anfrage |
 | Öffentlicher Story-Pool (optional, Standard im Produktivbetrieb aus bis zur Rechtsprüfung) | Art. 6 Abs. 1 lit. b | Web: `/api/pool`-Cache-Proxy (OpenNews-Server); Android: direkt `raw.githubusercontent.com` (GitHub) | USA (Cloudflare / GitHub) | identische öffentliche Datei (`pool.json`, nur Titel, Link, Quelle, Zeit, Paywall-Hinweis); **keine** Nutzerdaten oder Abos gesendet; Android-Direktabruf legt IP-Adresse gegenüber GitHub offen |
 | Feed-/Medien-Abruf auf Android (direkt) und optionaler Direkt-Abruf im Web (nur mit deiner Bestätigung, Standard aus) | Art. 6 Abs. 1 lit. b bzw. lit. a (Web-Direkt-Abruf) | die jeweilige Quelle bzw. der Medien-Anbieter | je nach Quelle weltweit | keine serverseitige Speicherung durch OpenNews |
-| Externe KI (Zusammenfassung, Fragen, Perspektiven, Wochenrückblick) – nur mit deinem Schlüssel/Setup | Art. 6 Abs. 1 lit. a (Einwilligung durch Konfiguration) | der von dir gewählte Anbieter (Google, OpenAI, Anthropic, Mistral, OpenRouter oder dein Endpunkt) | USA bzw. Anbieter-Standort | beim Anbieter nach dessen Bedingungen; unser Proxy-Server speichert Text/Schlüssel nicht |
+| Externe KI (Zusammenfassung, Fragen, Perspektiven, Wochenrückblick) – nur mit deinem Schlüssel/Setup und expliziter Einwilligung je Anbieter | Art. 6 Abs. 1 lit. a (ausdrückliche Einwilligung vor dem ersten Abruf, jederzeit widerrufbar) | der von dir gewählte Anbieter (Google, OpenAI, Anthropic, Mistral, OpenRouter oder dein eigener Endpunkt) | USA bzw. Anbieter-Standort (lokales Ollama/LM Studio: nein) | beim Anbieter nach dessen Bedingungen; unser Web-Proxy speichert Text/Schlüssel nicht und protokolliert nichts |
 | Cloud-Vorlesen (TTS) – nur mit deinem Schlüssel/Setup | Art. 6 Abs. 1 lit. a | der gewählte Anbieter (Google, OpenAI, ElevenLabs oder dein Endpunkt) | USA bzw. Anbieter-Standort | wie oben; Audio-Antworten werden lokal zwischengespeichert |
-| Systemstimme, lokale KI („auf diesem Gerät“), ML-Kit-Übersetzung | Art. 6 Abs. 1 lit. b | niemand (Modell-Downloads bei Google, USA) | Modell-Download: USA | Verarbeitung auf dem Gerät |
+| Systemstimme, lokale KI („auf diesem Gerät“, Standard `auto-private`), ML-Kit-Übersetzung sowie lokale Auszüge ohne KI | Art. 6 Abs. 1 lit. b | niemand (optionale Modell-Downloads bei Google, USA) | Modell-Download: USA | Verarbeitung ausschließlich auf dem Gerät; auf Geräten ohne Gemini Nano / Browser-KI laufen Zusammenfassung, Fragen, Hintergrund, Perspektiven & Transkripte lokal ohne KI |
 | Eingebettete Medien (YouTube u. a.), Radio-Streams, Bilder | Art. 6 Abs. 1 lit. b | der jeweilige Anbieter (z. B. Google/YouTube, USA) | je nach Anbieter | nach Bedingungen des Anbieters |
 | Freiwillige Fehlerdiagnose (nur mit deiner Aktivierung) | Art. 6 Abs. 1 lit. a | optional der OpenNews-Server (nur Fehlerart + Stunde) | USA (Cloudflare) | lokal bis zu deinem Export; Server: höchstens 30 Tage (siehe oben) |
 | Support-Nachrichten (E-Mail/GitHub Issues) | Art. 6 Abs. 1 lit. b | Betreiber (E-Mail-Postfach/GitHub) | USA (GitHub) | bis Abschluss der Anfrage, danach Löschung, soweit keine Aufbewahrungspflichten bestehen |
@@ -94,7 +94,14 @@ werden wie Zusammenfassungen befristet auf dem Gerät gespeichert.
 
 Beim **Perspektivenvergleich** und bei **Fragen zur Story** erhält der eingerichtete KI-Anbieter
 nur auf deinen ausdrücklichen Klick hin Überschriften, Quellennamen und Kurztexte von bis zu sechs Quellen derselben
-Meldungsgruppe. Aussagen ohne Quellenbeleg werden verworfen; Antworten werden sichtbar als „KI-generiert“ markiert und befristet auf dem Gerät gespeichert.
+Meldungsgruppe. Aussagen ohne Quellenbeleg werden verworfen; Antworten werden sichtbar als „KI-erstellt“ markiert und befristet auf dem Gerät gespeichert. Ohne eingerichtete KI steht ein lokaler Vergleich bzw. Satz-Abgleich ohne KI („Lokal (ohne KI)“) direkt auf jedem Smartphone zur Verfügung.
+
+## KI-Kennzeichnung (Art. 50 EU AI Act), Einwilligung und lokaler Betrieb ohne KI
+
+1. **Sichtbare Kennzeichnung generativer KI-Ausgaben:** Jede von einem Sprachmodell erzeugte Ausgabe trägt das Kurzlabel **„KI-erstellt“** (en: *AI-generated*, fr: *Généré par IA*, es: *Generado por IA*, it: *Generato da IA*, pt: *Gerado por IA*) samt Herkunftszusatz (z. B. *Gemini Nano (auf diesem Gerät)*, *Browser-KI (auf diesem Gerät)*, *Eigener KI-Endpunkt* oder *Anbieter · Modell · direkt / Proxy*). Rein lokale Auszüge ohne Sprachmodell sind davon klar getrennt und als **„Originalsätze“** bzw. **„Lokal (ohne KI)“** markiert (im Einklang mit [Art. 50 EU AI Act](https://eur-lex.europa.eu/eli/reg/2024/1689/oj/)).
+2. **Ausdrückliche Einwilligung je Anbieter & Widerruf:** Vor dem ersten Aufruf einer externen Cloud-KI verlangt OpenNews eine ausdrückliche Bestätigung je Anbieter (mit geschätzter Wortanzahl und festen Zeichenobergrenzen: **6.000** Zeichen bei Zusammenfassungen, **12.000** bei Rückfragen, **18.000** bei Transkripten). Die Einwilligung lässt sich jederzeit mit einem Klick im **Transparenz-Center** (**Profil → Einstellungen → Datenschutz**) oder direkt in den KI-Einstellungen widerrufen.
+3. **Zustandsloser Web-Proxy vs. Android-Direktabruf & LAN-Opt-in:** Auf Android gehen konfigurierte Cloud-KI-Anfragen direkt per HTTPS vom Gerät zum Anbieter (unverschlüsseltes HTTP im eigenen Heim-WLAN/RFC1918 ist nur nach explizitem Opt-in mit Warnhinweis erlaubt). Im Web reicht `POST /api/ai/proxy` Anfragen ausschließlich mit `Cache-Control: no-store`, ohne Speicherung und ohne Zugriffs- oder Inhalts-Logging durch; Fehlermeldungen durchlaufen eine Secret-Bereinigung. Dieselben Angaben bilden die Grundlage für das Google-Play-Data-Safety-Formular.
+4. **ML Kit GenAI & lokales Qualitäts-Feedback:** Für optionale On-Device-Modelle auf Android gelten ergänzend die [Google ML Kit Terms of Service](https://developers.google.com/ml-kit/terms) sowie die [ML-Kit-Datenschutzhinweise (inkl. GenAI)](https://developers.google.com/ml-kit/android-data-disclosure#genai). Hinweise über **„Ist das falsch? Melden“** werden ausschließlich lokal auf deinem Gerät vorgemerkt und **nicht** an OpenNews oder Dritte übertragen.
 
 Beim **Wochenrückblick** wählt die App passende Lesezeichen und Likes lokal
 aus. Erst beim Erstellen gehen bis zu acht Überschriften, Quellennamen und
@@ -102,9 +109,14 @@ Kurztexte an den eingerichteten KI-Anbieter. Das Ergebnis wird pro Woche und
 Artikelauswahl befristet auf dem Gerät gespeichert.
 
 Bei **Auf diesem Gerät** verarbeitet Gemini Nano Artikeltexte lokal. Chrome
-benötigt die Prompt API, Android die ML-Kit-Schnittstelle und einen passenden
-AICore-Dienst. Beim erstmaligen Start kann ein Modell-Download anfallen.
-Android unterstützt hier längere englische Artikel und einen Stichpunkt. Google nennt für die Diagnose und Nutzungsanalyse von ML Kit GenAI unter anderem Kennungen sowie Sprach- und Leistungsdaten. [Angaben zu ML Kit GenAI](https://developers.google.com/ml-kit/android-data-disclosure#genai)
+(und kompatible Chromium-Browser) nutzt bei Verfügbarkeit die Built-in AI APIs
+(`Summarizer`, `Translator`, `LanguageDetector`, `LanguageModel`), Android die
+ML-Kit-Schnittstelle (`SDK_INT >= 26`, AICore). Beim erstmaligen Start kann ein
+Modell-Download anfallen (Standard: nur im WLAN). Ist kein lokales Modell
+vorhanden (z. B. ältere Android-Geräte, Firefox oder Safari), greift OpenNews
+automatisch auf lokale, nicht-generative Verfahren ohne Datenübertragung zurück.
+Google nennt für die Diagnose und Nutzungsanalyse von ML Kit GenAI unter anderem
+Kennungen sowie Sprach- und Leistungsdaten. [Angaben zu ML Kit GenAI](https://developers.google.com/ml-kit/android-data-disclosure#genai)
 
 Die Android-Erinnerung für den Tagesüberblick wird auf dem Gerät geplant.
 Uhrzeit, Einwilligung und die zuletzt geladene Schlagzeile bleiben lokal.

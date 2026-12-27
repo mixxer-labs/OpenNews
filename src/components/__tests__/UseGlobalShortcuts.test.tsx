@@ -18,21 +18,23 @@ function setup(activeTab: AppTab = 'home') {
   return { hook, navigate, fetchLatest };
 }
 
-describe('Issue #429 Cmd/Ctrl+K quick search', () => {
-  it('opens Discover on Ctrl+K and Cmd+K', () => {
-    const { navigate } = setup();
+describe('Issue #429 & v0.6.0 Cmd/Ctrl+K command palette and / quick search', () => {
+  it('toggles Command Palette on Ctrl+K and Cmd+K and closes on Escape', () => {
+    const { hook } = setup();
     fireEvent.keyDown(window, { key: 'k', ctrlKey: true });
-    expect(navigate).toHaveBeenCalledWith({ tab: 'discover' });
-    navigate.mockClear();
+    expect(hook.result.current.showCommandPalette).toBe(true);
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(hook.result.current.showCommandPalette).toBe(false);
     fireEvent.keyDown(window, { key: 'K', metaKey: true });
-    expect(navigate).toHaveBeenCalledWith({ tab: 'discover' });
+    expect(hook.result.current.showCommandPalette).toBe(true);
   });
 
   it('ignores Alt+K and plain k', () => {
-    const { navigate } = setup();
+    const { hook, navigate } = setup();
     fireEvent.keyDown(window, { key: 'k', ctrlKey: true, altKey: true });
     fireEvent.keyDown(window, { key: 'k' });
     expect(navigate).not.toHaveBeenCalled();
+    expect(hook.result.current.showCommandPalette).toBe(false);
   });
 
   it('keeps the unmodified / shortcut working', () => {
@@ -41,16 +43,14 @@ describe('Issue #429 Cmd/Ctrl+K quick search', () => {
     expect(navigate).toHaveBeenCalledWith({ tab: 'discover' });
   });
 
-  it('focuses the Discover search input once pending focus is set', async () => {
+  it('focuses the Discover search input once / triggers quick search', async () => {
     const { hook, navigate } = setup('discover');
     const input = document.createElement('input');
     input.id = 'discover-search-input';
     document.body.appendChild(input);
     try {
-      fireEvent.keyDown(window, { key: 'k', ctrlKey: true });
+      fireEvent.keyDown(window, { key: '/' });
       expect(navigate).toHaveBeenCalledWith({ tab: 'discover' });
-      // pendingSearchFocus only triggers the focus effect on a tab change;
-      // simulate the parent applying the navigation.
       act(() => { hook.rerender(); });
       await vi.waitFor(() => expect(document.activeElement).toBe(input));
     } finally {

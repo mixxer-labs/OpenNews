@@ -115,6 +115,24 @@ public class NewsMessagingService extends FirebaseMessagingService {
         );
         newsChannel.setDescription("Ausgewählte neue Nachrichten aus deinen abonnierten Quellen");
         manager.createNotificationChannel(newsChannel);
+
+        NotificationChannel followedChannel = new NotificationChannel(
+            "opennews_followed",
+            "Gefolgte Storys",
+            NotificationManager.IMPORTANCE_DEFAULT
+        );
+        followedChannel.setDescription("Aktualisierungen zu Storys, denen du folgst");
+        manager.createNotificationChannel(followedChannel);
+
+        NotificationChannel dailyChannel = new NotificationChannel(
+            "opennews_daily_edition",
+            "Tagesausgabe",
+            NotificationManager.IMPORTANCE_LOW
+        );
+        dailyChannel.setDescription("Leise Erinnerung an deine Tagesausgabe (Standard)");
+        dailyChannel.enableVibration(false);
+        dailyChannel.setSound(null, null);
+        manager.createNotificationChannel(dailyChannel);
     }
 
     static void show(Context context, String id, String title, String source) {

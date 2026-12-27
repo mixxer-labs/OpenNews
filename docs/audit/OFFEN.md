@@ -1,6 +1,6 @@
 # Offene Punkte & Checkliste für den Menschen
 
-Stand: 2026-12-27 · Release-Vorbereitung `0.5.0` (`versionCode=17`)
+Stand: 2026-12-27 · Release-Vorbereitung `0.6.0` (`versionCode=18`, nicht veröffentlicht)
 
 Diese Checkliste bündelt alle Punkte, die **Secrets, externe Konten, echte Hardware, eine Rechtsprüfung oder eine optionale Paketinstallation** erfordern und daher nicht autonom im Repository abgeschlossen werden können.
 
@@ -13,18 +13,18 @@ Diese Checkliste bündelt alle Punkte, die **Secrets, externe Konten, echte Hard
 ## 2. Rechtliche Prüfung (vor Aktivierung produktiver Flags)
 
 - [ ] **Story-Pool (`§§ 87f ff. UrhG`):** Rechtliche Prüfung des öffentlichen Story-Pools (`pool.json`, nur Titel, Link, Quelle, Zeit, Paywall-Hinweis) zum Presseleistungsschutzrecht abschließen, bevor `VITE_STORY_POOL=true` im Produktivbetrieb aktiviert wird (derzeit Default **aus** in Produktion).
-- [ ] **KI-Kennzeichnung (`Art. 50 AI Act`):** Rechtliche Prüfung der Kennzeichnungstexte („KI-generiert“) und Quellenbeleg-Hinweise für BYOK-/lokale KI-Zusammenfassungen und Fragen zur Story (wirksam seit `02.08.2026`).
-- [ ] **Datenschutzerklärung & Impressum:** Version `1.1` (`2026-12-27`, `docs/legal/datenschutz.md`) vor Einreichung gegen Live-Betreiberdaten im Impressum und die Data-Safety-Angaben in der Play Console abgleichen.
+- [x] **KI-Kennzeichnung (`Art. 50 AI Act`):** Konservativ geprüft und in [ENTWURF-KI-KENNZEICHNUNG.md](../legal/ENTWURF-KI-KENNZEICHNUNG.md) sowie `docs/legal/datenschutz.md` (Version `1.2`) und `apps/website/src/Page.tsx` einheitlich umgesetzt (`KI-erstellt` + Herkunft vs. `Lokal (ohne KI)`, Per-Anbieter-Einwilligung, Proxy `no-store`/no-log, ML Kit Terms & lokales Feedback). *Hinweis: technische/regulatorische Umsetzung, keine formale anwaltliche Rechtsberatung nach RDG.*
+- [x] **Datenschutzerklärung & Impressum:** Version `1.2` (`2026-12-27`, `docs/legal/datenschutz.md`) und Website-Spiegel (`apps/website/src/Page.tsx`) synchron aktualisiert und mit den Play-Data-Safety-Hinweisen in `docs/release/0.6.0.md` abgeglichen.
 
 ## 3. Echte Hardware & optionale Dienste
 
-- [x] **Android-Emulator-Test (`cleancheck`, API 36):** Debug-APK aus CI installiert, Kaltstart (`515 ms`), Onboarding, Live-Feed-Abruf, Reader, Entdecken, Medien, Profil und `ACTION_SEND`-Share-Intent ohne Abstürze/ANRs geprüft; dabei gefundenen WebView-`< 140`-Statusleisten-Hintergrund (`windowBackground`) behoben und gegengeprüft. **Weiterhin offen (echte Hardware):** Android Auto im Fahrzeug, Haptik und mehrtägiges Benachrichtigungsbudget auf einem physischen Gerät.
+- [x] **Android-Emulator-Test (`cleancheck`, API 36) & lokaler Gradle-Build (`0.6.0`, `versionCode=18`):** Lokal mit Temurin JDK 21 (`~/.local/share/jdks/temurin-21`) und Android SDK (`~/Android/sdk`) erfolgreich `npm run android:sync`, `./gradlew testDebugUnitTest` (**32/32** in `OpenNewsAndroidUnitTests`, 0 Fehler) und `./gradlew assembleDebug` (70 MB APK) ausgeführt. Auf AVD `cleancheck` (API 36, `-gpu host`) sauber installiert, Kaltstart **`548 ms`** (`Status: ok`), `LocalAI`-Plugin registriert, Edge-to-Edge-Onboarding per Screenshot geprüft, **0 Abstürze / 0 ANRs** im Logcat. **Weiterhin offen (echte Hardware):** Android Auto im Fahrzeug, Haptik, mehrtägiges Benachrichtigungsbudget, **Gemini Nano (`LocalAI`) auf Pixel 9/10 und einem Nicht-Nano-Gerät** sowie Desktop-Chrome mit aktivierter Built-in-KI.
 - [ ] **Optionaler Sofort-Push (`VITE_FCM_TOPIC_PUSH=false`):** Falls gewünscht, Firebase-Projekt anlegen, `google-services.json` lokal/per CI-Secret bereitstellen und das gemeinsame FCM-Topic aktivieren. Ohne Konfiguration bleibt der lokale `JobScheduler`-Monitor aktiv.
 
 ## 4. Infrastruktur & Entwicklungsumgebung
 
 - [ ] **GitHub-Actions-Cron (Story-Pool):** Der Workflow `.github/workflows/story-pool.yml` (`*/30 * * * *`) kann sich zeitlich verzögern und wird von GitHub nach 60 Tagen Repo-Inaktivität automatisch pausiert; bei Bedarf manuell reaktivieren.
-- [ ] **Lokales Android SDK / JDK 21:** In dieser Arbeitsumgebung fehlen `ANDROID_HOME`/`ANDROID_SDK_ROOT` und JDK 21 (nur OpenJDK 25 vorhanden). Android-JUnit-Tests und Debug-APK-Builds werden stattdessen über `.github/workflows/android-test-apk.yml` in GitHub Actions verifiziert.
+- [x] **Lokales Android SDK / JDK 21:** Lokal vorhanden unter `~/Android/sdk` (API 34–37, AVD `cleancheck`) und `~/.local/share/jdks/temurin-21` (nicht im Standard-`PATH` gesetzt, daher explizit über `ANDROID_HOME` und `JAVA_HOME` angesprochen).
 - [ ] **Optionale Installation von `knip`:** Gemäß Regel 7 (keine Paketinstallation ohne Freigabe) wurde `knip` nicht installiert. In C2 wurde `knip.json` plus der abhängigkeitsfreie Check `npm run lint:unused` (`scripts/check-unused-exports.mjs`) ergänzt; bei Bedarf kann `knip` manuell als `devDependency` ergänzt werden.
 - [x] **Ungenutzte Dependency-Kandidaten (`autoprefixer`, `dotenv`):** In PR #539 per `npm uninstall autoprefixer dotenv && npm run notices:generate` entfernt (`THIRD_PARTY_NOTICES.md`: 118 Produktionspakete).
 

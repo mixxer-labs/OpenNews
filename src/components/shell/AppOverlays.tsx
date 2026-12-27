@@ -18,6 +18,7 @@ import { ErrorBoundary } from './ErrorBoundary';
 import { UndoToastHost } from './UndoToastHost';
 
 const ShortcutsHelpModal = lazy(() => import('./ShortcutsHelpModal').then(m => ({ default: m.ShortcutsHelpModal })));
+const CommandPalette = lazy(() => import('./CommandPalette').then(m => ({ default: m.CommandPalette })));
 
 const AudioBriefing = lazy(() => import('../media/AudioBriefing').then(m => ({ default: m.AudioBriefing })));
 const ArticleReaderModal = lazy(() => import('../reader/ArticleReaderModal').then(m => ({ default: m.ArticleReaderModal })));
@@ -110,6 +111,21 @@ export function AppOverlays({
         onUndoMuteSource={personalization.handleUndoMuteSource}
         onUndoDismiss={personalization.handleUndoDismiss}
       />
+
+      {shortcuts.showCommandPalette && (
+        <Suspense fallback={null}>
+          <CommandPalette
+            open={shortcuts.showCommandPalette}
+            onClose={shortcuts.closeCommandPalette}
+            onNavigateHome={() => nav.navigate({ tab: 'home' })}
+            onOpenSearch={shortcuts.openQuickSearch}
+            onOpenSettings={() => nav.openProfile('preferences')}
+            onOpenAI={() => nav.openSettings('ai')}
+            onOpenPrivacy={() => nav.openProfile('privacy')}
+            onOpenProfile={() => nav.openProfile()}
+          />
+        </Suspense>
+      )}
 
       {shortcuts.showShortcutsHelp && (
         <Suspense fallback={null}>

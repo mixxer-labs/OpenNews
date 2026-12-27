@@ -1,5 +1,5 @@
-import React from 'react';
-import { Lock, Play } from 'lucide-react';
+import React, { useState } from 'react';
+import { Info, Lock, Play } from 'lucide-react';
 import { useI18n } from '../../lib/i18n/i18n';
 import { TYPE_LABEL_KEY } from '../../lib/i18n/articleLabels';
 import { classifyArticleType, detectAndClarifyClickbait } from '../../lib/ai/localEditorialAI';
@@ -33,8 +33,136 @@ const PUBLISHER_COUNT_LABELS: Record<AppLanguage, (count: number) => string> = {
   pt: count => `${count} editores`,
 };
 
+const WHY_CARD_COPY: Record<AppLanguage, {
+  label: string;
+  source: string;
+  reason: string;
+  defaultReason: string;
+  sourcesCount: string;
+  published: string;
+}> = {
+  de: {
+    label: 'Warum sehe ich das?',
+    source: 'Quelle',
+    reason: 'Grund',
+    defaultReason: 'Aktuell in deinen abonnierten Quellen',
+    sourcesCount: 'Quellen',
+    published: 'Stand',
+  },
+  en: {
+    label: 'Why am I seeing this?',
+    source: 'Source',
+    reason: 'Reason',
+    defaultReason: 'Fresh from your subscribed sources',
+    sourcesCount: 'Sources',
+    published: 'Published',
+  },
+  fr: {
+    label: 'Pourquoi je vois ceci ?',
+    source: 'Source',
+    reason: 'Raison',
+    defaultReason: 'Récent dans vos sources abonnées',
+    sourcesCount: 'Sources',
+    published: 'Date',
+  },
+  es: {
+    label: '¿Por qué veo esto?',
+    source: 'Fuente',
+    reason: 'Motivo',
+    defaultReason: 'Reciente en tus fuentes suscritas',
+    sourcesCount: 'Fuentes',
+    published: 'Fecha',
+  },
+  it: {
+    label: 'Perché vedo questo?',
+    source: 'Fonte',
+    reason: 'Motivo',
+    defaultReason: 'Aggiornamento dalle tue fonti seguite',
+    sourcesCount: 'Fonti',
+    published: 'Data',
+  },
+  pt: {
+    label: 'Por que vejo isto?',
+    source: 'Fonte',
+    reason: 'Motivo',
+    defaultReason: 'Recente nas suas fontes subscritas',
+    sourcesCount: 'Fontes',
+    published: 'Data',
+  },
+};
+
+function CardWhyButton({
+  open,
+  onToggle,
+  label,
+}: {
+  open: boolean;
+  onToggle: () => void;
+  label: string;
+}) {
+  return (
+    <button
+      type="button"
+      data-testid="card-why-button"
+      aria-expanded={open}
+      aria-label={label}
+      title={label}
+      onClick={event => {
+        event.stopPropagation();
+        onToggle();
+      }}
+      className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[var(--muted)] transition hover:bg-[var(--control)] hover:text-[var(--ink)] focus-visible:outline-2 focus-visible:outline-[var(--accent)]"
+    >
+      <Info size={13} aria-hidden="true" />
+    </button>
+  );
+}
+
+function CardWhyPanel({
+  sourceName,
+  reason,
+  publisherCount,
+  publishedAt,
+  relativeTime,
+  copy,
+  className = '',
+}: {
+  sourceName: string;
+  reason?: string;
+  publisherCount: number;
+  publishedAt: string;
+  relativeTime: string;
+  copy: (typeof WHY_CARD_COPY)['de'];
+  className?: string;
+}) {
+  return (
+    <div
+      data-testid="card-why-panel"
+      role="region"
+      aria-label={copy.label}
+      className={`rounded-xl border border-[var(--line)] bg-[var(--panel-2,var(--control))]/70 px-3 py-2 text-[11.5px] leading-snug text-[var(--muted)] ${className}`}
+    >
+      <p className="font-semibold text-[var(--ink)]">{copy.label}</p>
+      <dl className="mt-1 grid grid-cols-[auto_1fr] gap-x-2 gap-y-0.5">
+        <dt className="font-medium">{copy.source}:</dt>
+        <dd className="text-[var(--ink)]">{sourceName}</dd>
+        <dt className="font-medium">{copy.reason}:</dt>
+        <dd>{reason || copy.defaultReason}</dd>
+        <dt className="font-medium">{copy.sourcesCount}:</dt>
+        <dd className="tabular-nums">{publisherCount}</dd>
+        <dt className="font-medium">{copy.published}:</dt>
+        <dd>
+          <time dateTime={publishedAt} className="tabular-nums">{relativeTime}</time>
+        </dd>
+      </dl>
+    </div>
+  );
+}
+
 export const HeadlineArticleCard: React.FC<CardActionsProps & { lead?: boolean; leadIndex?: string }> = React.memo(function HeadlineArticleCard({ article, lead = false, leadIndex, isRead = false, isOfflineReady = false, publisherCount = 1, rankingReason, readingProgress, onOpen, ...actions }) {
   const { lang, t, categoryLabel, formatRelative } = useI18n();
+  const [whyOpen, setWhyOpen] = useState(false);
+  const whyCopy = WHY_CARD_COPY[lang] ?? WHY_CARD_COPY.de;
   const Heading = lead ? 'h2' : 'h3';
   const hasVideo = Boolean(article.videoUrl || article.youtubeId);
   const paywalled = React.useMemo(() => isLikelyPaywalledArticle(article), [article]);
@@ -162,9 +290,21 @@ export const HeadlineArticleCard: React.FC<CardActionsProps & { lead?: boolean; 
               {t('readLabel')}
             </span>
           ) : null}
+          <CardWhyButton open={whyOpen} onToggle={() => setWhyOpen(prev => !prev)} label={whyCopy.label} />
         </div>
         <ArticleActions article={article} isRead={isRead} {...actions} layout="row" />
       </div>
+      {whyOpen && (
+        <CardWhyPanel
+          sourceName={article.sourceName}
+          reason={rankingReason}
+          publisherCount={publisherCount}
+          publishedAt={article.publishedAt}
+          relativeTime={formatRelative(article.publishedAt)}
+          copy={whyCopy}
+          className={`mb-2.5 ${lead ? 'mx-4 sm:mx-6' : 'mx-4 sm:mx-5'}`}
+        />
+      )}
       {rankingReason && (
         <p
           data-testid="feed-reason"
@@ -193,6 +333,8 @@ export const CompactArticleCard: React.FC<CardActionsProps> = React.memo(({
   ...actions
 }) => {
   const { lang, t, categoryLabel, formatRelative } = useI18n();
+  const [whyOpen, setWhyOpen] = useState(false);
+  const whyCopy = WHY_CARD_COPY[lang] ?? WHY_CARD_COPY.de;
   const paywalled = React.useMemo(() => isLikelyPaywalledArticle(article), [article]);
   const categoryColor = article.isBreaking
     ? 'text-rose-700 dark:text-rose-400'
@@ -292,9 +434,21 @@ export const CompactArticleCard: React.FC<CardActionsProps> = React.memo(({
               {t('readLabel')}
             </span>
           ) : null}
+          <CardWhyButton open={whyOpen} onToggle={() => setWhyOpen(prev => !prev)} label={whyCopy.label} />
         </div>
         <ArticleActions article={article} isRead={isRead} {...actions} layout="row" />
       </div>
+      {whyOpen && (
+        <CardWhyPanel
+          sourceName={article.sourceName}
+          reason={rankingReason}
+          publisherCount={publisherCount}
+          publishedAt={article.publishedAt}
+          relativeTime={formatRelative(article.publishedAt)}
+          copy={whyCopy}
+          className="mt-2"
+        />
+      )}
       {rankingReason && (
         <p data-testid="feed-reason" className="pt-0.5 text-[11.5px] font-medium text-[var(--muted)]">
           {rankingReason}

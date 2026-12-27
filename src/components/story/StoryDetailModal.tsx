@@ -2,6 +2,7 @@ import { Bell, BookmarkCheck, BookmarkPlus, Check, Clock, Copy, ExternalLink, La
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { HomeStory } from '../../lib/feeds/newsFeed';
 import { useI18n } from '../../lib/i18n/i18n';
+import { computeWhatsNewDiff } from '../../lib/ai/whatsNew';
 import {
   followStory,
   markFollowedStorySeen,
@@ -14,8 +15,17 @@ import {
 import { analyzeStoryBlindspot, getSourceFact } from '../../lib/feeds/sourceFacts';
 import { getStoryCopy } from '../../lib/stories/storyCopy';
 import { buildStoryDetailViewModel, storyHashFor } from '../../lib/stories/storyViewModel';
-import type { NewsArticle } from '../../types/news';
+import type { AppLanguage, NewsArticle } from '../../types/news';
 import { SourceIcon } from '../sources/SourceIcon';
+
+const WHATS_NEW_COPY: Record<AppLanguage, { heading: (count: number) => string }> = {
+  de: { heading: n => `Was ist neu? (${n} neue ${n === 1 ? 'Quelle' : 'Quellen'})` },
+  en: { heading: n => `What’s new? (${n} new ${n === 1 ? 'report' : 'reports'})` },
+  fr: { heading: n => `Nouveautés (${n})` },
+  es: { heading: n => `¿Qué hay de nuevo? (${n})` },
+  it: { heading: n => `Novità (${n})` },
+  pt: { heading: n => `Novidades (${n})` },
+};
 
 export interface StoryDetailModalProps {
   story: HomeStory;
@@ -34,6 +44,15 @@ export function StoryDetailModal({ story, onOpenReport, onClose }: StoryDetailMo
   const closeBtnRef = useRef<HTMLButtonElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
   const followedEntry = followedEntries.find(e => e.storyId === vm.storyId) ?? null;
+  const [previousSeenAt] = useState<number | null>(() => {
+    const existing = readFollowedStories().find(e => e.storyId === vm.storyId);
+    return existing ? existing.lastActivityAt : null;
+  });
+  const whatsNew = useMemo(
+    () => (previousSeenAt !== null ? computeWhatsNewDiff(story.reports, previousSeenAt) : null),
+    [story.reports, previousSeenAt],
+  );
+  const whatsNewCopy = WHATS_NEW_COPY[lang] ?? WHATS_NEW_COPY.de;
 
   useEffect(() => {
     setFollowedEntries(prev => {
@@ -220,6 +239,19 @@ export function StoryDetailModal({ story, onOpenReport, onClose }: StoryDetailMo
         </div>
 
         <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4 space-y-3">
+          {whatsNew?.hasChanges && (
+            <section
+              data-testid="story-whats-new"
+              className="rounded-2xl border border-[var(--accent)]/30 bg-[var(--accent-soft)] px-3.5 py-2.5 text-xs space-y-1.5"
+            >
+              <p className="font-bold text-[var(--ink)]">{whatsNewCopy.heading(whatsNew.newReports.length)}</p>
+              <ul className="space-y-0.5 text-[var(--ink)]/90 list-disc pl-4">
+                {whatsNew.summaryLines.map((line, i) => (
+                  <li key={i}>{line}</li>
+                ))}
+              </ul>
+            </section>
+          )}
           {(blindspot.singleOwnershipType || blindspot.singleCountry) && (
             <div
               data-testid="story-blindspot-note"

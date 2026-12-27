@@ -65,6 +65,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(ArticleShare.class);
         registerPlugin(LocalTranslation.class);
         registerPlugin(LocalSummary.class);
+        registerPlugin(LocalAI.class);
         registerPlugin(NewsPush.class);
         registerPlugin(NewsWidget.class);
         registerPlugin(BriefingSpeech.class);

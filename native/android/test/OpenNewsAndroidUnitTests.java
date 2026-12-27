@@ -565,4 +565,28 @@ public class OpenNewsAndroidUnitTests {
         assertNull(MainActivity.extractSafeSharedUrl("https://user:pass@example.org/doc"));
         assertNull(MainActivity.extractSafeSharedUrl("no link here"));
     }
+
+    @Test
+    public void localAIMapsStatusesLanguagesErrorsAndCancellation() {
+        assertEquals("available", LocalAI.mapFeatureStatus(3));
+        assertEquals("downloadable", LocalAI.mapFeatureStatus(1));
+        assertEquals("downloading", LocalAI.mapFeatureStatus(2));
+        assertEquals("unavailable", LocalAI.mapFeatureStatus(0));
+
+        assertTrue(LocalAI.isSummarizationLanguageSupported("en"));
+        assertTrue(LocalAI.isSummarizationLanguageSupported("en-US"));
+        assertFalse(LocalAI.isSummarizationLanguageSupported("de"));
+        assertFalse(LocalAI.isSummarizationLanguageSupported(null));
+
+        assertEquals("ai_device_busy", LocalAI.mapGenAIErrorCode(new RuntimeException("Quota exceeded")));
+        assertEquals("ai_device_foreground_required", LocalAI.mapGenAIErrorCode(new RuntimeException("Must run in foreground")));
+        assertEquals("ai_cancelled", LocalAI.mapGenAIErrorCode(new RuntimeException("Request cancelled")));
+        assertEquals("ai_device_unavailable", LocalAI.mapGenAIErrorCode(null));
+
+        java.util.Map<String, Object> active = new java.util.HashMap<>();
+        active.put("req-1", new Object());
+        assertTrue(LocalAI.canCancelRequest(active, "req-1"));
+        assertFalse(LocalAI.canCancelRequest(active, "req-2"));
+        assertFalse(LocalAI.canCancelRequest(active, ""));
+    }
 }

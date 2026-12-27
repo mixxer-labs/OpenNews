@@ -31,7 +31,7 @@ export function DesktopReadingPane({
       role="region"
       aria-label={copy.aria}
       data-testid="desktop-reading-pane"
-      className="settings-group sticky top-[calc(1rem+env(safe-area-inset-top))] hidden max-h-[calc(100dvh-2rem)] flex-col overflow-y-auto p-6 xl:flex"
+      className="settings-group sticky top-[calc(1rem+env(safe-area-inset-top))] hidden max-h-[calc(100dvh-2rem)] flex-col overflow-y-auto p-6 lg:flex"
     >
       <div className="flex items-start justify-between gap-3 border-b border-[var(--line)] pb-4">
         <div className="min-w-0 space-y-1">

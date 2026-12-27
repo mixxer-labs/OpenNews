@@ -3,6 +3,7 @@ import { useSpeechEngine, type SpeechStep } from '../../hooks/useSpeechEngine';
 import { hasCloudAI } from '../../lib/ai/aiClient';
 import { classifyArticleType } from '../../lib/ai/localEditorialAI';
 import { findRelatedMediaForArticle, type RelatedMediaLink } from '../../lib/audio/relatedMedia';
+import { findRelatedStories } from '../../lib/search/relatedStories';
 import { TYPE_LABEL_KEY } from '../../lib/i18n/articleLabels';
 import { useI18n } from '../../lib/i18n/i18n';
 import { getReaderCopy } from '../../lib/i18n/readerCopy';
@@ -38,6 +39,15 @@ import { useArticleLoader } from './useArticleLoader';
 import { useReaderKeyboard } from './useReaderKeyboard';
 import { useReaderModalEffects } from './useReaderModalEffects';
 import { useReaderSummary } from './useReaderSummary';
+
+const RELATED_STORIES_HEADINGS: Record<AppLanguage, string> = {
+  de: 'Mehr wie das',
+  en: 'More like this',
+  fr: 'Articles similaires',
+  es: 'Más como esto',
+  it: 'Notizie simili',
+  pt: 'Mais como isto',
+};
 
 const LazyShareCardModal = React.lazy(() =>
   import('./ShareCardModal').then(module => ({ default: module.ShareCardModal })),
@@ -264,6 +274,8 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
   });
 
   const relatedMedia = useMemo(() => findRelatedMediaForArticle(article, allArticles, 3), [article, allArticles]);
+  const relatedStories = useMemo(() => findRelatedStories(article, allArticles, 4), [article, allArticles]);
+  const relatedStoriesHeading = RELATED_STORIES_HEADINGS[lang] ?? RELATED_STORIES_HEADINGS.de;
   const articleQuotes = useMemo(() => highlights.filter(h => h.articleId === article.id).map(h => h.quote), [highlights, article.id]);
 
   const requestClose = useCallback(() => {
@@ -425,6 +437,30 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
             <ReaderRelatedMedia relatedMedia={relatedMedia} backgroundPlayback={backgroundPlayback}
               onPlayRelatedAudio={onPlayRelatedAudio} onOpenRelatedClip={onOpenRelatedClip}
               onRecordReadingDuration={onRecordReadingDuration} />
+
+            {relatedStories.length > 0 && (
+              <section
+                data-testid="reader-related-stories"
+                aria-label={relatedStoriesHeading}
+                className="mt-6 space-y-2 border-t border-[var(--line)] pt-4"
+              >
+                <h2 className="text-sm font-bold text-[var(--ink)]">{relatedStoriesHeading}</h2>
+                <ul className="space-y-1.5">
+                  {relatedStories.map(({ article: rel }) => (
+                    <li key={rel.id}>
+                      <button
+                        type="button"
+                        onClick={() => onOpenArticle(rel)}
+                        className="flex min-h-[44px] w-full flex-col justify-center rounded-xl border border-[var(--line)] bg-[var(--panel-2)] px-3 py-2 text-left hover:border-[var(--accent)]/40"
+                      >
+                        <span className="text-[11px] font-semibold text-[var(--muted)]">{rel.sourceName}</span>
+                        <span className="text-xs font-semibold text-[var(--ink)] leading-snug">{rel.title}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
 
             <ReaderFeedNav nextQueuedArticle={nextQueuedArticle} previousArticle={previousArticle} nextArticle={nextArticle}
               articlePosition={articlePosition} copy={copy} onOpenArticle={onOpenArticle} />

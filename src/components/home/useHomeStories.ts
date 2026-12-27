@@ -33,6 +33,7 @@ export interface UseHomeStoriesParams {
   isLoading: boolean;
   onRefresh: (force?: boolean) => Promise<void>;
   onOpenArticle: (article: NewsArticle, contextList?: readonly NewsArticle[]) => void;
+  onToggleBookmark?: (article: NewsArticle) => void;
   onDismissLessLikeThis?: (article: NewsArticle) => void;
   shortcutsSuspended: boolean;
   selectedTopics: readonly NewsCategory[];
@@ -57,6 +58,7 @@ export function useHomeStories({
   isLoading,
   onRefresh,
   onOpenArticle,
+  onToggleBookmark,
   onDismissLessLikeThis,
   shortcutsSuspended,
   selectedTopics,
@@ -244,7 +246,13 @@ export function useHomeStories({
           `[data-story-id="${CSS.escape(returnId)}"]`,
         );
         container?.querySelector<HTMLButtonElement>('button')?.focus({ preventScroll: true });
-      } else if (event.key === 'Enter' && focusedStoryId && !(event.target instanceof HTMLButtonElement)) {
+      } else if (event.key === 's' && focusedStoryId && onToggleBookmark) {
+        const target = visibleArticles.find(story => story.lead.id === focusedStoryId);
+        if (target) {
+          event.preventDefault();
+          onToggleBookmark(target.lead);
+        }
+      } else if ((event.key === 'Enter' || event.key === 'o') && focusedStoryId && !(event.target instanceof HTMLButtonElement && event.key === 'Enter')) {
         const target = visibleArticles.find(story => story.lead.id === focusedStoryId);
         if (target) {
           event.preventDefault();
@@ -254,7 +262,7 @@ export function useHomeStories({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [shortcutsSuspended, hasActiveSources, visibleArticles, focusedStoryId, previewStoryId, openFromFeed]);
+  }, [shortcutsSuspended, hasActiveSources, visibleArticles, focusedStoryId, previewStoryId, openFromFeed, onToggleBookmark]);
 
   const previewArticle = useMemo(
     () => (previewStoryId ? visibleArticles.find(s => s.lead.id === previewStoryId)?.lead ?? null : null),

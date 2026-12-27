@@ -312,7 +312,7 @@ function AppContent({ prefs }: { prefs: ReturnType<typeof usePreferences> }) {
   }, []);
 
   useEffect(() => {
-    const saveShared = (search: string, cleanUrl: boolean) => {
+    const saveShared = (search: string, cleanUrl: boolean, openSummary = false) => {
       if (!search.includes('share_url=') && !search.includes('share_text=')) return;
       void import('./lib/platform/shareTarget').then(mod => {
         const parsed = mod.parseShareTargetParams(search);
@@ -320,6 +320,9 @@ function AppContent({ prefs }: { prefs: ReturnType<typeof usePreferences> }) {
           const item = mod.createSharedReadingListArticle(parsed);
           feeds.setSavedArticles(prev => (prev[item.id] ? prev : { ...prev, [item.id]: item }));
           reader.setReadingQueueIds(prev => (prev.includes(item.id) ? prev : [item.id, ...prev]));
+          if (openSummary) {
+            nav.navigate({ article: item, summary: true });
+          }
         }
         if (cleanUrl && typeof window !== 'undefined') {
           try {
@@ -335,11 +338,11 @@ function AppContent({ prefs }: { prefs: ReturnType<typeof usePreferences> }) {
       const detail = (event as CustomEvent<{ url?: string; title?: string }>).detail;
       if (!detail?.url) return;
       const params = new URLSearchParams({ share_url: detail.url, ...(detail.title ? { share_title: detail.title } : {}) });
-      saveShared(`?${params.toString()}`, false);
+      saveShared(`?${params.toString()}`, false, true);
     };
     window.addEventListener('opennews-share-target', onNativeShare);
     return () => window.removeEventListener('opennews-share-target', onNativeShare);
-  }, [feeds.setSavedArticles, reader.setReadingQueueIds]);
+  }, [feeds.setSavedArticles, reader.setReadingQueueIds, nav]);
   const handleOpenStory = useCallback((story: HomeStory) => {
     const id = deriveStoryId(story);
     setActiveStoryId(id);

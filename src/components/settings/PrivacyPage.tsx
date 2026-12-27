@@ -1,11 +1,15 @@
 import { Capacitor } from '@capacitor/core';
-import type { ReactNode } from 'react';
+import { lazy, Suspense, type ReactNode } from 'react';
 import { useI18n } from '../../lib/i18n/i18n';
 import type { SettingsCopy } from '../../lib/i18n/settingsCopy';
 import { DEFAULT_PREFERENCES, DEFAULT_RANKING_WEIGHTS, TOPICS, type AppPreferences, type CalmModePreferences, type RankingWeights } from '../../lib/storage/preferences';
 import { DEFAULT_STRESS_KEYWORDS, parseStressKeywordInput } from '../../lib/search/calmMode';
 import type { AppLanguage, NewsCategory, ReaderFontFamily, ThemeMode } from '../../types/news';
 import { TransparencyLogSection } from './TransparencyLogSection';
+
+const TransparencyCenter = lazy(() =>
+  import('./TransparencyCenter').then(m => ({ default: m.TransparencyCenter })),
+);
 
 const CALM_MODE_COPY: Record<AppLanguage, { heading: string; desc: string; toggle: string; keywords: string; keywordsHint: string; topics: string; reset: string }> = {
   de: {
@@ -172,6 +176,14 @@ export function PrivacyPage({
           </div>
         </div>
       )}
+      <Suspense fallback={null}>
+        <TransparencyCenter
+          onFullReset={() => {
+            onResetAlgorithm?.();
+            onPreferences({ ...DEFAULT_PREFERENCES, language: preferences.language });
+          }}
+        />
+      </Suspense>
       <TransparencyLogSection />
       <div className="settings-group p-5 space-y-4">
         <div className="space-y-3" data-testid="ranking-weights-section">

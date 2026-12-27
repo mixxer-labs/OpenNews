@@ -1,8 +1,11 @@
 import { useState } from 'react';
-import { Eye } from 'lucide-react';
+import { Download, Eye, Trash2 } from 'lucide-react';
 import { useI18n } from '../../lib/i18n/i18n';
-import { clearTransferLog, getTransferLog, type TransferLogEntry } from '../../lib/storage/transparencyLog';
-
+import {
+  clearTransferLog,
+  getTransferLog,
+  type TransferLogEntry,
+} from '../../lib/storage/transparencyLog';
 import type { AppLanguage } from '../../types/news';
 
 const DATE_LOCALES: Record<AppLanguage, string> = {
@@ -14,17 +17,38 @@ const DATE_LOCALES: Record<AppLanguage, string> = {
   pt: 'pt-PT',
 };
 
+const EXPORT_COPY: Record<AppLanguage, { exportJson: string }> = {
+  de: { exportJson: 'Protokoll als JSON exportieren' },
+  en: { exportJson: 'Export log as JSON' },
+  fr: { exportJson: 'Exporter en JSON' },
+  es: { exportJson: 'Exportar como JSON' },
+  it: { exportJson: 'Esporta come JSON' },
+  pt: { exportJson: 'Exportar como JSON' },
+};
+
 /**
- * Transparenz-Log (Issue #274): zeigt lokal, wann zuletzt was wohin ging –
- * Zeitpunkt und Empfänger, ohne Inhalte. Die Liste bleibt auf dem Gerät.
+ * Transparenz-Log (Issue #274, erweitert in v0.6.0): zeigt lokal, wann zuletzt was wohin ging –
+ * Zeitpunkt und Empfänger, ohne Inhalte. Unterstützt JSON-Export und vollständiges Löschen.
  */
 export function TransparencyLogSection() {
   const { t, lang } = useI18n();
   const [entries, setEntries] = useState<TransferLogEntry[]>(() => getTransferLog());
+  const exportCopy = EXPORT_COPY[lang] ?? EXPORT_COPY.de;
 
   const clear = () => {
     clearTransferLog();
     setEntries([]);
+  };
+
+  const exportJson = () => {
+    const payload = JSON.stringify({ exportedAt: new Date().toISOString(), entries }, null, 2);
+    const blob = new Blob([payload], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `opennews-transparency-log-${new Date().toISOString().slice(0, 10)}.json`;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
   const pathLabel = (entry: TransferLogEntry): string =>
@@ -44,17 +68,17 @@ export function TransparencyLogSection() {
   };
 
   return (
-    <div className="settings-group p-5 space-y-3">
+    <div className="settings-group p-5 space-y-3" data-testid="transparency-log-section">
       <div className="flex items-center gap-3">
-        <Eye className="h-5 w-5 text-emerald-500" aria-hidden="true" />
+        <Eye className="h-5 w-5 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
         <h3 className="text-sm font-semibold text-[var(--ink)]">{t('privacyTransparencyTitle')}</h3>
       </div>
       <p className="text-xs leading-relaxed text-[var(--muted)]">{t('privacyTransparencyHelp')}</p>
       {entries.length === 0 ? (
-        <p className="text-sm text-[var(--muted)]">{t('privacyTransparencyEmpty')}</p>
+        <p className="text-sm text-[var(--muted)]" data-testid="transparency-log-empty">{t('privacyTransparencyEmpty')}</p>
       ) : (
         <>
-          <ul className="space-y-1.5 text-sm">
+          <ul className="space-y-1.5 text-sm" data-testid="transparency-log-list">
             {entries.slice(0, 30).map((entry, index) => (
               <li key={`${entry.at}:${index}`} className="flex flex-wrap items-baseline gap-x-2">
                 <time className="text-xs text-[var(--muted)]" dateTime={new Date(entry.at).toISOString()}>
@@ -65,9 +89,26 @@ export function TransparencyLogSection() {
               </li>
             ))}
           </ul>
-          <button type="button" className="choice-pill min-h-[44px]" onClick={clear}>
-            {t('privacyTransparencyClear')}
-          </button>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              data-testid="transparency-log-export"
+              className="choice-pill inline-flex min-h-[44px] items-center gap-1.5"
+              onClick={exportJson}
+            >
+              <Download size={14} aria-hidden="true" />
+              <span>{exportCopy.exportJson}</span>
+            </button>
+            <button
+              type="button"
+              data-testid="transparency-log-clear"
+              className="choice-pill inline-flex min-h-[44px] items-center gap-1.5"
+              onClick={clear}
+            >
+              <Trash2 size={14} aria-hidden="true" />
+              <span>{t('privacyTransparencyClear')}</span>
+            </button>
+          </div>
         </>
       )}
     </div>
