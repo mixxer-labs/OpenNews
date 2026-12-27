@@ -35,7 +35,7 @@ import { normalizeProfile, recordArticleRead } from './lib/search/personalizatio
 import type { AppStateController } from './lib/storage/appStateSnapshot';
 import { resolveHomeTab, type AppPreferences } from './lib/storage/preferences';
 import { resolveTabTransitionVia } from './lib/ui/tabTransition';
-import { deriveStoryId, parseStoryHash, storyHashFor } from './lib/stories/storyViewModel';
+import { deriveStoryId, parseStoryHash, storyHashFor } from './lib/stories/storyIdentity';
 import type { AppLanguage, NewsArticle, NewsCategory } from './types/news';
 
 const Onboarding = lazy(() => import('./components/settings/Preferences').then(m => ({ default: m.Onboarding })));

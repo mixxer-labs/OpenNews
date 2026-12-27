@@ -1,6 +1,6 @@
 import type { HomeStory } from '../feeds/newsFeed.ts';
 import type { NewsArticle, PersonalizationProfile } from '../../types/news.ts';
-import { countDistinctPublishers } from './storyViewModel.ts';
+import { countDistinctPublishers } from './storyIdentity.ts';
 
 export type EditionMinutes = 3 | 5 | 10;
 export type EditionSlot = 'morning' | 'evening';

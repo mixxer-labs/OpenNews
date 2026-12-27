@@ -84,8 +84,11 @@ describe('StoryDetailModal', () => {
     const externalLinks = screen.getAllByRole('link');
     expect(externalLinks.some(a => a.getAttribute('href') === ts.link)).toBe(true);
 
+    // Lead title is promoted to the most neutral free-to-read existing headline (F5)
+    expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('Haushaltsfolgen für die Sportförderung');
+
     // Clicking a report opens it inside OpenNews Reader
-    fireEvent.click(screen.getByText('Haushaltsfolgen für die Sportförderung'));
+    fireEvent.click(screen.getByRole('button', { name: 'Haushaltsfolgen für die Sportförderung' }));
     expect(onOpenReport).toHaveBeenCalledWith(sportschau);
 
     // Switch to timeline tab

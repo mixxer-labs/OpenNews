@@ -1,7 +1,7 @@
 import { ChevronDown, Layers } from 'lucide-react';
 import type { HomeStory } from '../../lib/feeds/newsFeed';
 import { useI18n } from '../../lib/i18n/i18n';
-import { countDistinctPublishers } from '../../lib/stories/storyViewModel';
+import { countDistinctPublishers } from '../../lib/stories/storyIdentity';
 import type { NewsArticle } from '../../types/news';
 import { SourceIcon } from '../sources/SourceIcon';
 

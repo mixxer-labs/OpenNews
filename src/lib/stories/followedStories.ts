@@ -1,6 +1,6 @@
 import type { HomeStory } from '../feeds/newsFeed.ts';
 import { isSafeClientHttpUrl } from '../api/clientHttpUrl.ts';
-import { deriveStoryId } from './storyViewModel.ts';
+import { deriveStoryId } from './storyIdentity.ts';
 
 export const FOLLOWED_STORIES_KEY = 'opennews_followed_stories_v1';
 export const FOLLOW_EXPIRY_MS = 14 * 24 * 60 * 60_000;
