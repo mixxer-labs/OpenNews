@@ -195,7 +195,7 @@ Vorher `DESIGN.md` und `docs/design/` lesen. Bestehende Designsprache weiterentw
 - [x] **Q2** Budgets: Initial-JS ≤ 180 KiB nach allen Features, LCP < 2,0 s und CLS < 0,05 im bestehenden Perf-Audit.
 - [x] **Q3** 6 Sprachen vollständig, Test auf fehlende Keys und hartcodierte UI-Texte.
 - [x] **Q4** Version `0.5.0`, `CHANGELOG.md`, Website, Screenshots, Store-Texte, Datenschutzerklärung an neue Datenflüsse anpassen.
-- [ ] **Q5** `OFFEN.md` als Checkliste für den Menschen:
+- [x] **Q5** `OFFEN.md` als Checkliste für den Menschen:
   - [News-Deklaration](https://support.google.com/googleplay/android-developer/answer/16189314) in der Play Console prüfen.
   - Bei privatem Konto nach 13.11.2023: Closed Test mit 12 Testern über 14 Tage.
   - Rechtsprüfung Pool (Presseleistungsschutzrecht §§ 87f ff. UrhG) und KI-Kennzeichnung (Art. 50 AI Act, seit 02.08.2026).

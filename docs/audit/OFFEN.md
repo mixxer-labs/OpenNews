@@ -1,14 +1,32 @@
 # Offene Punkte & Checkliste für den Menschen
 
-Stand: 2026-12-27
+Stand: 2026-12-27 · Release-Vorbereitung `0.5.0` (`versionCode=17`)
 
-## Lokale Umgebung / Infrastruktur
+Diese Checkliste bündelt alle Punkte, die **Secrets, externe Konten, echte Hardware, eine Rechtsprüfung oder eine optionale Paketinstallation** erfordern und daher nicht autonom im Repository abgeschlossen werden können.
 
-- [ ] **Android Gradle-Tests & Build:** In dieser Umgebung ist kein Android SDK (`ANDROID_HOME`/`ANDROID_SDK_ROOT` nicht gesetzt) und kein JDK 21 (nur OpenJDK 25) installiert. Android-Unit-Tests und Debug-APK werden über den GitHub-Actions-Workflow `.github/workflows/android-test-apk.yml` geprüft.
-- [ ] **Rechtsprüfung Story-Pool:** Vor Produktionsaktivierung (`VITE_STORY_POOL=true`) rechtliche Prüfung zum Presseleistungsschutzrecht (§§ 87f ff. UrhG) abschließen.
-- [ ] **KI-Kennzeichnung (Art. 50 AI Act):** Rechtliche Prüfung der Kennzeichnungstexte für BYOK-/lokale KI-Zusammenfassungen und Story-Fragen (seit 02.08.2026 wirksam).
-- [ ] **GitHub-Actions-Cron (Story-Pool):** GitHub-Cron-Jobs können sich verzögern und werden nach 60 Tagen Repo-Inaktivität automatisch pausiert.
-- [ ] **Play Console News-Deklaration:** [News-Deklaration](https://support.google.com/googleplay/android-developer/answer/16189314) in der Google Play Console prüfen.
-- [ ] **Play Console Closed Test:** Bei privatem Entwicklerkonto (erstellt nach 13.11.2023) ist ein Closed Test mit 12 Testern über 14 Tage vor Produktion nötig.
-- [ ] **Test auf echtem Android-Gerät & Android Auto:** Push-Verhalten, Haptik, Share-Intent, Widget, TTS-Hör-Ausgabe und Android-Auto-Integration auf echter Hardware prüfen.
-- [ ] **Optionaler Sofort-Push (FCM-Topic):** Falls aktiviert werden soll, Firebase-Projekt einrichten und Konfigurationsdaten bereitstellen (Feature bleibt bis dahin hinter Flag `VITE_FCM_TOPIC_PUSH=false`).
+## 1. Google Play Store & Veröffentlichung
+
+- [ ] **News-Deklaration prüfen:** Die [News-Deklaration](https://support.google.com/googleplay/android-developer/answer/16189314) in der Google Play Console prüfen und OpenNews als Nachrichtenaggregator ohne Konto-/Abo-Pflicht mit sichtbaren Quellen und Originallinks angeben.
+- [ ] **Closed Test (12 Tester / 14 Tage):** Bei einem privaten Google-Play-Entwicklerkonto, das nach dem `13.11.2023` erstellt wurde, vor Produktionsfreigabe einen geschlossenen Test mit mindestens 12 aktiven Testern über 14 zusammenhängende Tage durchführen.
+- [ ] **Store-Screenshots & AAB-Signierung:** Aktuelle Telefon-Screenshots (`1080 × 1920 px`, `de/` und `en/`) lokal unter `build/android-release/screenshots-<datum>/` erzeugen und das signierte Release-Bundle (`npm run android:release -- 17`, Prüfung per `node scripts/verify-android-artifact.mjs --file build/android-release/OpenNews-17.aab`) im Internal-/Closed-Testing-Track hochladen.
+
+## 2. Rechtliche Prüfung (vor Aktivierung produktiver Flags)
+
+- [ ] **Story-Pool (`§§ 87f ff. UrhG`):** Rechtliche Prüfung des öffentlichen Story-Pools (`pool.json`, nur Titel, Link, Quelle, Zeit, Paywall-Hinweis) zum Presseleistungsschutzrecht abschließen, bevor `VITE_STORY_POOL=true` im Produktivbetrieb aktiviert wird (derzeit Default **aus** in Produktion).
+- [ ] **KI-Kennzeichnung (`Art. 50 AI Act`):** Rechtliche Prüfung der Kennzeichnungstexte („KI-generiert“) und Quellenbeleg-Hinweise für BYOK-/lokale KI-Zusammenfassungen und Fragen zur Story (wirksam seit `02.08.2026`).
+- [ ] **Datenschutzerklärung & Impressum:** Version `1.1` (`2026-12-27`, `docs/legal/datenschutz.md`) vor Einreichung gegen Live-Betreiberdaten im Impressum und die Data-Safety-Angaben in der Play Console abgleichen.
+
+## 3. Echte Hardware & optionale Dienste
+
+- [ ] **Test auf echtem Android-Gerät & Android Auto:** Benachrichtigungsbudget (inkl. Ruhezeiten), Haptik, `ACTION_SEND`-Share-Intent, Homescreen-Widget, TTS-Hör-Ausgabe mit Kapiteln (`MediaSession`) und Android-Auto-Integration auf echter Hardware prüfen.
+- [ ] **Optionaler Sofort-Push (`VITE_FCM_TOPIC_PUSH=false`):** Falls gewünscht, Firebase-Projekt anlegen, `google-services.json` lokal/per CI-Secret bereitstellen und das gemeinsame FCM-Topic aktivieren. Ohne Konfiguration bleibt der lokale `JobScheduler`-Monitor aktiv.
+
+## 4. Infrastruktur & Entwicklungsumgebung
+
+- [ ] **GitHub-Actions-Cron (Story-Pool):** Der Workflow `.github/workflows/story-pool.yml` (`*/30 * * * *`) kann sich zeitlich verzögern und wird von GitHub nach 60 Tagen Repo-Inaktivität automatisch pausiert; bei Bedarf manuell reaktivieren.
+- [ ] **Lokales Android SDK / JDK 21:** In dieser Arbeitsumgebung fehlen `ANDROID_HOME`/`ANDROID_SDK_ROOT` und JDK 21 (nur OpenJDK 25 vorhanden). Android-JUnit-Tests und Debug-APK-Builds werden stattdessen über `.github/workflows/android-test-apk.yml` in GitHub Actions verifiziert.
+- [ ] **Optionale Installation von `knip`:** Gemäß Regel 7 (keine Paketinstallation ohne Freigabe) wurde `knip` nicht installiert. In C2 wird eine fertige `knip.json` plus abhängigkeitsfreier TypeScript-Exportcheck angelegt; bei Bedarf kann `knip` manuell als `devDependency` ergänzt werden.
+
+## 5. Remote-Branches (Audit in C1)
+
+- [ ] Wird in Aufgabe **C1** befüllt: Nicht nachweislich gemergte Remote-Branches bleiben unberührt und werden hier dokumentiert.
