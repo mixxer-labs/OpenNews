@@ -19,6 +19,9 @@ import { useHomeStories } from './useHomeStories';
 const SmartFeedModal = lazy(() =>
   import('./SmartFeedModal').then(m => ({ default: m.SmartFeedModal })),
 );
+const DesktopReadingPane = lazy(() =>
+  import('./DesktopReadingPane').then(m => ({ default: m.DesktopReadingPane })),
+);
 
 interface HomeViewProps {
   stories: HomeStory[];
@@ -277,46 +280,59 @@ export const HomeView: React.FC<HomeViewProps> = React.memo(function HomeView({
                   onRefresh={onRefresh}
                 />
               ) : (
-                <HomeFeedList
-                  batchKey={state.batchKey}
-                  isToday={state.isToday}
-                  isLatest={state.isLatest}
-                  activeTopic={state.activeTopic}
-                  unreadOnly={state.unreadOnly}
-                  visibleArticles={state.visibleArticles}
-                  filteredStoriesCount={state.filteredStories.length}
-                  visibleLimit={state.visibleLimit}
-                  lead={state.lead}
-                  hasFocusColumn={state.hasFocusColumn}
-                  focusStories={state.focusStories}
-                  streamStories={state.streamStories}
-                  featured={state.featured}
-                  days={state.days}
-                  allArticles={allArticles}
-                  stories={stories}
-                  profile={profile}
-                  focusedStoryId={state.focusedStoryId}
-                  bookmarkedSet={state.bookmarkedSet}
-                  likedSet={state.likedSet}
-                  queueSet={state.queueSet}
-                  readSet={state.readSet}
-                  offlineLinks={offlineLinks}
-                  readingProgress={readingProgress}
-                  canSwipeDismiss={state.canSwipeDismiss}
-                  isStoryRead={state.isStoryRead}
-                  explainStory={state.explainStory}
-                  onOpenArticle={state.openFromFeed}
-                  onOpenStory={onOpenStory}
-                  onPlayBriefing={onPlayBriefing}
-                  onToggleBookmark={onToggleBookmark}
-                  onToggleLike={onToggleLike}
-                  onToggleQueue={onToggleQueue}
-                  onToggleRead={onToggleRead}
-                  onMuteSource={onMuteSource}
-                  onDismissLessLikeThis={onDismissLessLikeThis}
-                  onShowMore={state.showMore}
-                  onOpenDiscover={onOpenDiscover}
-                />
+                <div className={state.previewArticle ? 'xl:grid xl:grid-cols-[minmax(380px,460px)_1fr] xl:items-start xl:gap-6' : undefined}>
+                  <div className="min-w-0">
+                    <HomeFeedList
+                      batchKey={state.batchKey}
+                      isToday={state.isToday}
+                      isLatest={state.isLatest}
+                      activeTopic={state.activeTopic}
+                      unreadOnly={state.unreadOnly}
+                      visibleArticles={state.visibleArticles}
+                      filteredStoriesCount={state.filteredStories.length}
+                      visibleLimit={state.visibleLimit}
+                      lead={state.lead}
+                      hasFocusColumn={state.previewArticle ? false : state.hasFocusColumn}
+                      focusStories={state.previewArticle ? [] : state.focusStories}
+                      streamStories={state.previewArticle ? state.visibleArticles.slice(state.lead ? 1 : 0) : state.streamStories}
+                      featured={state.featured}
+                      days={state.days}
+                      allArticles={allArticles}
+                      stories={stories}
+                      profile={profile}
+                      focusedStoryId={state.focusedStoryId}
+                      bookmarkedSet={state.bookmarkedSet}
+                      likedSet={state.likedSet}
+                      queueSet={state.queueSet}
+                      readSet={state.readSet}
+                      offlineLinks={offlineLinks}
+                      readingProgress={readingProgress}
+                      canSwipeDismiss={state.canSwipeDismiss}
+                      isStoryRead={state.isStoryRead}
+                      explainStory={state.explainStory}
+                      onOpenArticle={state.openFromFeed}
+                      onOpenStory={onOpenStory}
+                      onPlayBriefing={onPlayBriefing}
+                      onToggleBookmark={onToggleBookmark}
+                      onToggleLike={onToggleLike}
+                      onToggleQueue={onToggleQueue}
+                      onToggleRead={onToggleRead}
+                      onMuteSource={onMuteSource}
+                      onDismissLessLikeThis={onDismissLessLikeThis}
+                      onShowMore={state.showMore}
+                      onOpenDiscover={onOpenDiscover}
+                    />
+                  </div>
+                  {state.previewArticle && (
+                    <Suspense fallback={null}>
+                      <DesktopReadingPane
+                        article={state.previewArticle}
+                        onOpenFullReader={state.openFromFeed}
+                        onClose={state.closePreviewPane}
+                      />
+                    </Suspense>
+                  )}
+                </div>
               )}
             </>
           )}

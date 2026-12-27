@@ -77,6 +77,7 @@ export function useHomeStories({
   const [unreadOnly, setUnreadOnly] = useState(false);
   const [topicsExpanded, setTopicsExpanded] = useState(false);
   const [focusedStoryId, setFocusedStoryId] = useState<string | null>(null);
+  const [previewStoryId, setPreviewStoryId] = useState<string | null>(null);
 
   const activeSmartFeed = useMemo(
     () => (activeSmartFeedId ? smartFeeds.find(feed => feed.id === activeSmartFeedId) ?? null : null),
@@ -213,23 +214,35 @@ export function useHomeStories({
     if (shortcutsSuspended || !hasActiveSources || visibleArticles.length === 0) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (!shouldHandleGlobalShortcut(event)) return;
-      if (event.key === 'j' || event.key === 'k') {
+      if (event.key === 'j' || event.key === 'k' || event.key === 'ArrowDown' || event.key === 'ArrowUp') {
         event.preventDefault();
-        const currentIndex = focusedStoryId
-          ? visibleArticles.findIndex(story => story.lead.id === focusedStoryId)
+        const anchorId = focusedStoryId ?? previewStoryId;
+        const currentIndex = anchorId
+          ? visibleArticles.findIndex(story => story.lead.id === anchorId)
           : -1;
-        const nextIndex = computeNextFocusedIndex(
-          currentIndex,
-          visibleArticles.length,
-          event.key === 'j' ? 'next' : 'prev',
-        );
+        const direction = event.key === 'j' || event.key === 'ArrowDown' ? 'next' : 'prev';
+        const nextIndex = computeNextFocusedIndex(currentIndex, visibleArticles.length, direction);
         const target = visibleArticles[nextIndex];
         if (!target) return;
         setFocusedStoryId(target.lead.id);
+        if (previewStoryId !== null) setPreviewStoryId(target.lead.id);
         const container = feedBody.current?.querySelector<HTMLElement>(
           `[data-story-id="${CSS.escape(target.lead.id)}"]`,
         );
         container?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        container?.querySelector<HTMLButtonElement>('button')?.focus({ preventScroll: true });
+      } else if (event.key === 'p') {
+        event.preventDefault();
+        const targetId = focusedStoryId ?? visibleArticles[0]?.lead.id ?? null;
+        if (targetId && previewStoryId !== targetId) setFocusedStoryId(targetId);
+        setPreviewStoryId(prev => (prev === targetId ? null : targetId));
+      } else if (event.key === 'Escape' && previewStoryId !== null) {
+        event.preventDefault();
+        const returnId = previewStoryId;
+        setPreviewStoryId(null);
+        const container = feedBody.current?.querySelector<HTMLElement>(
+          `[data-story-id="${CSS.escape(returnId)}"]`,
+        );
         container?.querySelector<HTMLButtonElement>('button')?.focus({ preventScroll: true });
       } else if (event.key === 'Enter' && focusedStoryId && !(event.target instanceof HTMLButtonElement)) {
         const target = visibleArticles.find(story => story.lead.id === focusedStoryId);
@@ -241,7 +254,12 @@ export function useHomeStories({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [shortcutsSuspended, hasActiveSources, visibleArticles, focusedStoryId, openFromFeed]);
+  }, [shortcutsSuspended, hasActiveSources, visibleArticles, focusedStoryId, previewStoryId, openFromFeed]);
+
+  const previewArticle = useMemo(
+    () => (previewStoryId ? visibleArticles.find(s => s.lead.id === previewStoryId)?.lead ?? null : null),
+    [previewStoryId, visibleArticles],
+  );
 
   const lead = isToday && showHero ? visibleArticles[0] : undefined;
   const headlines = visibleArticles.slice(lead ? 1 : 0);
@@ -300,6 +318,9 @@ export function useHomeStories({
     topicsExpanded,
     setTopicsExpanded,
     focusedStoryId,
+    previewArticle,
+    togglePreviewPane: () => setPreviewStoryId(prev => (prev ? null : (focusedStoryId ?? visibleArticles[0]?.lead.id ?? null))),
+    closePreviewPane: () => setPreviewStoryId(null),
     activeSmartFeed,
     isToday,
     isForYou,
