@@ -50,3 +50,18 @@ Abgelegt unter `test-results/baseline-screenshots/` (gitignored):
 - `story-390x844.png` (63 KB)
 - `reader-390x844.png` (79 KB)
 - `entdecken-390x844.png` (74 KB)
+
+## Q2 – Vorher/Nachher (nach Phase 1–4 + Lazy-Loading `DailyBriefingCard`)
+
+| Metrik | Baseline (B0) | Nach Q2 (Median, 3 Läufe) | Ziel / Gate |
+| --- | --- | --- | --- |
+| **Initial JS** (`check-web-budget.mjs`) | 208,4 KiB gzip | **177,2 KiB gzip** | Q2: ≤ 180 KiB · Gate: 210 KiB |
+| **Initial JS** (`perf-audit.mjs`) | 208,3 KiB gzip (651,9 KiB raw) | **177,1 KiB gzip (565,8 KiB raw)** | Q2: ≤ 180 KiB |
+| **CSS** (`perf-audit.mjs`) | 21,0 KiB gzip | **21,6 KiB gzip** | ≤ 25 KiB gzip |
+| **Home FCP** | 1780 ms | **1640 ms** | — |
+| **Home LCP** | 1888 ms | **1740 ms** | Q2: < 2000 ms · Gate: 2800 ms |
+| **Home CLS** | 0,0143 | **0** | Q2: < 0,05 · Gate: 0,1 |
+| **Home TBT / INP** | 45 ms / 69 ms | **45 ms / 70 ms** | Gate: 600 ms / 250 ms |
+| **Reader Open / Summary** | 859 ms / 301 ms | **881 ms / 433 ms** (CLS 0, TBT 0 ms) | Gate: 1500 ms |
+| **Settings Open / Search** | 1003 ms / 49 ms | **1001 ms / 50 ms** (CLS 0, TBT 0 ms) | Gate: 1600 ms |
+| Sichtbare Storys bei `390×844` | 1 Story | **3+ Storys** (U1) | U1: ≥ 3 Storys |
