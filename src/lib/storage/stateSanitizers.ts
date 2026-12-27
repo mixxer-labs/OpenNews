@@ -1,4 +1,4 @@
-import { DEFAULT_PREFERENCES, DEFAULT_RANKING_WEIGHTS, resolveHomeTab, resolveRetention, type AppPreferences, type CalmModePreferences, type RankingWeights } from './preferences';
+import { DEFAULT_PREFERENCES, DEFAULT_RANKING_WEIGHTS, FEED_DENSITIES, resolveHomeTab, resolveRetention, type AppPreferences, type CalmModePreferences, type FeedDensity, type RankingWeights } from './preferences';
 import { migrateCategoryList, resolveArticleCategoryId } from './idMigrations';
 import { resolveContentLanguages, resolvePreferredFormats, resolveUserRegion } from '../i18n/regionFormat';
 import type {
@@ -216,9 +216,14 @@ export function sanitizePreferences(raw: unknown): AppPreferences | undefined {
   const preferredFormats = Array.isArray(raw.preferredFormats)
     ? resolvePreferredFormats(raw.preferredFormats)
     : DEFAULT_PREFERENCES.preferredFormats;
-  const compactMode = typeof raw.compactMode === 'boolean'
+  const rawCompactMode = typeof raw.compactMode === 'boolean'
     ? raw.compactMode
     : raw.cards === 'compact' || raw.hero === false || raw.images === false;
+  const feedDensity: FeedDensity =
+    typeof raw.feedDensity === 'string' && (FEED_DENSITIES as readonly string[]).includes(raw.feedDensity)
+      ? (raw.feedDensity as FeedDensity)
+      : (rawCompactMode ? 'compact' : 'comfortable');
+  const compactMode = feedDensity === 'compact';
   const hideMedia = typeof raw.hideMedia === 'boolean' ? raw.hideMedia : DEFAULT_PREFERENCES.hideMedia;
   const hidePaywalled = typeof raw.hidePaywalled === 'boolean' ? raw.hidePaywalled : DEFAULT_PREFERENCES.hidePaywalled;
   const autoOfflinePreload = typeof raw.autoOfflinePreload === 'boolean' ? raw.autoOfflinePreload : DEFAULT_PREFERENCES.autoOfflinePreload;
@@ -230,6 +235,7 @@ export function sanitizePreferences(raw: unknown): AppPreferences | undefined {
     ...(contentLanguages && { contentLanguages }),
     preferredFormats,
     compactMode,
+    feedDensity,
     hideMedia,
     hidePaywalled,
     autoOfflinePreload,

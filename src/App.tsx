@@ -33,7 +33,7 @@ import { buildOnboardingRecommendations, detectUserRegionAndLanguages, type Cont
 import { triggerHaptic } from './lib/platform/haptics';
 import { normalizeProfile, recordArticleRead } from './lib/search/personalization';
 import type { AppStateController } from './lib/storage/appStateSnapshot';
-import { resolveHomeTab, type AppPreferences } from './lib/storage/preferences';
+import { resolveFeedDensity, resolveHomeTab, type AppPreferences } from './lib/storage/preferences';
 import { resolveTabTransitionVia } from './lib/ui/tabTransition';
 import { deriveStoryId, parseStoryHash, storyHashFor } from './lib/stories/storyIdentity';
 import type { AppLanguage, NewsArticle, NewsCategory } from './types/news';
@@ -376,10 +376,11 @@ function AppContent({ prefs }: { prefs: ReturnType<typeof usePreferences> }) {
     sources: src.activeSources.length, saved: Object.keys(feeds.savedArticles).length, read: feeds.readArticles.length,
   }), [src.activeSources.length, feeds.savedArticles, feeds.readArticles.length]);
 
+  const feedDensity = resolveFeedDensity(prefs.preferences);
   return (
     <div ref={nav.canvasRef} className={`opennews-canvas ${hasFloatingPlayer ? 'has-mini-player' : ''}`}
-      data-cards={prefs.preferences.compactMode ? 'compact' : 'balanced'} data-scale={prefs.preferences.textScale}
-      data-feed-images={!prefs.preferences.compactMode}>
+      data-cards={feedDensity === 'compact' ? 'compact' : 'balanced'} data-density={feedDensity} data-scale={prefs.preferences.textScale}
+      data-feed-images={feedDensity !== 'compact'}>
       {!prefs.onboarded ? <ErrorBoundary inline><Suspense fallback={<ViewStatus title={t('loadingView')} />}><Onboarding
         theme={prefs.theme} onTheme={prefs.setTheme} preferences={prefs.preferences} onPreferences={updatePreferences}
         sources={src.sources} onSetSourceSubscriptions={src.setSourceSubscriptions}

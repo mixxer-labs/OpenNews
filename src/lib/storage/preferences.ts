@@ -18,6 +18,17 @@ export const HOME_TABS = [...CANONICAL_HOME_TABS] as const;
 export const HOME_TAB_LABELS = { today: 'Heute', 'for-you': 'Für dich', latest: 'Neueste' } as const;
 export type HomeTab = CanonicalHomeTab;
 export type TextScale = 'small' | 'normal' | 'large';
+export const FEED_DENSITIES = ['compact', 'comfortable', 'magazine'] as const;
+export type FeedDensity = typeof FEED_DENSITIES[number];
+
+export function resolveFeedDensity(
+  prefs: Pick<AppPreferences, 'compactMode' | 'feedDensity'>,
+): FeedDensity {
+  if (prefs.feedDensity && (FEED_DENSITIES as readonly string[]).includes(prefs.feedDensity)) {
+    return prefs.feedDensity;
+  }
+  return prefs.compactMode ? 'compact' : 'comfortable';
+}
 
 export const RETENTION_KEYS = ['2', '4', '7', '14', '30', '90'] as const;
 export type Retention = typeof RETENTION_KEYS[number];
@@ -52,6 +63,7 @@ export interface AppPreferences {
   contentLanguages?: AppLanguage[];
   preferredFormats?: ContentFormat[];
   compactMode: boolean;
+  feedDensity?: FeedDensity;
   hideMedia?: boolean;
   hidePaywalled?: boolean;
   autoOfflinePreload?: boolean;
@@ -84,6 +96,7 @@ export const DEFAULT_PREFERENCES: AppPreferences = {
   language: 'system',
   preferredFormats: [...DEFAULT_CONTENT_FORMATS],
   compactMode: false,
+  feedDensity: 'comfortable',
   hideMedia: false,
   hidePaywalled: false,
   autoOfflinePreload: false,

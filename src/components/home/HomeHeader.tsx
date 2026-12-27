@@ -1,6 +1,16 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Check, Download, Filter, Headphones, LoaderCircle, MoreHorizontal, Plus, RefreshCw, X } from 'lucide-react';
-import { HOME_TABS, type HomeTab } from '../../lib/storage/preferences';
+import { FEED_DENSITIES, HOME_TABS, type FeedDensity, type HomeTab } from '../../lib/storage/preferences';
+import type { AppLanguage } from '../../types/news';
+
+const DENSITY_LABELS: Record<AppLanguage, { heading: string; compact: string; comfortable: string; magazine: string }> = {
+  de: { heading: 'Dichte', compact: 'Kompakt', comfortable: 'Komfortabel', magazine: 'Magazin' },
+  en: { heading: 'Density', compact: 'Compact', comfortable: 'Comfortable', magazine: 'Magazine' },
+  fr: { heading: 'Densité', compact: 'Compact', comfortable: 'Confortable', magazine: 'Magazine' },
+  es: { heading: 'Densidad', compact: 'Compacto', comfortable: 'Cómodo', magazine: 'Revista' },
+  it: { heading: 'Densità', compact: 'Compatto', comfortable: 'Confortevole', magazine: 'Rivista' },
+  pt: { heading: 'Densidade', compact: 'Compacto', comfortable: 'Confortável', magazine: 'Revista' },
+};
 import { useI18n } from '../../lib/i18n/i18n';
 import type { SmartFeed } from '../../lib/search/smartFeeds';
 import type { OfflinePackProgress } from '../../lib/reader/offlinePack';
@@ -23,6 +33,8 @@ interface HomeHeaderProps {
   offlinePackProgress: OfflinePackProgress | null;
   onDownloadOfflinePack?: () => void;
   onCancelOfflinePack?: () => void;
+  feedDensity?: FeedDensity;
+  onChangeDensity?: (density: FeedDensity) => void;
   onRefresh: (force?: boolean) => Promise<void>;
 }
 
@@ -43,9 +55,12 @@ export function HomeHeader({
   offlinePackProgress,
   onDownloadOfflinePack,
   onCancelOfflinePack,
+  feedDensity = 'comfortable',
+  onChangeDensity,
   onRefresh,
 }: HomeHeaderProps) {
-  const { t, homeTabLabel, formatHeaderDate, formatTime } = useI18n();
+  const { lang, t, homeTabLabel, formatHeaderDate, formatTime } = useI18n();
+  const densityCopy = DENSITY_LABELS[lang] ?? DENSITY_LABELS.de;
   const [moreMenuOpen, setMoreMenuOpen] = useState(false);
   const moreMenuRef = useRef<HTMLDivElement>(null);
 
@@ -248,6 +263,40 @@ export function HomeHeader({
                           )}
                         </button>
                       )}
+                    </>
+                  )}
+
+                  {onChangeDensity && (
+                    <>
+                      <div className="my-1 border-t border-[var(--line)]" role="separator" />
+                      <div className="px-2.5 py-1.5" role="group" aria-label={densityCopy.heading}>
+                        <p className="mb-1.5 text-[11px] font-bold uppercase tracking-wide text-[var(--muted)]">
+                          {densityCopy.heading}
+                        </p>
+                        <div className="grid grid-cols-3 gap-1">
+                          {FEED_DENSITIES.map(mode => (
+                            <button
+                              key={mode}
+                              type="button"
+                              role="menuitemradio"
+                              aria-checked={feedDensity === mode}
+                              data-testid={`density-option-${mode}`}
+                              onClick={() => {
+                                triggerHaptic('selection');
+                                onChangeDensity(mode);
+                                setMoreMenuOpen(false);
+                              }}
+                              className={`min-h-[36px] rounded-lg px-1.5 text-[11px] font-semibold transition-colors ${
+                                feedDensity === mode
+                                  ? 'bg-[var(--accent)] text-white'
+                                  : 'bg-[var(--control)] text-[var(--ink)] hover:opacity-85'
+                              }`}
+                            >
+                              {densityCopy[mode]}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
                     </>
                   )}
 

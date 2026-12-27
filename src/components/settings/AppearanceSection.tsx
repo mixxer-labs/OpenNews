@@ -51,7 +51,7 @@ export function Appearance({
           checked={Boolean(preferences.compactMode)}
           helpText={t('settingsCompactModeDesc')}
           helpId="compact-mode-setting-help"
-          onChange={checked => onPreferences({ ...preferences, compactMode: checked })}
+          onChange={checked => onPreferences({ ...preferences, compactMode: checked, feedDensity: checked ? 'compact' : 'comfortable' })}
         />
         {onNewspaperMode && (
           <ToggleSwitch

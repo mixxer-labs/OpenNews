@@ -5,6 +5,7 @@ import type { useAudioSession } from '../../hooks/useAudioSession';
 import type { useBackupRestore } from '../../hooks/useBackupRestore';
 import type { DeviceSyncApi } from '../../hooks/useDeviceSync';
 import type { useFeedEngine } from '../../hooks/useFeedEngine';
+import { resolveFeedDensity } from '../../lib/storage/preferences';
 import type { useGlobalShortcuts } from '../../hooks/useGlobalShortcuts';
 import type { useNativeBridges } from '../../hooks/useNativeBridges';
 import type { useNotifications } from '../../hooks/useNotifications';
@@ -129,7 +130,15 @@ export function AppMainContent({
               onOpenBriefing={() => nav.navigate({ briefing: true })}
               onPlayBriefing={onPlayBriefing}
               briefingPlaying={audio.briefingActive}
-              showHero={!prefs.preferences.compactMode}
+              showHero={resolveFeedDensity(prefs.preferences) !== 'compact'}
+              feedDensity={resolveFeedDensity(prefs.preferences)}
+              onChangeDensity={next =>
+                updatePreferences({
+                  ...prefs.preferences,
+                  feedDensity: next,
+                  compactMode: next === 'compact',
+                })
+              }
               selectedCategory={prefs.homeCategory}
               onSelectCategory={next => startTransition(() => prefs.setHomeCategory(next))}
               profile={personalization.normalizedProfile}

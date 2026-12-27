@@ -191,6 +191,10 @@
 [data-cards="compact"] .article-card-compact { gap: 8px; padding: 8px; }
 [data-cards="compact"] .article-card-compact .article-thumbnail { width: 64px; height: 64px; }
 [data-feed-images="false"] .article-card .article-thumbnail { display: none; }
+[data-density="compact"] .article-card .article-summary { display: none; }
+[data-density="compact"] .article-card-lead { border-radius: 16px; }
+[data-density="magazine"] .article-card .article-thumbnail { max-height: 26rem; }
+[data-density="magazine"] .article-card .article-summary { -webkit-line-clamp: 4; line-clamp: 4; }
 
 /* ── Swipe-to-Dismiss ("Weniger davon") ── */
 .swipe-card-shell {
