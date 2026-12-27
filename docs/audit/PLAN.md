@@ -191,7 +191,7 @@ Vorher `DESIGN.md` und `docs/design/` lesen. Bestehende Designsprache weiterentw
 
 ## 8. Phase 5 – Qualität & Release-Vorbereitung
 
-- [ ] **Q1** E2E für F1–F4, F9, offline, Pool-Ausfall, Datenmigration von `0.4.1`.
+- [x] **Q1** E2E für F1–F4, F9, offline, Pool-Ausfall, Datenmigration von `0.4.1`.
 - [ ] **Q2** Budgets: Initial-JS ≤ 180 KiB nach allen Features, LCP < 2,0 s und CLS < 0,05 im bestehenden Perf-Audit.
 - [ ] **Q3** 6 Sprachen vollständig, Test auf fehlende Keys und hartcodierte UI-Texte.
 - [ ] **Q4** Version `0.5.0`, `CHANGELOG.md`, Website, Screenshots, Store-Texte, Datenschutzerklärung an neue Datenflüsse anpassen.

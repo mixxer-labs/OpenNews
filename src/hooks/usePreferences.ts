@@ -4,6 +4,7 @@ import { resolveLanguage } from '../lib/i18n/i18n';
 import { setHapticsEnabled } from '../lib/platform/haptics';
 import {
   DEFAULT_PREFERENCES,
+  resolveFeedDensity,
   resolveFullTextSourceIds,
   resolveHomeTab,
   resolveRetention,
@@ -36,9 +37,11 @@ export function usePreferences() {
       fullTextDisabledSourceIds,
     );
     const legacyRaw = raw as Record<string, unknown>;
-    const compactMode = typeof raw.compactMode === 'boolean'
+    const rawCompactMode = typeof raw.compactMode === 'boolean'
       ? raw.compactMode
       : legacyRaw.cards === 'compact' || legacyRaw.hero === false || legacyRaw.images === false;
+    const feedDensity = resolveFeedDensity({ compactMode: rawCompactMode, feedDensity: raw.feedDensity });
+    const compactMode = feedDensity === 'compact';
     const hideMedia = typeof raw.hideMedia === 'boolean' ? raw.hideMedia : false;
     const hidePaywalled = typeof raw.hidePaywalled === 'boolean' ? raw.hidePaywalled : false;
     const autoOfflinePreload = typeof raw.autoOfflinePreload === 'boolean' ? raw.autoOfflinePreload : false;
@@ -51,6 +54,7 @@ export function usePreferences() {
       ...(Array.isArray(raw.contentLanguages) ? { contentLanguages: raw.contentLanguages } : {}),
       preferredFormats,
       compactMode,
+      feedDensity,
       hideMedia,
       hidePaywalled,
       autoOfflinePreload,
@@ -63,6 +67,8 @@ export function usePreferences() {
       topics: Array.isArray(raw.topics) ? raw.topics : DEFAULT_PREFERENCES.topics,
       fullTextSourceIds,
       fullTextDisabledSourceIds,
+      ...(raw.rankingWeights ? { rankingWeights: raw.rankingWeights } : {}),
+      ...(raw.calmMode ? { calmMode: raw.calmMode } : {}),
     };
   }, [storedPreferences]);
 
