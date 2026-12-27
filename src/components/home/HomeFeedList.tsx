@@ -11,9 +11,11 @@ import { ArticleImage } from './ArticleImage';
 import { SourceIcon } from '../sources/SourceIcon';
 import type { CalmHomeStory } from '../../lib/search/calmMode';
 import { CATEGORY_TEXT_STYLES, CompactArticleCard, HeadlineArticleCard, SwipeableArticleCard } from './ArticleCards';
-import { DailyBriefingCard } from './DailyBriefingCard';
 import { StoryClusterDisclosure, uniqueSourcesOf } from './StoryClusterDisclosure';
 
+const DailyBriefingCard = lazy(() =>
+  import('./DailyBriefingCard').then(m => ({ default: m.DailyBriefingCard })),
+);
 const DailyEditionPanel = lazy(() =>
   import('./DailyEditionPanel').then(m => ({ default: m.DailyEditionPanel })),
 );
@@ -384,11 +386,13 @@ export function HomeFeedList({
 
           {activeTopic === 'all' && !unreadOnly && visibleArticles.length >= 3 && (
             <div className="space-y-3">
-              <DailyBriefingCard
-                articles={allArticles.length > 0 ? allArticles : stories.map(s => s.lead)}
-                onOpenArticle={onOpenArticle}
-                onPlayBriefing={onPlayBriefing}
-              />
+              <Suspense fallback={null}>
+                <DailyBriefingCard
+                  articles={allArticles.length > 0 ? allArticles : stories.map(s => s.lead)}
+                  onOpenArticle={onOpenArticle}
+                  onPlayBriefing={onPlayBriefing}
+                />
+              </Suspense>
               {profile && (
                 <div className="space-y-3">
                   <button
