@@ -158,7 +158,7 @@ Eine **für alle identische** öffentliche Datei mit Story-Clustern aus dem Kata
   - 5/8/15 Storys, Fortschritt, klares Ende. Danach kein automatisches Nachladen. Morgen- und Abendausgabe.
   - Mindestens eine wichtige Story außerhalb der Interessen.
 - [x] **F3 „Seit du weg warst“:** nach > 8 h nur neue Entwicklungen, lokal aus `lastSeenAt` je Story.
-- [ ] **F4 Story folgen:** lokal gespeichert, „3 neue Berichte“, optionaler Push, Ablauf nach 14 Tagen Ruhe. In Backup und Sync aufnehmen.
+- [x] **F4 Story folgen:** lokal gespeichert, „3 neue Berichte“, optionaler Push, Ablauf nach 14 Tagen Ruhe. In Backup und Sync aufnehmen.
 - [ ] **F5 Ehrliche Schlagzeile**
   - Aus den **vorhandenen** Titeln des Clusters den sachlichsten als Lead wählen (Abzug für Teaser-Phrasen, Fragezeichen, Versalien, Superlative).
   - Nie umschreiben. Quelle immer sichtbar, alle Varianten auf F1.

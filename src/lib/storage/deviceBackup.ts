@@ -9,6 +9,7 @@ import type {
   PersonalizationProfile,
   ThemeMode,
 } from '../../types/news';
+import { sanitizeFollowedStories, type FollowedStoryEntry } from '../stories/followedStories';
 import type { MutedKeywordRule } from '../search/keywordFilter';
 import type { ArticleHighlight, AudioPositionEntry, ReadingProgressEntry } from '../reader/readerExtras';
 import { sanitizeSmartFeeds, type SmartFeed } from '../search/smartFeeds';
@@ -61,6 +62,7 @@ export interface DeviceBackupExtras {
   highlights?: ArticleHighlight[];
   readingQueueIds?: string[];
   mutedKeywords?: MutedKeywordRule[];
+  followedStories?: FollowedStoryEntry[];
   trackedKeywords?: string[];
   preferences?: AppPreferences;
   radioFavorites?: string[];
@@ -96,6 +98,7 @@ export interface ParsedDeviceBackup {
   highlights: ArticleHighlight[];
   readingQueueIds: string[];
   mutedKeywords: MutedKeywordRule[];
+  followedStories?: FollowedStoryEntry[];
   trackedKeywords: string[];
   preferences?: AppPreferences;
   radioFavorites: string[];
@@ -240,6 +243,7 @@ export function createDeviceBackup(
     highlights: extras.highlights ?? [],
     readingQueueIds: extras.readingQueueIds ?? [],
     mutedKeywords: extras.mutedKeywords ?? [],
+    ...(extras.followedStories ? { followedStories: extras.followedStories } : {}),
     trackedKeywords: extras.trackedKeywords ?? [],
     ...(extras.preferences && { preferences: sanitizePreferences(extras.preferences) }),
     radioFavorites: extras.radioFavorites ?? [],
@@ -356,6 +360,7 @@ export function parseDeviceBackup(text: string): ParsedDeviceBackup {
     highlights: sanitizeHighlights(data.highlights),
     readingQueueIds: sanitizeStringArray(data.readingQueueIds),
     mutedKeywords: sanitizeMutedKeywords(data.mutedKeywords),
+    ...(Array.isArray(data.followedStories) ? { followedStories: sanitizeFollowedStories(data.followedStories) } : {}),
     trackedKeywords: sanitizeStringArray(data.trackedKeywords, 200, 300),
     preferences: sanitizePreferences(data.preferences),
     radioFavorites: sanitizeStringArray(data.radioFavorites, 200, 200),

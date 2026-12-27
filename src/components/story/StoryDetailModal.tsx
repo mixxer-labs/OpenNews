@@ -1,7 +1,16 @@
-import { Check, Clock, Copy, ExternalLink, Layers, Lock, X } from 'lucide-react';
+import { Bell, BookmarkCheck, BookmarkPlus, Check, Clock, Copy, ExternalLink, Layers, Lock, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { HomeStory } from '../../lib/feeds/newsFeed';
 import { useI18n } from '../../lib/i18n/i18n';
+import {
+  followStory,
+  markFollowedStorySeen,
+  readFollowedStories,
+  toggleFollowAlert,
+  unfollowStory,
+  writeFollowedStories,
+  type FollowedStoryEntry,
+} from '../../lib/stories/followedStories';
 import { getStoryCopy } from '../../lib/stories/storyCopy';
 import { buildStoryDetailViewModel, storyHashFor } from '../../lib/stories/storyViewModel';
 import type { NewsArticle } from '../../types/news';
@@ -19,7 +28,37 @@ export function StoryDetailModal({ story, onOpenReport, onClose }: StoryDetailMo
   const vm = useMemo(() => buildStoryDetailViewModel(story), [story]);
   const [activeTab, setActiveTab] = useState<'headlines' | 'timeline'>('headlines');
   const [copied, setCopied] = useState(false);
+  const [followedEntries, setFollowedEntries] = useState<FollowedStoryEntry[]>(() => readFollowedStories());
   const closeBtnRef = useRef<HTMLButtonElement>(null);
+  const followedEntry = followedEntries.find(e => e.storyId === vm.storyId) ?? null;
+
+  useEffect(() => {
+    setFollowedEntries(prev => {
+      if (!prev.some(e => e.storyId === vm.storyId)) return prev;
+      const next = markFollowedStorySeen(prev, story);
+      writeFollowedStories(next);
+      return next;
+    });
+  }, [story, vm.storyId]);
+
+  const handleToggleFollow = () => {
+    setFollowedEntries(prev => {
+      const next = prev.some(e => e.storyId === vm.storyId)
+        ? unfollowStory(prev, vm.storyId)
+        : followStory(prev, story);
+      writeFollowedStories(next);
+      return next;
+    });
+  };
+
+  const handleToggleAlert = () => {
+    if (!followedEntry) return;
+    setFollowedEntries(prev => {
+      const next = toggleFollowAlert(prev, vm.storyId, !followedEntry.alertEnabled);
+      writeFollowedStories(next);
+      return next;
+    });
+  };
 
   useEffect(() => {
     closeBtnRef.current?.focus();
@@ -107,7 +146,8 @@ export function StoryDetailModal({ story, onOpenReport, onClose }: StoryDetailMo
           </div>
         </header>
 
-        <div className="flex items-center gap-2 border-b border-[var(--line)] px-5 py-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--line)] px-5 py-2.5">
+          <div className="flex items-center gap-2">
           <button
             type="button"
             data-testid="story-tab-headlines"
@@ -132,6 +172,36 @@ export function StoryDetailModal({ story, onOpenReport, onClose }: StoryDetailMo
             <Clock size={13} aria-hidden="true" />
             <span>{copy.tabTimeline}</span>
           </button>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              data-testid="story-follow-button"
+              aria-pressed={Boolean(followedEntry)}
+              onClick={handleToggleFollow}
+              className={`choice-pill inline-flex min-h-9 items-center gap-1.5 px-3 text-xs font-semibold ${
+                followedEntry ? 'is-active' : ''
+              }`}
+            >
+              {followedEntry ? <BookmarkCheck size={13} aria-hidden="true" /> : <BookmarkPlus size={13} aria-hidden="true" />}
+              <span>{followedEntry ? copy.followingStory : copy.followStory}</span>
+            </button>
+            {followedEntry && (
+              <button
+                type="button"
+                data-testid="story-follow-alert-button"
+                aria-pressed={followedEntry.alertEnabled}
+                aria-label={copy.followAlertLabel}
+                onClick={handleToggleAlert}
+                className={`inline-flex min-h-9 min-w-9 items-center justify-center rounded-full border border-[var(--line)] ${
+                  followedEntry.alertEnabled ? 'bg-[var(--accent)] text-white' : 'bg-[var(--panel-2)] text-[var(--muted)]'
+                }`}
+              >
+                <Bell size={14} aria-hidden="true" />
+              </button>
+            )}
+          </div>
         </div>
 
         <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">

@@ -1,6 +1,7 @@
 import { Capacitor, CapacitorHttp } from '@capacitor/core';
 import { fromBase64Url, toBase64Url } from './base64';
 import { LEGACY_CATEGORY_MAP, migrateCategoryWeightMap, resolveArticleCategoryId } from './idMigrations';
+import { sanitizeFollowedStories } from '../stories/followedStories';
 import { sanitizeSmartFeeds } from '../search/smartFeeds';
 import { sanitizeBookmarkCollections } from './bookmarkCollections';
 import {
@@ -294,6 +295,7 @@ export function buildLocalSyncDocument(state: SyncStateInput, ledger: SyncLedger
   const highlightMap = new Map(state.highlights.map(h => [h.id, h]));
   const smartFeedMap = new Map(state.smartFeeds.map(f => [f.id, f]));
   const mutedMap = new Map(state.mutedKeywords.map(m => [m.id, m]));
+  const followedMap = state.followedStories ? new Map(state.followedStories.map(f => [f.storyId, f])) : null;
   const profile = state.profile;
 
   const likedArticles = deriveArticleSnapshots(state.likedArticles, ledger.likedArticles, deviceId, now, SYNC_MAX_LIKED_ARTICLES);
@@ -341,6 +343,7 @@ export function buildLocalSyncDocument(state: SyncStateInput, ledger: SyncLedger
     highlights: deriveEntry(highlightMap, ledger.highlights, deviceId, now, v => fingerprint(v)),
     smartFeeds: deriveEntry(smartFeedMap, ledger.smartFeeds, deviceId, now, v => fingerprint(v)),
     mutedKeywords: deriveEntry(mutedMap, ledger.mutedKeywords, deviceId, now, v => fingerprint(v)),
+    ...(followedMap ? { followedStories: deriveEntry(followedMap, ledger.followedStories ?? {}, deviceId, now, v => fingerprint(v)) } : {}),
     liked: deriveSet(profile.likedIds, ledger.liked, deviceId, now),
     disliked: deriveSet(profile.dislikedIds, ledger.disliked, deviceId, now),
     bookmarked: deriveSet(profile.bookmarkedIds, ledger.bookmarked, deviceId, now),
@@ -634,6 +637,17 @@ export function mergeSyncDocuments(local: SyncDocument, remote: SyncDocument, no
     highlights: mergeEntries(local.highlights, remote.highlights, 'Markierung', conflicts, now),
     smartFeeds: mergeEntries(local.smartFeeds, remote.smartFeeds, 'Smart-Feed', conflicts, now),
     mutedKeywords: mergeEntries(local.mutedKeywords, remote.mutedKeywords, 'Stummgeschaltetes Wort', conflicts, now),
+    ...((local.followedStories || remote.followedStories)
+      ? {
+          followedStories: mergeEntries(
+            local.followedStories ?? {},
+            remote.followedStories ?? {},
+            'Gefolgte Story',
+            conflicts,
+            now,
+          ),
+        }
+      : {}),
     liked,
     disliked,
     bookmarked: mergeSets(local.bookmarked, remote.bookmarked, 'Lesezeichen-Liste', conflicts, now),
@@ -701,6 +715,7 @@ export function materializeSyncDocument(doc: SyncDocument): MaterializedSyncStat
     highlights: aliveValues(doc.highlights),
     smartFeeds: aliveValues(doc.smartFeeds),
     mutedKeywords: aliveValues(doc.mutedKeywords),
+    ...(doc.followedStories ? { followedStories: aliveValues(doc.followedStories) } : {}),
     likedIds: aliveIds(doc.liked),
     dislikedIds: aliveIds(doc.disliked),
     bookmarkedIds: aliveIds(doc.bookmarked),
@@ -764,6 +779,7 @@ export function ledgerFromDocument(doc: SyncDocument, previous: SyncLedger, now 
     highlights: fromEntries(doc.highlights, fpOf),
     smartFeeds: fromEntries(doc.smartFeeds, fpOf),
     mutedKeywords: fromEntries(doc.mutedKeywords, fpOf),
+    ...(doc.followedStories ? { followedStories: fromEntries(doc.followedStories, fpOf) } : {}),
     liked: fromSet(doc.liked),
     disliked: fromSet(doc.disliked),
     bookmarked: fromSet(doc.bookmarked),
@@ -943,6 +959,7 @@ export function sanitizeSyncDocument(data: unknown): SyncDocument | null {
     highlights: sanitizedEntryMap(data.highlights, v => sanitizeHighlights([v])[0] ?? null),
     smartFeeds: sanitizedEntryMap(data.smartFeeds, v => sanitizeSmartFeeds([v])[0] ?? null),
     mutedKeywords: sanitizedEntryMap(data.mutedKeywords, v => sanitizeMutedKeywords([v])[0] ?? null),
+    ...(data.followedStories ? { followedStories: sanitizedEntryMap(data.followedStories, v => sanitizeFollowedStories([v])[0] ?? null) } : {}),
     liked: sanitizedSetMap(data.liked),
     disliked: sanitizedSetMap(data.disliked),
     bookmarked: sanitizedSetMap(data.bookmarked),
