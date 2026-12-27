@@ -3,6 +3,17 @@ import { Eye } from 'lucide-react';
 import { useI18n } from '../../lib/i18n/i18n';
 import { clearTransferLog, getTransferLog, type TransferLogEntry } from '../../lib/storage/transparencyLog';
 
+import type { AppLanguage } from '../../types/news';
+
+const DATE_LOCALES: Record<AppLanguage, string> = {
+  de: 'de-DE',
+  en: 'en-GB',
+  fr: 'fr-FR',
+  es: 'es-ES',
+  it: 'it-IT',
+  pt: 'pt-PT',
+};
+
 /**
  * Transparenz-Log (Issue #274): zeigt lokal, wann zuletzt was wohin ging –
  * Zeitpunkt und Empfänger, ohne Inhalte. Die Liste bleibt auf dem Gerät.
@@ -47,7 +58,7 @@ export function TransparencyLogSection() {
             {entries.slice(0, 30).map((entry, index) => (
               <li key={`${entry.at}:${index}`} className="flex flex-wrap items-baseline gap-x-2">
                 <time className="text-xs text-[var(--muted)]" dateTime={new Date(entry.at).toISOString()}>
-                  {new Date(entry.at).toLocaleString(lang === 'de' ? 'de-DE' : 'en-GB')}
+                  {new Date(entry.at).toLocaleString(DATE_LOCALES[lang] ?? 'en-GB')}
                 </time>
                 <span className="font-medium text-[var(--ink)]">{categoryText(entry)}</span>
                 <span className="text-[var(--muted)]">→ {entry.recipient} ({pathLabel(entry)})</span>

@@ -389,7 +389,7 @@ function AppContent({ prefs }: { prefs: ReturnType<typeof usePreferences> }) {
         onFinish={() => { if (!src.sources.some(s => s.subscribed)) handleLoadDefaultFeed(); prefs.setOnboarded(true); }}
         onConfigure={() => { prefs.setOnboarded(true); nav.openProfile('preferences'); }}
       /></Suspense></ErrorBoundary> : <>
-      <a href="#main-content" className="skip-link">{prefs.activeLanguage === 'de' ? 'Zum Inhalt springen' : 'Skip to content'}</a>
+      <a href="#main-content" className="skip-link">{t('skipToContent')}</a>
       <OfflineIndicator />
       <PWAUpdateBanner />
       <AlertBanner alertBanner={feeds.alertBanner} />

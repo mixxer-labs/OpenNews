@@ -25,7 +25,7 @@ export function StoryClusterDisclosure({
   onOpenReport: (report: NewsArticle) => void;
   onOpenStory?: (story: HomeStory) => void;
 }) {
-  const { t, formatRelative, lang } = useI18n();
+  const { t, formatRelative } = useI18n();
   const { reports } = story;
   if (reports.length < 2) return null;
 
@@ -35,7 +35,7 @@ export function StoryClusterDisclosure({
   const summaryLabel = totalPublishers > 1
     ? t('homeSourcesReport', { count: totalPublishers })
     : t('homeMoreReports');
-  const openStoryLabel = lang === 'de' ? 'Story-Übersicht' : 'Story view';
+  const openStoryLabel = t('storyOverviewButton');
 
   return (
     <div className="space-y-1">

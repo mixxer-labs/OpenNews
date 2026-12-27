@@ -104,7 +104,7 @@ export function HomeFeedList({
   onShowMore,
   onOpenDiscover,
 }: HomeFeedListProps) {
-  const { t, categoryLabel, formatRelative, lang } = useI18n();
+  const { t, categoryLabel, formatRelative } = useI18n();
   const [editionOpen, setEditionOpen] = useState(false);
   const [sinceState, setSinceState] = useState<{
     summary: import('../../lib/stories/sinceYouLeft').SinceYouLeftResult;
@@ -403,7 +403,7 @@ export function HomeFeedList({
                     className="choice-pill inline-flex min-h-9 items-center gap-1.5 px-3 text-xs font-semibold"
                   >
                     <Clock size={13} aria-hidden="true" />
-                    <span>{lang === 'de' ? 'Ausgabe (3 / 5 / 10 Min)' : 'Edition (3 / 5 / 10 min)'}</span>
+                    <span>{t('dailyEditionToggle')}</span>
                   </button>
                   {editionOpen && (
                     <Suspense fallback={null}>
