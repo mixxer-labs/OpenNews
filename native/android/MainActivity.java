@@ -2,6 +2,11 @@ package io.opennews.app;
 
 import android.content.Intent;
 import android.os.Bundle;
+import java.net.URI;
+import java.util.Locale;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import org.json.JSONObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
@@ -11,6 +16,50 @@ import androidx.activity.OnBackPressedCallback;
 import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {
+    private static final Pattern FIRST_HTTP_URL = Pattern.compile("https?://[^\\s<>\"')]+", Pattern.CASE_INSENSITIVE);
+
+    static String extractSafeSharedUrl(String raw) {
+        if (raw == null || raw.trim().isEmpty()) return null;
+        Matcher matcher = FIRST_HTTP_URL.matcher(raw.trim());
+        if (!matcher.find()) return null;
+        String candidate = matcher.group();
+        if (candidate.length() > 2000) return null;
+        try {
+            URI uri = new URI(candidate);
+            String scheme = uri.getScheme() == null ? "" : uri.getScheme().toLowerCase(Locale.ROOT);
+            if (!"http".equals(scheme) && !"https".equals(scheme)) return null;
+            if (uri.getUserInfo() != null && !uri.getUserInfo().isEmpty()) return null;
+            String host = uri.getHost() == null ? "" : uri.getHost().toLowerCase(Locale.ROOT);
+            if (host.isEmpty() || "localhost".equals(host) || host.endsWith(".localhost") || host.endsWith(".local")) {
+                return null;
+            }
+            if (host.equals("0.0.0.0") || host.equals("::1") || host.startsWith("127.")
+                || host.startsWith("10.") || host.startsWith("192.168.") || host.startsWith("169.254.")
+                || host.matches("^172\\.(1[6-9]|2[0-9]|3[0-1])\\..*")) {
+                return null;
+            }
+            return uri.toASCIIString();
+        } catch (Exception ignored) {
+            return null;
+        }
+    }
+
+    private void dispatchShareIntent(Intent intent) {
+        if (intent == null || !Intent.ACTION_SEND.equals(intent.getAction())) return;
+        String type = intent.getType();
+        if (type == null || !type.startsWith("text/")) return;
+        String safeUrl = extractSafeSharedUrl(intent.getStringExtra(Intent.EXTRA_TEXT));
+        if (safeUrl == null) return;
+        String subject = intent.getStringExtra(Intent.EXTRA_SUBJECT);
+        WebView view = getBridge() == null ? null : getBridge().getWebView();
+        if (view == null) return;
+        String js = "window.dispatchEvent(new CustomEvent('opennews-share-target',{detail:{url:"
+            + JSONObject.quote(safeUrl)
+            + (subject != null && !subject.isEmpty() ? ",title:" + JSONObject.quote(subject) : "")
+            + "}}));";
+        view.postDelayed(() -> view.evaluateJavascript(js, null), 600);
+    }
+
     @Override
     protected void onCreate(Bundle state) {
         registerPlugin(ArticleShare.class);
@@ -26,6 +75,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(SafeFetch.class);
         registerPlugin(OpenNewsHaptics.class);
         super.onCreate(state);
+        dispatchShareIntent(getIntent());
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
@@ -48,6 +98,13 @@ public class MainActivity extends BridgeActivity {
                 setEnabled(true);
             }
         });
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        dispatchShareIntent(intent);
     }
 
     @CapacitorPlugin(name = "ArticleShare")

@@ -310,6 +310,36 @@ function AppContent({ prefs }: { prefs: ReturnType<typeof usePreferences> }) {
     window.addEventListener('hashchange', syncFromHash);
     return () => window.removeEventListener('hashchange', syncFromHash);
   }, []);
+
+  useEffect(() => {
+    const saveShared = (search: string, cleanUrl: boolean) => {
+      if (!search.includes('share_url=') && !search.includes('share_text=')) return;
+      void import('./lib/platform/shareTarget').then(mod => {
+        const parsed = mod.parseShareTargetParams(search);
+        if (parsed) {
+          const item = mod.createSharedReadingListArticle(parsed);
+          feeds.setSavedArticles(prev => (prev[item.id] ? prev : { ...prev, [item.id]: item }));
+          reader.setReadingQueueIds(prev => (prev.includes(item.id) ? prev : [item.id, ...prev]));
+        }
+        if (cleanUrl && typeof window !== 'undefined') {
+          try {
+            window.history.replaceState(null, '', `${window.location.pathname}${window.location.hash}`);
+          } catch {
+            // Ignore history restrictions
+          }
+        }
+      });
+    };
+    saveShared(window.location.search, true);
+    const onNativeShare = (event: Event) => {
+      const detail = (event as CustomEvent<{ url?: string; title?: string }>).detail;
+      if (!detail?.url) return;
+      const params = new URLSearchParams({ share_url: detail.url, ...(detail.title ? { share_title: detail.title } : {}) });
+      saveShared(`?${params.toString()}`, false);
+    };
+    window.addEventListener('opennews-share-target', onNativeShare);
+    return () => window.removeEventListener('opennews-share-target', onNativeShare);
+  }, [feeds.setSavedArticles, reader.setReadingQueueIds]);
   const handleOpenStory = useCallback((story: HomeStory) => {
     const id = deriveStoryId(story);
     setActiveStoryId(id);
