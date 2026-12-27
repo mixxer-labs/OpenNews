@@ -171,6 +171,7 @@ export function AppMainContent({
               onMuteSource={personalization.handleMuteSource}
               userRegion={prefs.preferences.region}
               hidePaywalled={Boolean(prefs.preferences.hidePaywalled)}
+              calmMode={prefs.preferences.calmMode}
               onToggleHidePaywalled={() =>
                 updatePreferences({ ...prefs.preferences, hidePaywalled: !prefs.preferences.hidePaywalled })
               }

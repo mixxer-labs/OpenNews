@@ -1,4 +1,4 @@
-import { DEFAULT_PREFERENCES, DEFAULT_RANKING_WEIGHTS, resolveHomeTab, resolveRetention, type AppPreferences, type RankingWeights } from './preferences';
+import { DEFAULT_PREFERENCES, DEFAULT_RANKING_WEIGHTS, resolveHomeTab, resolveRetention, type AppPreferences, type CalmModePreferences, type RankingWeights } from './preferences';
 import { migrateCategoryList, resolveArticleCategoryId } from './idMigrations';
 import { resolveContentLanguages, resolvePreferredFormats, resolveUserRegion } from '../i18n/regionFormat';
 import type {
@@ -247,6 +247,18 @@ export function sanitizePreferences(raw: unknown): AppPreferences | undefined {
     ...(sanitizeRankingWeights(raw.rankingWeights) && {
       rankingWeights: sanitizeRankingWeights(raw.rankingWeights),
     }),
+    ...(sanitizeCalmMode(raw.calmMode) && {
+      calmMode: sanitizeCalmMode(raw.calmMode),
+    }),
+  };
+}
+
+function sanitizeCalmMode(raw: unknown): CalmModePreferences | undefined {
+  if (!isPlainObject(raw) || typeof raw.enabled !== 'boolean') return undefined;
+  return {
+    enabled: raw.enabled,
+    stressKeywords: sanitizeStringArray(raw.stressKeywords, 60, 100),
+    dampenedTopics: migrateCategoryList(sanitizeStringArray(raw.dampenedTopics, 40, 20)),
   };
 }
 

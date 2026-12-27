@@ -34,6 +34,12 @@ export const DEFAULT_RANKING_WEIGHTS: RankingWeights = {
   interests: 50,
 };
 
+export interface CalmModePreferences {
+  enabled: boolean;
+  stressKeywords: string[];
+  dampenedTopics: NewsCategory[];
+}
+
 export function resolveRetention(value: unknown): Retention {
   return typeof value === 'string' && (RETENTION_KEYS as readonly string[]).includes(value)
     ? value as Retention
@@ -59,6 +65,7 @@ export interface AppPreferences {
   fullTextSourceIds?: string[];
   fullTextDisabledSourceIds?: string[];
   rankingWeights?: RankingWeights;
+  calmMode?: CalmModePreferences;
 }
 
 export function resolveFullTextSourceIds(
