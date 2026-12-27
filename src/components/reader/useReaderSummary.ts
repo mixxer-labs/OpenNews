@@ -28,7 +28,7 @@ export function useReaderSummary({
   fallbackErrorLabel: string;
   onOpenAISettings: () => void;
 }) {
-  const [aiResult, setAiResult] = useState<AISummaryResult | null>(() => generateLocalExtractiveSummary(article));
+  const [aiResult, setAiResult] = useState<AISummaryResult | null>(() => generateLocalExtractiveSummary(article, lang));
   const [style, setStyle] = useState(() => resolveSummaryStyle(aiConfig.summaryStyle));
   const [aiLoading, setAiLoading] = useState(false);
   const [aiError, setAiError] = useState<string | null>(null);
@@ -133,15 +133,15 @@ export function useReaderSummary({
     summaryAbortRef.current?.abort();
     summaryRunRef.current++;
     setAiLoading(false);
-    setAiResult(generateLocalExtractiveSummary({ ...article, paragraphs: originalParagraphs }));
+    setAiResult(generateLocalExtractiveSummary({ ...article, paragraphs: originalParagraphs }, lang));
     setStyle(nextStyle);
   };
 
   const refreshLocalFallback = useCallback((nextParagraphs: string[]) => {
     setAiResult(previous => (previous?.mode === 'ai'
       ? previous
-      : generateLocalExtractiveSummary({ ...article, paragraphs: nextParagraphs })));
-  }, [article]);
+      : generateLocalExtractiveSummary({ ...article, paragraphs: nextParagraphs }, lang)));
+  }, [article, lang]);
 
   return {
     aiResult,

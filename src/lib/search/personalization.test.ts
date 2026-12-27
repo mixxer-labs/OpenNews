@@ -424,7 +424,8 @@ test('generateLocalExtractiveSummary extracts distinct full-body sentences and m
   };
   const realSummary = generateLocalExtractiveSummary(withFullBody);
   assert.equal(realSummary.isPreviewOnly, false);
-  assert.ok(realSummary.bullets.length >= 2);
+  assert.equal(realSummary.providerLabel, 'Originalsätze');
+  assert.equal(realSummary.bullets.length, 3);
   assert.ok(realSummary.bullets.every(b => b !== withFullBody.summary));
 
   const teaserOnly: NewsArticle = {
@@ -434,7 +435,7 @@ test('generateLocalExtractiveSummary extracts distinct full-body sentences and m
   };
   const preview = generateLocalExtractiveSummary(teaserOnly);
   assert.equal(preview.isPreviewOnly, true);
-  assert.equal(preview.providerLabel, 'Lokale Vorschau');
+  assert.equal(preview.providerLabel, 'Originalsätze');
 });
 
 test('rankArticlesForYou does not treat epoch-0 publishedAt as maximally fresh', () => {

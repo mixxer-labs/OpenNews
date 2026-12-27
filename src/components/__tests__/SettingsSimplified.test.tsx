@@ -131,8 +131,8 @@ describe('Issue #276 Simplified Settings & Reader AI Menu', () => {
           aiLoading={false}
           aiResult={{
             mode: 'local',
-            providerLabel: 'Lokale Vorschau',
-            bullets: ['Punkt 1'],
+            providerLabel: 'Originalsätze',
+            bullets: ['Punkt 1', 'Punkt 2', 'Punkt 3'],
             generatedAt: new Date().toISOString(),
           }}
           aiError={null}

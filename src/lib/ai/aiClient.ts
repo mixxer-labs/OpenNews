@@ -1,4 +1,5 @@
 import { createBrowserAISession, localAIAvailable, summarizeOnAndroid } from './localAI';
+import { extractiveSummaryLabel, summarizeExtractive } from './extractiveSummary';
 import { AI_OUTPUT_LANGUAGE_NAMES, getSummaryInstruction, resolveSummaryStyle, SUMMARY_STYLES } from './summaryStyles';
 import { withAIResult } from './aiCache';
 import { Capacitor } from '@capacitor/core';
@@ -282,17 +283,32 @@ async function analyzeOnDevice(
   const text = (article.paragraphs.join('\n\n') || article.summary).slice(0, 6000);
   const style = resolveSummaryStyle(config.summaryStyle);
   const native = Capacitor.getPlatform() === 'android';
-  if (native && (language !== 'en' || text.length <= 400)) {
-    throw new AIError('ai_device_english_min_length');
+  if (native && language !== 'en') {
+    return {
+      bullets: summarizeExtractive(text, language ?? outputLang, SUMMARY_STYLES[style].max),
+      mode: 'local' as const,
+      isPreviewOnly: false,
+      providerLabel: extractiveSummaryLabel(outputLang),
+      generatedAt: new Date().toISOString(),
+    };
+  }
+  if (native && text.length <= 400) {
+    return {
+      bullets: summarizeExtractive(text, 'en', SUMMARY_STYLES[style].max),
+      mode: 'local' as const,
+      isPreviewOnly: true,
+      providerLabel: extractiveSummaryLabel(outputLang),
+      generatedAt: new Date().toISOString(),
+    };
   }
   const prompt = native ? text : buildSummaryPrompt(article, style, outputLang);
   // Session creation on the web requires the user gesture for the initial model download.
-  const session = native ? undefined : createBrowserAISession();
+  const session = native ? undefined : createBrowserAISession(outputLang);
   try {
     return await withAIResult(config, 'device-summary', [article.id], prompt, async () => {
       const raw = session
         ? await (await session).prompt(prompt)
-        : JSON.stringify({ bullets: [await summarizeOnAndroid(text)] });
+        : JSON.stringify({ bullets: [await summarizeOnAndroid(text, 'en')] });
       return {
         bullets: parseSummaryBullets(raw, SUMMARY_STYLES[style].max),
         mode: 'ai' as const, providerLabel: 'Gemini Nano (auf diesem Gerät)', generatedAt: new Date().toISOString(),
