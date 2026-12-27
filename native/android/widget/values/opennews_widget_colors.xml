@@ -1,5 +1,6 @@
 <resources>
     <color name="widget_surface">#f6f5f2</color>
+    <color name="opennews_window_bg">#f5f3ee</color>
     <color name="widget_control">#EFEEEB</color>
     <color name="widget_topic">#A23640</color>
     <color name="widget_ink">#181A20</color>

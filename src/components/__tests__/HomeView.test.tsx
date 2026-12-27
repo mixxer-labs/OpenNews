@@ -418,4 +418,37 @@ describe('HomeView', () => {
     expect(screen.getByText('Bundestag beschließt Gesetz für Deutschland')).toBeInTheDocument();
     expect(screen.getByText('Nationalrat in Wien berät über neues Budget')).toBeInTheDocument();
   });
+
+  it('switches Latest list to single-column when desktop reading pane is open', async () => {
+    const stories: HomeStory[] = [
+      makeStory('s1', 'Erste Meldung im Desktop-Test', 'politics'),
+      makeStory('s2', 'Zweite Meldung im Desktop-Test', 'economy'),
+      makeStory('s3', 'Dritte Meldung im Desktop-Test', 'technology'),
+    ];
+    const { container } = render(
+      <I18nProvider lang="de">
+        <HomeView
+          stories={stories}
+          hasActiveSources={true}
+          showHero={false}
+          selectedCategory="latest"
+          onSelectCategory={vi.fn()}
+          profile={createDefaultProfile()}
+          isLoading={false}
+          onRefresh={async () => {}}
+          onOpenSources={vi.fn()}
+          onApplyStarterPack={vi.fn()}
+          onOpenArticle={vi.fn()}
+          onToggleBookmark={vi.fn()}
+          onToggleLike={vi.fn()}
+        />
+      </I18nProvider>,
+    );
+
+    expect(container.querySelector('.xl\\:grid-cols-3')).not.toBeNull();
+    fireEvent.keyDown(window, { key: 'j' });
+    fireEvent.keyDown(window, { key: 'p' });
+    expect(await screen.findByTestId('desktop-reading-pane')).toBeInTheDocument();
+    expect(container.querySelector('.xl\\:grid-cols-3')).toBeNull();
+  });
 });

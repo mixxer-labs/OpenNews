@@ -284,6 +284,7 @@ export const HomeView: React.FC<HomeViewProps> = React.memo(function HomeView({
                   <div className="min-w-0">
                     <HomeFeedList
                       batchKey={state.batchKey}
+                      compactPane={Boolean(state.previewArticle)}
                       isToday={state.isToday}
                       isLatest={state.isLatest}
                       activeTopic={state.activeTopic}

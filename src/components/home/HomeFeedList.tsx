@@ -25,6 +25,7 @@ const SinceYouLeftBanner = lazy(() =>
 
 interface HomeFeedListProps {
   batchKey: string;
+  compactPane?: boolean;
   isToday: boolean;
   isLatest: boolean;
   activeTopic: HomeTopicFilter;
@@ -66,6 +67,7 @@ interface HomeFeedListProps {
 
 export function HomeFeedList({
   batchKey,
+  compactPane = false,
   isToday,
   isLatest,
   activeTopic,
@@ -332,13 +334,11 @@ export function HomeFeedList({
                                 <span aria-hidden="true">·</span>
                                 <span className="whitespace-nowrap">{formatRelative(article.publishedAt)}</span>
                                 {rowPct > 0 ? (
-                                  <span className="whitespace-nowrap font-semibold text-[var(--accent)]">
-                                    <span aria-hidden="true">· </span>
+                                  <span className="whitespace-nowrap rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-[10.5px] font-semibold text-[var(--accent)]">
                                     {t('readingProgressLabel', { percent: rowPct })}
                                   </span>
                                 ) : isRowRead ? (
-                                  <span className="hidden sm:inline whitespace-nowrap">
-                                    <span aria-hidden="true">· </span>
+                                  <span className="hidden sm:inline-flex whitespace-nowrap rounded-full bg-[var(--control)] px-2 py-0.5 text-[10.5px]">
                                     {t('readLabel')}
                                   </span>
                                 ) : article.readingTimeMin > 0 ? (
@@ -348,8 +348,10 @@ export function HomeFeedList({
                                   </span>
                                 ) : null}
                                 {offlineLinks?.has(article.link) && (
-                                  <span data-testid="offline-ready-badge" className="whitespace-nowrap font-semibold text-[var(--accent)]">
-                                    <span aria-hidden="true">· </span>
+                                  <span
+                                    data-testid="offline-ready-badge"
+                                    className="whitespace-nowrap rounded-full bg-emerald-500/12 px-2 py-0.5 text-[10.5px] font-semibold text-emerald-700 dark:text-emerald-400"
+                                  >
                                     {t('offlineReadyBadge')}
                                   </span>
                                 )}
@@ -420,7 +422,7 @@ export function HomeFeedList({
               <h2 id="today-more" className="mb-3 text-xl font-bold tracking-tight">
                 {hasFocusColumn ? t('homeMore') : t('homeHeadlines')}
               </h2>
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+              <div className={compactPane ? 'grid grid-cols-1 gap-3' : 'grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3'}>
                 {renderStories(streamStories)}
               </div>
             </section>
@@ -430,11 +432,11 @@ export function HomeFeedList({
         [...days].map(([day, items]) => (
           <section key={day} aria-label={day}>
             <h2 className="mb-3 text-sm font-semibold tracking-wide text-[var(--muted)]">{day}</h2>
-            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">{renderStories(items)}</div>
+            <div className={compactPane ? 'grid grid-cols-1 gap-3' : 'grid gap-4 md:grid-cols-2 xl:grid-cols-3'}>{renderStories(items)}</div>
           </section>
         ))
       ) : (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <div className={compactPane ? 'grid grid-cols-1 gap-3' : 'grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3'}>
           {renderStories(visibleArticles)}
         </div>
       )}

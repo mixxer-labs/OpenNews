@@ -75,6 +75,15 @@ patchFile("android/app/build.gradle", text => {
   }
   return next;
 });
+
+patchFile("android/app/src/main/res/values/styles.xml", text =>
+  insertAfterFirst(
+    text,
+    /<item name="windowNoTitle">true<\/item>/,
+    "        <item name=\"android:windowBackground\">@color/opennews_window_bg</item>",
+    "android:windowBackground"
+  )
+);
 '
 
 cp -r native/android/widget/. android/app/src/main/res/

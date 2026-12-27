@@ -1,7 +1,10 @@
 import { isReducedMotionActive } from '../platform/haptics';
 
 export interface ViewTransitionDocument {
-  startViewTransition?: (updateCallback: () => void) => { finished?: Promise<unknown> };
+  startViewTransition?: (updateCallback: () => void) => {
+    ready?: Promise<unknown>;
+    finished?: Promise<unknown>;
+  };
 }
 
 export interface RunViewTransitionOptions {
@@ -27,7 +30,10 @@ export function runViewTransition(update: () => void, options?: RunViewTransitio
 
   if (targetDoc && typeof targetDoc.startViewTransition === 'function') {
     try {
-      targetDoc.startViewTransition(update);
+      const transition = targetDoc.startViewTransition(update);
+      // Viewport resizes or rapid transitions abort ready/finished promises; swallow cleanly.
+      void transition?.ready?.catch(() => {});
+      void transition?.finished?.catch(() => {});
       return true;
     } catch {
       update();
