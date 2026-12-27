@@ -203,7 +203,7 @@ Vorher `DESIGN.md` und `docs/design/` lesen. Bestehende Designsprache weiterentw
 
 ## 9. Phase 6 – Aufräumen (nach den Features)
 
-- [ ] **C1** Alte Remote-Branches (über 30) nur löschen, wenn `gh pr list --state merged` den zugehörigen PR bestätigt. Rest in `OFFEN.md` listen.
+- [x] **C1** Alte Remote-Branches (über 30) nur löschen, wenn `gh pr list --state merged` den zugehörigen PR bestätigt. Rest in `OFFEN.md` listen.
 - [ ] **C2** `knip.json` mit korrekten Entry Points anlegen (Vite, Functions, Worker, Website, Tests). Danach ungenutzte Exporte, Dateien und Dependencies entfernen. Kandidaten: `autoprefixer`, `dotenv`, ca. 90 Exporte. **Jeden Treffer per `rg` prüfen**; `@capacitor/android` und `@capacitor/ios` werden nativ bzw. von der CLI gebraucht. CI-Schritt ergänzen.
 - [ ] **C3** Dateien > 500 Zeilen nach Verantwortung teilen (ohne Daten- und Sprachdateien), vor allem `deviceSync.ts`, `MediaView.tsx`, `rssParser.ts`, `ArticleReaderModal.tsx`, `server.ts`.
 - [ ] **C4** Doku-Drift: README nennt 29 Komponententests (tatsächlich 87), `docs/store/next-steps.md` steht auf `0.3.2`. README sagt, Android stehe über „Google Play / AAB“ bereit: Status prüfen und nur Belegtes schreiben. `.gemini/settings.json` verweist auf ein fehlendes `GEMINI.md`. `docs:check` um die Komponententest-Zahl erweitern.
