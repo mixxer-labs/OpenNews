@@ -90,7 +90,34 @@ function cacheControlForPath(urlPath: string): string {
   return 'public, max-age=3600';
 }
 
+function indexStaticFiles(rootDir: string): Map<string, string> {
+  const files = new Map<string, string>();
+  const resolvedRoot = path.resolve(rootDir);
+  const walk = (dir: string) => {
+    let entries: fs.Dirent[];
+    try {
+      entries = fs.readdirSync(dir, { withFileTypes: true });
+    } catch {
+      return;
+    }
+    for (const entry of entries) {
+      if (entry.isSymbolicLink()) continue;
+      const fullPath = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        walk(fullPath);
+      } else if (entry.isFile()) {
+        const relUrl = `/${path.relative(resolvedRoot, fullPath).replaceAll(path.sep, '/')}`;
+        files.set(relUrl, fullPath);
+      }
+    }
+  };
+  walk(resolvedRoot);
+  return files;
+}
+
 export function serveStaticProduction(app: express.Express, distPath: string): void {
+  const resolvedDist = path.resolve(distPath);
+  const staticFiles = indexStaticFiles(resolvedDist);
   const compressedCache = new Map<string, { mtimeMs: number; data: Buffer }>();
 
   const serveCompressedFile = async (
@@ -167,13 +194,13 @@ export function serveStaticProduction(app: express.Express, distPath: string): v
       next();
       return;
     }
-    const relative = decodedPath === '/' ? 'index.html' : decodedPath.replace(/^\/+/, '');
-    const candidate = path.resolve(distPath, relative);
-    if (candidate !== distPath && !candidate.startsWith(`${distPath}${path.sep}`)) {
+    const urlKey = decodedPath === '/' ? '/index.html' : decodedPath;
+    const resolvedFile = staticFiles.get(urlKey);
+    if (!resolvedFile) {
       next();
       return;
     }
-    void serveCompressedFile(req, res, candidate, decodedPath).then(
+    void serveCompressedFile(req, res, resolvedFile, urlKey).then(
       (served) => {
         if (!served) next();
       },
@@ -181,14 +208,14 @@ export function serveStaticProduction(app: express.Express, distPath: string): v
     );
   });
 
-  app.use(express.static(distPath, {
+  app.use(express.static(resolvedDist, {
     setHeaders: (res, filePath) => {
-      const rel = `/${path.relative(distPath, filePath).replaceAll(path.sep, '/')}`;
+      const rel = `/${path.relative(resolvedDist, filePath).replaceAll(path.sep, '/')}`;
       res.setHeader('Cache-Control', cacheControlForPath(rel));
     },
   }));
 
-  const indexPath = path.join(distPath, 'index.html');
+  const indexPath = staticFiles.get('/index.html') ?? path.join(resolvedDist, 'index.html');
   app.use((req, res, next) => {
     if (req.path === '/api' || req.path.startsWith('/api/')) {
       res.setHeader('X-Content-Type-Options', 'nosniff');
