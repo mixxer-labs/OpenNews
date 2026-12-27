@@ -1,5 +1,5 @@
 import type { HomeStory } from '../feeds/newsFeed.ts';
-import { deriveStoryId } from './storyViewModel.ts';
+import { deriveStoryId } from './storyIdentity.ts';
 
 export const LAST_VISIT_KEY = 'opennews_last_visit_at';
 export const STORY_SEEN_MAP_KEY = 'opennews_story_seen_v1';
