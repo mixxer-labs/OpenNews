@@ -10,15 +10,25 @@ interface BarcodeDetectorConstructor {
   };
 }
 
-function qrSvg(payload: string): string {
-  if (!payload) return '';
+function qrMatrix(payload: string): { size: number; modules: Array<{ x: number; y: number }> } | null {
+  if (!payload) return null;
   try {
     const qr = qrcode(0, 'M');
     qr.addData(payload);
     qr.make();
-    return qr.createSvgTag({ cellSize: 6, margin: 12, scalable: true });
+    const count = qr.getModuleCount();
+    const margin = 2;
+    const modules: Array<{ x: number; y: number }> = [];
+    for (let row = 0; row < count; row += 1) {
+      for (let col = 0; col < count; col += 1) {
+        if (qr.isDark(row, col)) {
+          modules.push({ x: col + margin, y: row + margin });
+        }
+      }
+    }
+    return { size: count + margin * 2, modules };
   } catch {
-    return '';
+    return null;
   }
 }
 
@@ -35,7 +45,7 @@ export function SyncSettingsSection({ sync }: { sync: DeviceSyncApi }) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const invite = sync.inviteText;
-  const inviteSvg = useMemo(() => qrSvg(invite), [invite]);
+  const inviteQr = useMemo(() => qrMatrix(invite), [invite]);
 
   useEffect(() => () => {
     streamRef.current?.getTracks().forEach(track => track.stop());
@@ -137,14 +147,24 @@ export function SyncSettingsSection({ sync }: { sync: DeviceSyncApi }) {
 
           <div className="space-y-2">
             <h3 className="text-sm font-semibold text-[var(--ink)]">{t('syncInviteTitle')}</h3>
-            {settings.hosting && inviteSvg ? (
+            {settings.hosting && inviteQr ? (
               <div className="space-y-2">
-                <div
-                  className="mx-auto w-fit max-w-full overflow-hidden rounded-2xl bg-white p-2"
-                  role="img"
-                  aria-label={t('syncQrAlt')}
-                  dangerouslySetInnerHTML={{ __html: inviteSvg }}
-                />
+                <div className="mx-auto w-fit max-w-full overflow-hidden rounded-2xl bg-white p-2">
+                  <svg
+                    role="img"
+                    aria-label={t('syncQrAlt')}
+                    viewBox={`0 0 ${inviteQr.size} ${inviteQr.size}`}
+                    width={Math.min(260, inviteQr.size * 6)}
+                    height={Math.min(260, inviteQr.size * 6)}
+                    shapeRendering="crispEdges"
+                    className="block h-auto max-w-full"
+                  >
+                    <rect width={inviteQr.size} height={inviteQr.size} fill="#FFFFFF" />
+                    {inviteQr.modules.map(({ x, y }) => (
+                      <rect key={`${x}:${y}`} x={x} y={y} width={1} height={1} fill="#000000" />
+                    ))}
+                  </svg>
+                </div>
                 <p className="text-xs text-[var(--muted)]">{t('syncInviteHint')}</p>
                 <button className="choice-pill min-h-[44px]" type="button" onClick={() => void sync.stopHosting()}>
                   {t('syncStopHosting')}
