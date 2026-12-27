@@ -6,12 +6,12 @@ Die folgenden Produktions-Abhängigkeiten behalten ihre jeweiligen
 den jeweiligen Rechteinhabern; die vollständigen Lizenztexte liegen bei den
 Paketen (npm) bzw. in `LICENSES/` und `apps/website/public/fonts/`.
 
-Zusammenfassung nach Lizenz (119 Pakete):
+Zusammenfassung nach Lizenz (118 Pakete):
 
 - 0BSD: 1
 - Apache-2.0: 2
 - BlueOak-1.0.0: 1
-- BSD-2-Clause: 3
+- BSD-2-Clause: 2
 - BSD-3-Clause: 2
 - ISC: 6
 - MIT: 104
@@ -43,7 +43,6 @@ Zusammenfassung nach Lizenz (119 Pakete):
 | `debug` | 4.4.3 | MIT |
 | `decimal.js` | 10.6.0 | MIT |
 | `depd` | 2.0.0 | MIT |
-| `dotenv` | 18.0.10 | BSD-2-Clause |
 | `dunder-proto` | 1.0.1 | MIT |
 | `ee-first` | 1.1.1 | MIT |
 | `encodeurl` | 2.0.3 | MIT |

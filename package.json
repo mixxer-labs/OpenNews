@@ -40,7 +40,6 @@
     "@capacitor/core": "8.7.1",
     "@capacitor/ios": "8.7.1",
     "@mozilla/readability": "^0.6.0",
-    "dotenv": "^18.0.10",
     "express": "^5.3.0",
     "express-rate-limit": "^8.7.6",
     "fast-xml-parser": "^5.12.0",
@@ -67,7 +66,6 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
-    "autoprefixer": "^10.7.1",
     "esbuild": "^0.28.0",
     "google-auth-library": "^11.4.1",
     "happy-dom": "^21.0.4",
@@ -82,7 +80,7 @@
     "minimatch": "^11.0.9",
     "glob": "^14.0.6"
   },
-  "description": "Datenschutzfreundliche Nachrichten-App f\u00fcr Web und Android",
+  "description": "Datenschutzfreundliche Nachrichten-App für Web und Android",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/mixxermannipro/OpenNews.git"
