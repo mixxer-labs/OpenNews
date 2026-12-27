@@ -1,5 +1,6 @@
 import { Capacitor, CapacitorHttp } from '@capacitor/core';
 import { fromBase64Url, toBase64Url } from './base64';
+import { LEGACY_CATEGORY_MAP, migrateCategoryWeightMap, resolveArticleCategoryId } from './idMigrations';
 import { sanitizeSmartFeeds } from '../search/smartFeeds';
 import { sanitizeBookmarkCollections } from './bookmarkCollections';
 import {
@@ -24,7 +25,6 @@ import type {
   AppLanguage,
   FeedFormat,
   NewsArticle,
-  NewsCategory,
   NewsSource,
 } from '../../types/news';
 import type { AudioPositionEntry, ReadingProgressEntry } from '../reader/readerExtras';
@@ -776,7 +776,6 @@ export function ledgerFromDocument(doc: SyncDocument, previous: SyncLedger, now 
   };
 }
 
-const VALID_CATEGORIES = new Set(['Politik', 'Wirtschaft', 'Technologie', 'Wissenschaft', 'Europa', 'Gesellschaft', 'Kultur', 'Sport']);
 const VALID_SOURCE_FORMATS = new Set<FeedFormat>(['rss', 'atom', 'json', 'opendata', 'podcast']);
 const VALID_LANGUAGES = new Set<AppLanguage>(['de', 'en', 'fr', 'es', 'it', 'pt']);
 
@@ -791,7 +790,7 @@ export function sanitizeSyncSource(raw: unknown): NewsSource | null {
     name: raw.name.slice(0, 100),
     url: raw.url,
     format: typeof raw.format === 'string' && VALID_SOURCE_FORMATS.has(raw.format as FeedFormat) ? (raw.format as FeedFormat) : 'rss',
-    category: typeof raw.category === 'string' && VALID_CATEGORIES.has(raw.category) ? (raw.category as Exclude<NewsCategory, 'Alle' | 'Für dich'>) : 'Gesellschaft',
+    category: resolveArticleCategoryId(raw.category, 'society'),
     description: typeof raw.description === 'string' ? raw.description.slice(0, 400) : '',
     language: typeof raw.language === 'string' && VALID_LANGUAGES.has(raw.language as AppLanguage) ? (raw.language as AppLanguage) : 'de',
     ...(typeof raw.region === 'string' && raw.region ? { region: raw.region.slice(0, 8) } : {}),
@@ -853,17 +852,22 @@ function sanitizedWeightEntries(raw: unknown): SyncWeightEntries | undefined {
     const rawMap = raw[key];
     if (!isObject(rawMap)) continue;
     const map: Record<string, SyncEntry<number>> = {};
-    for (const [id, item] of Object.entries(rawMap).slice(0, 2000)) {
-      if (!isSafeKey(id) || id.length > 200) continue;
+    for (const [rawId, item] of Object.entries(rawMap).slice(0, 2000)) {
+      if (!isSafeKey(rawId) || rawId.length > 200) continue;
+      const id = key === 'topicWeights' ? (LEGACY_CATEGORY_MAP[rawId] ?? rawId) : rawId;
       const stamp = sanitizedStamp(item);
       if (!stamp || !isObject(item)) continue;
       const deletedAt = typeof item.deletedAt === 'number' && Number.isFinite(item.deletedAt) ? item.deletedAt : undefined;
       if (item.value === null || deletedAt !== undefined) {
-        map[id] = { ...stamp, value: null, ...(deletedAt !== undefined && { deletedAt }) };
+        if (!map[id] || stamp.updatedAt >= map[id].updatedAt) {
+          map[id] = { ...stamp, value: null, ...(deletedAt !== undefined && { deletedAt }) };
+        }
         continue;
       }
       if (typeof item.value === 'number' && Number.isFinite(item.value)) {
-        map[id] = { ...stamp, value: item.value };
+        if (!map[id] || stamp.updatedAt >= map[id].updatedAt) {
+          map[id] = { ...stamp, value: item.value };
+        }
       }
     }
     out[key] = map;
@@ -951,10 +955,10 @@ export function sanitizeSyncDocument(data: unknown): SyncDocument | null {
     audioPositions: sanitizeAudioPositions(data.audioPositions),
     radioPlayCounts: sanitizeNumberMap(data.radioPlayCounts, 500),
     weights: {
-      topicWeights: sanitizeNumberMap(weights.topicWeights),
+      topicWeights: migrateCategoryWeightMap(sanitizeNumberMap(weights.topicWeights), 'max'),
       sourceWeights: sanitizeNumberMap(weights.sourceWeights),
       keywordWeights: sanitizeNumberMap(weights.keywordWeights),
-      readingSecondsByTopic: sanitizeNumberMap(weights.readingSecondsByTopic),
+      readingSecondsByTopic: migrateCategoryWeightMap(sanitizeNumberMap(weights.readingSecondsByTopic), 'sum'),
       readingSecondsBySource: sanitizeNumberMap(weights.readingSecondsBySource),
       formatWeights: sanitizeNumberMap(weights.formatWeights),
       regionWeights: sanitizeNumberMap(weights.regionWeights),

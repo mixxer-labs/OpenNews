@@ -5,15 +5,15 @@ import type { NewsCategory, NewsSource } from '../../types/news';
 import { useI18n } from '../../lib/i18n/i18n';
 import { publicClientHttpUrl as publicHttpUrl } from '../../lib/api/clientHttpUrl';
 
-const CUSTOM_CATEGORIES: ReadonlyArray<Exclude<NewsCategory, 'Alle' | 'Für dich'>> = [
-  'Politik',
-  'Wirtschaft',
-  'Technologie',
-  'Wissenschaft',
-  'Europa',
-  'Gesellschaft',
-  'Kultur',
-  'Sport',
+const CUSTOM_CATEGORIES: ReadonlyArray<Exclude<NewsCategory, 'all' | 'for-you'>> = [
+  'politics',
+  'economy',
+  'technology',
+  'science',
+  'europe',
+  'society',
+  'culture',
+  'sport',
 ];
 
 interface CustomSourcePanelProps {
@@ -37,12 +37,12 @@ export const CustomSourcePanel: React.FC<CustomSourcePanelProps> = ({
     Array<{ name: string; url: string; format: 'rss' | 'atom' | 'json' }>
   >([]);
   const [discoveredCategory, setDiscoveredCategory] =
-    useState<Exclude<NewsCategory, 'Alle' | 'Für dich'>>('Politik');
+    useState<Exclude<NewsCategory, 'all' | 'for-you'>>('politics');
 
   const [customName, setCustomName] = useState('');
   const [customUrl, setCustomUrl] = useState('');
   const [customCategory, setCustomCategory] =
-    useState<Exclude<NewsCategory, 'Alle' | 'Für dich'>>('Politik');
+    useState<Exclude<NewsCategory, 'all' | 'for-you'>>('politics');
   const [customError, setCustomError] = useState<string | null>(null);
   const [transferStatus, setTransferStatus] = useState('');
 
@@ -185,7 +185,7 @@ export const CustomSourcePanel: React.FC<CustomSourcePanelProps> = ({
               <select
                 value={discoveredCategory}
                 onChange={event =>
-                  setDiscoveredCategory(event.target.value as Exclude<NewsCategory, 'Alle' | 'Für dich'>)
+                  setDiscoveredCategory(event.target.value as Exclude<NewsCategory, 'all' | 'for-you'>)
                 }
                 aria-label={t('sourcesDiscoverCategory')}
                 className="preference-input min-h-9 rounded-full px-3 text-xs font-semibold"
@@ -259,7 +259,7 @@ export const CustomSourcePanel: React.FC<CustomSourcePanelProps> = ({
           <select
             value={customCategory}
             onChange={event =>
-              setCustomCategory(event.target.value as Exclude<NewsCategory, 'Alle' | 'Für dich'>)
+              setCustomCategory(event.target.value as Exclude<NewsCategory, 'all' | 'for-you'>)
             }
             aria-label={t('sourcesCatAll')}
             className="preference-input min-h-[44px] rounded-full px-3.5 text-xs font-semibold"

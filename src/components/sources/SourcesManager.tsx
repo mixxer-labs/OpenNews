@@ -77,7 +77,7 @@ export const SourcesManager: React.FC<SourcesManagerProps> = ({
   const deferredQuery = useDeferredValue(query);
   const [selectedLang, setSelectedLang] = useState<'all' | AppLanguage>('all');
   const [showAllLangs, setShowAllLangs] = useState(false);
-  const [selectedCategory, setSelectedCategory] = useState<'all' | Exclude<NewsCategory, 'Alle' | 'Für dich'>>('all');
+  const [selectedCategory, setSelectedCategory] = useState<'all' | Exclude<NewsCategory, 'all' | 'for-you'>>('all');
   const [sourceType, setSourceType] = useState<SourceTypeFilter>('all');
   const [onlySelected, setOnlySelected] = useState(false);
   const [onlyFailed, setOnlyFailed] = useState(initialOnlyFailed);
@@ -95,9 +95,9 @@ export const SourcesManager: React.FC<SourcesManagerProps> = ({
   const [editDraft, setEditDraft] = useState<{
     name: string;
     url: string;
-    category: Exclude<NewsCategory, 'Alle' | 'Für dich'>;
+    category: Exclude<NewsCategory, 'all' | 'for-you'>;
     format: NewsSource['format'];
-  }>({ name: '', url: '', category: 'Politik', format: 'rss' });
+  }>({ name: '', url: '', category: 'politics', format: 'rss' });
 
   const fullTextSet = useMemo(() => new Set(fullTextSourceIds), [fullTextSourceIds]);
   const isSourceFailing = (src: NewsSource): boolean => {
@@ -398,7 +398,7 @@ export const SourcesManager: React.FC<SourcesManagerProps> = ({
           <select
             value={selectedCategory}
             onChange={event =>
-              setSelectedCategory(event.target.value as 'all' | Exclude<NewsCategory, 'Alle' | 'Für dich'>)
+              setSelectedCategory(event.target.value as 'all' | Exclude<NewsCategory, 'all' | 'for-you'>)
             }
             aria-label={t('sourcesCatAll')}
             className="preference-input min-h-[44px] rounded-full px-3.5 text-xs font-semibold"

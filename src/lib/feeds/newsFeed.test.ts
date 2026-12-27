@@ -9,7 +9,7 @@ const article: NewsArticle = {
   id: 'a', sourceId: 'first', sourceName: 'First', sourceShortCode: 'F', sourceColor: '#000',
   title: 'Ein wichtiger Bericht', summary: '', paragraphs: [],
   link: 'https://example.org/news/story?edition=de',
-  category: 'Politik', publishedAt: '2026-11-13T08:00:00Z', readingTimeMin: 2, keywords: [],
+  category: 'politics', publishedAt: '2026-11-13T08:00:00Z', readingTimeMin: 2, keywords: [],
 };
 
 test('deduplicates syndication and tracking links but keeps distinct editions', () => {
@@ -58,12 +58,12 @@ test('balances sources and topics before filling the agenda with one provider', 
     ...article, id: 'crowded-' + index, title: 'Meldung ' + index, link: 'https://example.org/crowded/' + index,
     publishedAt: new Date(now - 60_000 * (index + 1)).toISOString(), isBreaking: true,
   }));
-  const alternatives = (['Kultur', 'Wissenschaft', 'Technologie'] as const).map((category, index) => ({
+  const alternatives = (['culture', 'science', 'technology'] as const).map((category, index) => ({
     ...article, category, id: 'different-' + index, sourceId: 'source-' + index,
     title: category, link: 'https://example.net/' + index, publishedAt: new Date(now - 3_600_000).toISOString(),
   }));
   const sections = buildHomeSections([...crowded, ...alternatives], createDefaultProfile(), [], now);
-  for (const key of ['Heute', 'Für dich'] as const) {
+  for (const key of ['today', 'for-you'] as const) {
     const top = sections[key].slice(0, 5).map(story => story.lead);
     assert.equal(new Set(top.map(item => item.sourceId)).size, 4);
     assert.equal(new Set(top.map(item => item.category)).size, 4);
@@ -85,9 +85,9 @@ test('keeps the newest version of a story on Neueste and omits unusable timestam
   };
   const invalid = { ...article, id: 'e', publishedAt: 'invalid' };
   const sections = buildHomeSections([future, slightSkew, invalid, older, related, recent], createDefaultProfile(), [], now);
-  assert.deepEqual(sections.Neueste.map(story => story.lead.id), ['f', 'a', 'c']);
-  assert.deepEqual(sections.Neueste[1].reports, [recent, related]);
-  assert.equal(sections['Für dich'].length, 2);
+  assert.deepEqual(sections.latest.map(story => story.lead.id), ['f', 'a', 'c']);
+  assert.deepEqual(sections.latest[1].reports, [recent, related]);
+  assert.equal(sections['for-you'].length, 2);
 });
 
 test('deduplicates tracking parameters from AT Internet, Matomo, Webtrekk and publisher campaigns', () => {
@@ -117,14 +117,14 @@ test('makes room in the first four recommendations for reporting beyond strong i
   const now = new Date(2026, 10, 14, 18).getTime();
   const personal = Array.from({ length: 8 }, (_, index) => ({
     ...article, id: 'sports-' + index, sourceId: 'sports-source-' + index,
-    title: 'Spielbericht ' + index, category: 'Sport' as const, keywords: ['Fußball', 'Liga', 'Pokal'],
+    title: 'Spielbericht ' + index, category: 'sport' as const, keywords: ['Fußball', 'Liga', 'Pokal'],
     link: 'https://example.org/sports/' + index, publishedAt: new Date(now - 60_000).toISOString(),
   }));
   const publicStory = {
     ...article, id: 'public-agenda', publishedAt: new Date(now - 21 * 3_600_000).toISOString(),
   };
-  const profile = { ...createDefaultProfile(), topicWeights: { Sport: 3 }, keywordWeights: { Fußball: 3, Liga: 3, Pokal: 3 } };
-  const top = buildHomeSections([...personal, publicStory], profile, [], now)['Für dich'].slice(0, 4);
+  const profile = { ...createDefaultProfile(), topicWeights: { sport: 3 }, keywordWeights: { Fußball: 3, Liga: 3, Pokal: 3 } };
+  const top = buildHomeSections([...personal, publicStory], profile, [], now)['for-you'].slice(0, 4);
   assert.equal(top[3].lead.id, publicStory.id);
   assert.equal(top[3].reason, 'Wichtiges Thema außerhalb deiner Interessen');
 });
@@ -144,9 +144,9 @@ test('uses corroboration and handles obvious teasers without changing chronology
     link: 'https://another.example.com/details', publishedAt: new Date(now - 90 * 60_000).toISOString(),
   };
   const sections = buildHomeSections([teaser, report, secondReport], createDefaultProfile(), [], now);
-  assert.deepEqual(sections.Heute.map(story => story.lead.id), ['report', 'teaser']);
-  assert.equal(sections.Heute[0].reason, 'Von mehreren Quellen berichtet');
-  assert.deepEqual(sections.Neueste.map(story => story.lead.id), ['teaser', 'report']);
+  assert.deepEqual(sections.today.map(story => story.lead.id), ['report', 'teaser']);
+  assert.equal(sections.today[0].reason, 'Von mehreren Quellen berichtet');
+  assert.deepEqual(sections.latest.map(story => story.lead.id), ['teaser', 'report']);
 });
 
 test('reduces the influence of learned interests before the 48-hour cutoff', () => {
@@ -154,14 +154,14 @@ test('reduces the influence of learned interests before the 48-hour cutoff', () 
   const fresh = { ...article, id: 'fresh', publishedAt: new Date(now - 12 * 3_600_000).toISOString() };
   const old = {
     ...article, id: 'old', title: 'Ein alter Spielbericht', link: 'https://example.net/old',
-    category: 'Sport' as const, sourceId: 'favorite', keywords: ['Fußball', 'Liga', 'Pokal'],
+    category: 'sport' as const, sourceId: 'favorite', keywords: ['Fußball', 'Liga', 'Pokal'],
     publishedAt: new Date(now - 29 * 3_600_000).toISOString(),
   };
   const profile = {
-    ...createDefaultProfile(), topicWeights: { Sport: 3 }, sourceWeights: { favorite: 3 },
+    ...createDefaultProfile(), topicWeights: { sport: 3 }, sourceWeights: { favorite: 3 },
     keywordWeights: { Fußball: 3, Liga: 3, Pokal: 3 },
   };
-  assert.equal(buildHomeSections([fresh, old], profile, [], now)['Für dich'][0].lead.id, 'fresh');
+  assert.equal(buildHomeSections([fresh, old], profile, [], now)['for-you'][0].lead.id, 'fresh');
 });
 
 test('attenuates multilingual clickbait teasers in Heute while preserving chronology in Neueste', () => {
@@ -179,8 +179,8 @@ test('attenuates multilingual clickbait teasers in Heute while preserving chrono
     link: 'https://example.net/solid', sourceId: 'second', publishedAt: new Date(now - 20 * 60_000).toISOString(),
   };
   const sections = buildHomeSections([enClickbait, frClickbait, solid], createDefaultProfile(), [], now);
-  assert.equal(sections.Heute[0].lead.id, 'solid');
-  assert.equal(sections.Neueste[0].lead.id, 'cb-en');
+  assert.equal(sections.today[0].lead.id, 'solid');
+  assert.equal(sections.latest[0].lead.id, 'cb-en');
 });
 
 test('excludes advertorials from Heute, demotes shopping deals, deduplicates same-source clusters and picks best illustrated lead', () => {
@@ -196,14 +196,14 @@ test('excludes advertorials from Heute, demotes shopping deals, deduplicates sam
     publishedAt: new Date(now - 10 * 60_000).toISOString(),
   };
   const noImgLead = {
-    ...article, id: 'dart-noimg', sourceId: 'spiegel', category: 'Wissenschaft' as const,
+    ...article, id: 'dart-noimg', sourceId: 'spiegel', category: 'science' as const,
     title: 'NASA-Sonde Dart hinterließ riesigen Krater auf Asteroid Dimorphos',
     summary: '',
     link: 'https://www.spiegel.de/wissenschaft/dart-1.html',
     publishedAt: new Date(now - 20 * 60_000).toISOString(),
   };
   const imgReport = {
-    ...article, id: 'dart-img', sourceId: 'heise', category: 'Wissenschaft' as const,
+    ...article, id: 'dart-img', sourceId: 'heise', category: 'science' as const,
     title: 'Asteroid Dimorphos: Neue Bilder zeigen Einschlagkrater der Dart-Mission',
     summary: 'Neue Aufnahmen aus dem All zeigen erstmals den genauen Einschlagkrater der NASA-Mission auf dem kleinen Asteroiden.',
     imageUrl: 'https://heise.example.org/dimorphos.jpg',
@@ -211,7 +211,7 @@ test('excludes advertorials from Heute, demotes shopping deals, deduplicates sam
     publishedAt: new Date(now - 25 * 60_000).toISOString(),
   };
   const sameSourceDup = {
-    ...article, id: 'hb-1', sourceId: 'handelsblatt', category: 'Wirtschaft' as const,
+    ...article, id: 'hb-1', sourceId: 'handelsblatt', category: 'economy' as const,
     title: 'Europäische Zentralbank hält Leitzins stabil im November',
     link: 'https://www.handelsblatt.com/ezb-1.html',
     publishedAt: new Date(now - 30 * 60_000).toISOString(),
@@ -231,18 +231,18 @@ test('excludes advertorials from Heute, demotes shopping deals, deduplicates sam
   );
 
   // Advertorial excluded from Heute, preserved chronologically in Neueste
-  assert.equal(sections.Heute.some(s => s.lead.id === 'ad-1'), false);
-  assert.equal(sections.Neueste[0].lead.id, 'ad-1');
+  assert.equal(sections.today.some(s => s.lead.id === 'ad-1'), false);
+  assert.equal(sections.latest[0].lead.id, 'ad-1');
 
   // Illustrated multi-source cluster wins top slot and selects the illustrated report as lead
-  assert.equal(sections.Heute[0].lead.id, 'dart-img');
-  assert.equal(sections.Heute[0].reports.length, 2);
+  assert.equal(sections.today[0].lead.id, 'dart-img');
+  assert.equal(sections.today[0].reports.length, 2);
 
   // Deal sinks below real journalism
-  assert.equal(sections.Heute[sections.Heute.length - 1].lead.id, 'deal-1');
+  assert.equal(sections.today[sections.today.length - 1].lead.id, 'deal-1');
 
   // Same-source duplicate reports are collapsed cleanly to 1 entry
-  const hbCluster = sections.Heute.find(s => s.lead.sourceId === 'handelsblatt');
+  const hbCluster = sections.today.find(s => s.lead.sourceId === 'handelsblatt');
   assert.ok(hbCluster);
   assert.equal(hbCluster.reports.length, 1);
 });
@@ -255,8 +255,8 @@ test('backfills Heute with recent overnight stories right after midnight when fe
     publishedAt: new Date(afterMidnight - 4 * 3_600_000).toISOString(),
   };
   const sections = buildHomeSections([lateEvening], createDefaultProfile(), [], afterMidnight);
-  assert.equal(sections.Heute.length, 1);
-  assert.equal(sections.Heute[0].lead.id, 'evening');
+  assert.equal(sections.today.length, 1);
+  assert.equal(sections.today[0].lead.id, 'evening');
 });
 
 test('excludes broadcaster self-promo, ranks hard news ahead of curiosities/far-future previews, and avoids paywalled lead on Heute', async () => {
@@ -275,7 +275,7 @@ test('excludes broadcaster self-promo, ranks hard news ahead of curiosities/far-
     ...article,
     id: 'curiosity',
     sourceId: 'dpa',
-    category: 'Kultur',
+    category: 'culture',
     title: 'Kurioses Fundstück: Warum dieses Eichhörnchen in München viral geht',
     link: 'https://example.org/curiosity',
     publishedAt: new Date(now - 10 * 60_000).toISOString(),
@@ -284,7 +284,7 @@ test('excludes broadcaster self-promo, ranks hard news ahead of curiosities/far-
     ...article,
     id: 'future-preview',
     sourceId: 'dw',
-    category: 'Kultur',
+    category: 'culture',
     title: 'Vorschau auf die WM 2030: Welche Stadien geplant sind',
     link: 'https://example.org/wm2030',
     publishedAt: new Date(now - 15 * 60_000).toISOString(),
@@ -293,7 +293,7 @@ test('excludes broadcaster self-promo, ranks hard news ahead of curiosities/far-
     ...article,
     id: 'paywall-breaking',
     sourceId: 'spiegel',
-    category: 'Politik',
+    category: 'politics',
     title: '(S+) Haushaltskrise in Berlin: Geheimpapier der Koalition',
     link: 'https://www.spiegel.de/politik/plus-haushalt.html',
     imageUrl: 'https://example.org/img1.jpg',
@@ -304,7 +304,7 @@ test('excludes broadcaster self-promo, ranks hard news ahead of curiosities/far-
     ...article,
     id: 'free-hard',
     sourceId: 'tagesschau',
-    category: 'Politik',
+    category: 'politics',
     title: 'Bundestag beschließt milliardenschweres Infrastrukturpaket für Deutschland',
     summary: 'Die Abgeordneten stimmten am Nachmittag mit klarer Mehrheit für die Investitionen.',
     link: 'https://www.tagesschau.de/inland/infrastruktur-100.html',
@@ -329,11 +329,11 @@ test('excludes broadcaster self-promo, ranks hard news ahead of curiosities/far-
   );
 
   // Broadcaster self-promo is excluded from Heute
-  assert.equal(sections.Heute.some(s => s.lead.id === 'promo'), false);
+  assert.equal(sections.today.some(s => s.lead.id === 'promo'), false);
   // Readable free hard news wins lead slot ahead of paywalled item, curiosity, and far-future preview
-  assert.equal(sections.Heute[0].lead.id, 'free-hard');
-  const curiosityIdx = sections.Heute.findIndex(s => s.lead.id === 'curiosity');
-  const futureIdx = sections.Heute.findIndex(s => s.lead.id === 'future-preview');
+  assert.equal(sections.today[0].lead.id, 'free-hard');
+  const curiosityIdx = sections.today.findIndex(s => s.lead.id === 'curiosity');
+  const futureIdx = sections.today.findIndex(s => s.lead.id === 'future-preview');
   assert.ok(curiosityIdx > 0 && futureIdx > 0);
 
   // Regional filters match Germany and Bavaria stories reliably

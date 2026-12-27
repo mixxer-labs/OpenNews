@@ -585,7 +585,7 @@ describe('handlePagesApiRequest', () => {
     const { clearPagesFeedCache } = await import('./pagesApi.ts');
     clearPagesFeedCache();
     const sampleRss = `<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><item><title>Nach 403</title><link>https://blocked.example/1</link></item></channel></rss>`;
-    const feed = { id: 'lesechos', name: 'Les Échos', url: 'https://blocked.example/rss.xml', format: 'rss', category: 'Wirtschaft' };
+    const feed = { id: 'lesechos', name: 'Les Échos', url: 'https://blocked.example/rss.xml', format: 'rss', category: 'economy' };
     const seenAgents: Array<string | null> = [];
     const res = await handlePagesApiRequest(
       new Request('https://opennews-app.pages.dev/api/feeds/fetch', {

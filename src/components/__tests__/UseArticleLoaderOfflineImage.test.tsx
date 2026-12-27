@@ -42,7 +42,7 @@ function makeArticle(overrides: Partial<NewsArticle> = {}): NewsArticle {
     sourceName: 'Tagesschau',
     sourceShortCode: 'TS',
     sourceColor: '#1D4ED8',
-    category: 'Politik',
+    category: 'politics',
     publishedAt: new Date().toISOString(),
     readingTimeMin: 2,
     keywords: ['politik'],

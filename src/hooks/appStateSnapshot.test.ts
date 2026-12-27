@@ -19,7 +19,7 @@ function makeArticle(id: string, overrides: Partial<NewsArticle> = {}): NewsArti
     summary: 'Kurzbeschreibung',
     paragraphs: ['Absatz 1'],
     link: `https://example.com/${id}`,
-    category: 'Politik',
+    category: 'politics',
     publishedAt: '2026-12-01T10:00:00Z',
     readingTimeMin: 3,
     keywords: ['wahl', 'haushalt'],
@@ -35,7 +35,7 @@ function makeSnapshotState(): AppStateSnapshotValues {
     fontFamily: 'sans',
     newspaperMode: false,
     theme: 'system',
-    notifications: { enabled: true, breakingOnly: false, topics: ['Politik'] },
+    notifications: { enabled: true, breakingOnly: false, topics: ['politics'] },
     briefingSettings: { enabled: false, time: '07:30' },
     androidAutoSettings: {
       mode: 'all_audio',
@@ -101,7 +101,7 @@ describe('appStateSnapshot & hook state transitions', () => {
       likedIds: ['a1', 'a2'],
       dislikedIds: [],
       bookmarkedIds: ['b1'],
-      topicWeights: { Politik: 4, Wirtschaft: 1 },
+      topicWeights: { politics: 4, economy: 1 },
       sourceFirstSeenAt: { 'src-1': 100 },
       totalReadingSeconds: 120,
     };
@@ -110,7 +110,7 @@ describe('appStateSnapshot & hook state transitions', () => {
       likedIds: ['a3'],
       dislikedIds: ['a2'],
       bookmarkedIds: ['b1', 'b2'],
-      topicWeights: { Politik: 2, Wirtschaft: 6, Tech: 3 },
+      topicWeights: { politics: 2, economy: 6, Tech: 3 },
       sourceFirstSeenAt: { 'src-1': 500, 'src-2': 200 },
       totalReadingSeconds: 90,
     };
@@ -118,14 +118,14 @@ describe('appStateSnapshot & hook state transitions', () => {
     assert.deepEqual(merged.dislikedIds, ['a2']);
     assert.deepEqual(merged.likedIds, ['a1', 'a3']);
     assert.deepEqual(merged.bookmarkedIds, ['b1', 'b2']);
-    assert.deepEqual(merged.topicWeights, { Politik: 4, Wirtschaft: 6, Tech: 3 });
+    assert.deepEqual(merged.topicWeights, { politics: 4, economy: 6, Tech: 3 });
     assert.deepEqual(merged.sourceFirstSeenAt, { 'src-1': 100, 'src-2': 200 });
     assert.equal(merged.totalReadingSeconds, 120);
   });
 
   it('undoes LessLikeThis without overwriting concurrent profile edits', () => {
-    const dismissedArticle = makeArticle('dismiss-me', { category: 'Politik', sourceId: 'src-a', keywords: ['a', 'b'] });
-    const otherArticle = makeArticle('concurrent-like', { category: 'Technologie', sourceId: 'src-b', keywords: ['z'] });
+    const dismissedArticle = makeArticle('dismiss-me', { category: 'politics', sourceId: 'src-a', keywords: ['a', 'b'] });
+    const otherArticle = makeArticle('concurrent-like', { category: 'technology', sourceId: 'src-b', keywords: ['z'] });
 
     const before = toggleArticleLike(createDefaultProfile(), dismissedArticle);
     const afterDismiss = dismissArticleLessLikeThis(before, dismissedArticle);
@@ -139,8 +139,8 @@ describe('appStateSnapshot & hook state transitions', () => {
     assert.equal(undone.dislikedIds.includes(dismissedArticle.id), false);
     assert.equal(undone.likedIds.includes(otherArticle.id), true);
     assert.equal(undone.bookmarkedIds.includes(otherArticle.id), true);
-    assert.equal(undone.topicWeights.Technologie, concurrentState.topicWeights.Technologie);
-    assert.equal(undone.topicWeights.Politik, before.topicWeights.Politik);
+    assert.equal(undone.topicWeights.technology, concurrentState.topicWeights.technology);
+    assert.equal(undone.topicWeights.politics, before.topicWeights.politics);
   });
 
   it('transitions unified audioSessionReducer queue state purely', () => {

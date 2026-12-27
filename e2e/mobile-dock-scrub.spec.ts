@@ -17,7 +17,7 @@ async function enterMobileApp(page: Page) {
           summary: 'Kurze Zusammenfassung für den Scroll- und Navigations-Test auf schmalem Bildschirm.',
           paragraphs: ['Kurze Zusammenfassung für den Scroll- und Navigations-Test.'],
           link: `https://example.org/dock/${idx}`,
-          category: 'Politik',
+          category: 'politics',
           publishedAt: new Date(Date.now() - idx * 60_000).toISOString(),
           readingTimeMin: 2,
           keywords: ['dock', 'test'],

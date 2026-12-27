@@ -1,10 +1,7 @@
 import { XMLParser, XMLValidator } from 'fast-xml-parser';
 import { publicClientHttpUrl as publicHttpUrl } from '../api/clientHttpUrl';
-import type { AppLanguage, FeedFormat, NewsCategory, NewsSource } from '../../types/news';
-
-const VALID_CATEGORIES = new Set<Exclude<NewsCategory, 'Alle' | 'Für dich'>>([
-  'Politik', 'Wirtschaft', 'Technologie', 'Wissenschaft', 'Europa', 'Gesellschaft', 'Kultur', 'Sport',
-]);
+import { resolveArticleCategoryId } from '../storage/idMigrations';
+import type { AppLanguage, FeedFormat, NewsSource } from '../../types/news';
 const VALID_LANGUAGES = new Set<AppLanguage>(['de', 'en', 'fr', 'es', 'it', 'pt']);
 
 const REGION_TO_LANG: Record<string, AppLanguage> = {
@@ -89,9 +86,7 @@ export function importOpml(text: string): NewsSource[] {
     const name = (item['@_title'] || item['@_text'] || new URL(url).hostname).slice(0, 100);
     const type = item['@_type'] as FeedFormat;
     const rawCat = typeof item['@_category'] === 'string' ? item['@_category'].trim() : '';
-    const category = VALID_CATEGORIES.has(rawCat as Exclude<NewsCategory, 'Alle' | 'Für dich'>)
-      ? (rawCat as Exclude<NewsCategory, 'Alle' | 'Für dich'>)
-      : 'Gesellschaft';
+    const category = resolveArticleCategoryId(rawCat, 'society');
     const rawRegion = typeof item['@_region'] === 'string' ? item['@_region'].trim().toUpperCase().slice(0, 8) : '';
     const rawLang = typeof item['@_language'] === 'string' ? item['@_language'] : '';
     const language = inferOpmlLanguage(rawLang, url, rawRegion);

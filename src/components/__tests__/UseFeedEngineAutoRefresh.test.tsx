@@ -50,7 +50,7 @@ function makeSource(id: string): NewsSource {
     name: `Source ${id}`,
     url: `https://example.com/${id}.xml`,
     format: 'rss',
-    category: 'Politik',
+    category: 'politics',
     description: `Test feed ${id}`,
     language: 'de',
     subscribed: true,
@@ -98,7 +98,7 @@ function renderEngine(initialSources: NewsSource[]) {
       const checkForAlertRef = useRef<(articles: NewsArticle[]) => void>(() => {});
       return useFeedEngine({
         activeTab: 'home',
-        homeCategory: 'Heute',
+        homeCategory: 'today',
         activeSources: sources,
         sources,
         feedHealth,

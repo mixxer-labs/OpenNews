@@ -18,7 +18,7 @@ function makeAudioArticle(): NewsArticle {
     summary: 'Ausführliche Analyse der aktuellen Woche.',
     paragraphs: ['Absatz'],
     link: 'https://example.org/podcast/1',
-    category: 'Politik',
+    category: 'politics',
     publishedAt: new Date(Date.now() - 15 * 60_000).toISOString(),
     readingTimeMin: 6,
     keywords: ['podcast'],

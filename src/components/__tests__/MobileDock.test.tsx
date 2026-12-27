@@ -22,7 +22,7 @@ function mockDockRect(dock: HTMLElement) {
 function NavigationHarness() {
   const nav = useAppNavigation({
     onboarded: true,
-    homeCategory: 'Heute',
+    homeCategory: 'today',
     hideMedia: false,
     motionPreference: 'system',
     reducedMotion: false,
@@ -35,7 +35,7 @@ function NavigationHarness() {
         ariaLabel="Mobile Navigation"
         activeIndex={nav.activeNavIndex}
         items={[
-          { id: 'home', label: 'Heute', shortLabel: 'Heute', icon: Home, action: () => {} },
+          { id: 'home', label: 'today', shortLabel: 'today', icon: Home, action: () => {} },
           { id: 'discover', label: 'Entdecken', shortLabel: 'Entdecken', icon: Compass, action: () => {} },
         ]}
       />
@@ -58,7 +58,7 @@ describe('MobileDock focus reveal', () => {
           ariaLabel="Mobile Navigation"
           activeIndex={0}
           items={[
-            { id: 'home', label: 'Heute', shortLabel: 'Heute', icon: Home, action: () => {} },
+            { id: 'home', label: 'today', shortLabel: 'today', icon: Home, action: () => {} },
             { id: 'discover', label: 'Entdecken', shortLabel: 'Entdecken', icon: Compass, action: () => {} },
           ]}
         />
@@ -85,12 +85,12 @@ describe('MobileDock focus reveal', () => {
         ariaLabel="Mobile Navigation"
         activeIndex={1}
         items={[
-          { id: 'home', label: 'Heute', shortLabel: 'Heute', icon: Home, action: () => {} },
+          { id: 'home', label: 'today', shortLabel: 'today', icon: Home, action: () => {} },
           { id: 'discover', label: 'Entdecken', shortLabel: 'Entdecken', icon: Compass, action: () => {} },
         ]}
       />,
     );
-    expect(screen.getByRole('button', { name: 'Heute' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'today' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Entdecken' })).toHaveAttribute('aria-current', 'page');
   });
 
@@ -106,7 +106,7 @@ describe('MobileDock focus reveal', () => {
         ariaLabel="Mobile Navigation"
         activeIndex={0}
         items={[
-          { id: 'home', label: 'Heute', shortLabel: 'Heute', icon: Home, action: onHome },
+          { id: 'home', label: 'today', shortLabel: 'today', icon: Home, action: onHome },
           { id: 'discover', label: 'Entdecken', shortLabel: 'Entdecken', icon: Compass, action: onDiscover },
         ]}
       />,
@@ -145,7 +145,7 @@ describe('MobileDock focus reveal', () => {
         ariaLabel="Mobile Navigation"
         activeIndex={0}
         items={[
-          { id: 'home', label: 'Heute', shortLabel: 'Heute', icon: Home, action: () => {} },
+          { id: 'home', label: 'today', shortLabel: 'today', icon: Home, action: () => {} },
           { id: 'discover', label: 'Entdecken', shortLabel: 'Entdecken', icon: Compass, action: onDiscover },
         ]}
       />,

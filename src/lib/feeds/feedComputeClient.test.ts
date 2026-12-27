@@ -36,7 +36,7 @@ function makeSampleArticles(count: number, now: number): NewsArticle[] {
       summary: `Ausführliche Zusammenfassung für Artikel ${idx + 1} über aktuelle Entwicklungen in Europa und Wirtschaft.`,
       paragraphs: [`Absatz für Artikel ${idx + 1}`],
       link: `https://example.org/art-${idx}`,
-      category: idx % 2 === 0 ? 'Politik' : 'Wirtschaft',
+      category: idx % 2 === 0 ? 'politics' : 'economy',
       publishedAt: new Date(now - idx * 600_000).toISOString(),
       readingTimeMin: 3,
       keywords: ['europa', 'wirtschaft'],
@@ -115,16 +115,16 @@ describe('feedComputeClient', () => {
       const actual = await computeHomeSectionsAsync(articles, profile, sources, now);
 
       assert.deepEqual(
-        actual.Heute.map(s => s.lead.id),
-        expected.Heute.map(s => s.lead.id),
+        actual.today.map(s => s.lead.id),
+        expected.today.map(s => s.lead.id),
       );
       assert.deepEqual(
-        actual['Für dich'].map(s => s.lead.id),
-        expected['Für dich'].map(s => s.lead.id),
+        actual['for-you'].map(s => s.lead.id),
+        expected['for-you'].map(s => s.lead.id),
       );
       assert.deepEqual(
-        actual.Neueste.map(s => s.lead.id),
-        expected.Neueste.map(s => s.lead.id),
+        actual.latest.map(s => s.lead.id),
+        expected.latest.map(s => s.lead.id),
       );
     }
   });
@@ -150,7 +150,7 @@ describe('feedComputeClient', () => {
         computeDiscoverDataAsync(
           {
             articles: makeSampleArticles(4, now),
-            category: 'Alle',
+            category: 'all',
             nowMs: now,
             dislikedIds: [],
           },
@@ -178,7 +178,7 @@ describe('feedComputeClient', () => {
         warmFeedComputeWorker();
         const discover = await computeDiscoverDataAsync({
           articles,
-          category: 'Alle',
+          category: 'all',
           nowMs: now,
           dislikedIds: [],
           maxTopics: 6,
@@ -190,7 +190,7 @@ describe('feedComputeClient', () => {
         assert.equal(posted.length, 0);
         assert.deepEqual(
           discover.curated.map(a => a.id),
-          curateDiscoverFeed(articles, 'Alle', now, [], {
+          curateDiscoverFeed(articles, 'all', now, [], {
             profile,
             sourcesById: new Map(sources.map(s => [s.id, s])),
           }).map(a => a.id),
@@ -220,7 +220,7 @@ describe('feedComputeClient', () => {
               ok: true,
               discover: computeDiscoverData({
                 articles: req.articles,
-                category: 'Alle',
+                category: 'all',
                 nowMs: now,
                 dislikedIds: [],
                 maxTopics: 6,
@@ -243,7 +243,7 @@ describe('feedComputeClient', () => {
         warmFeedComputeWorker();
         const discover = await computeDiscoverDataAsync({
           articles,
-          category: 'Alle',
+          category: 'all',
           nowMs: now,
           dislikedIds: [],
           maxTopics: 6,
@@ -269,7 +269,7 @@ describe('feedComputeClient', () => {
     const sources = DEFAULT_SOURCES.slice(0, 4);
     const expectedDiscover = computeDiscoverData({
       articles,
-      category: 'Alle',
+      category: 'all',
       nowMs: now,
       dislikedIds: [],
       maxTopics: 6,
@@ -291,7 +291,7 @@ describe('feedComputeClient', () => {
         warmFeedComputeWorker();
         const actualDiscover = await computeDiscoverDataAsync({
           articles,
-          category: 'Alle',
+          category: 'all',
           nowMs: now,
           dislikedIds: [],
           maxTopics: 6,
@@ -328,7 +328,7 @@ describe('feedComputeClient', () => {
     const result = computeDiscoverData(
       {
         articles,
-        category: 'Alle',
+        category: 'all',
         nowMs: now,
         dislikedIds: [],
         maxTopics: 6,
@@ -341,7 +341,7 @@ describe('feedComputeClient', () => {
     assert.equal(calls, 1);
     assert.deepEqual(
       result.curated.map(a => a.id),
-      curateDiscoverFeed(articles, 'Alle', now, [], {
+      curateDiscoverFeed(articles, 'all', now, [], {
         profile,
         sourcesById: new Map(sources.map(s => [s.id, s])),
       }).map(a => a.id),

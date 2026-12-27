@@ -16,7 +16,7 @@ function makeArticle(overrides: Partial<NewsArticle> = {}): NewsArticle {
     summary: 'Kurzfassung',
     paragraphs: [],
     link: 'https://tagesschau.de/a1',
-    category: 'Politik',
+    category: 'politics',
     publishedAt: '2026-12-11T09:00:00.000Z',
     readingTimeMin: 3,
     keywords: [],
@@ -30,7 +30,7 @@ test('explainFeedStory provides clear reasons for breaking, multi-source, person
 
   const breakingStory: HomeStory = { lead: makeArticle({ isBreaking: true }), reports: [makeArticle({ isBreaking: true })] };
   assert.match(
-    explainFeedStory(breakingStory, { tab: 'Heute', profile, lang: 'de', categoryLabel: c => c }) ?? '',
+    explainFeedStory(breakingStory, { tab: 'today', profile, lang: 'de', categoryLabel: c => c }) ?? '',
     /Eilmeldung/i,
   );
 
@@ -39,7 +39,7 @@ test('explainFeedStory provides clear reasons for breaking, multi-source, person
     reports: [makeArticle({ sourceId: 'tagesschau' }), makeArticle({ id: 'a2', sourceId: 'zdfheute' }), makeArticle({ id: 'a3', sourceId: 'dlf' })],
   };
   assert.equal(
-    explainFeedStory(clusterStory, { tab: 'Heute', profile, lang: 'de', categoryLabel: c => c }),
+    explainFeedStory(clusterStory, { tab: 'today', profile, lang: 'de', categoryLabel: c => c }),
     'Top-Thema · 3 Quellen berichten',
   );
 
@@ -49,21 +49,21 @@ test('explainFeedStory provides clear reasons for breaking, multi-source, person
     'Aus deinem Smart-Feed „Mein Politik-Filter“',
   );
 
-  const forYouSource: HomeStory = { lead: makeArticle({ category: 'Kultur' }), reports: [makeArticle({ category: 'Kultur' })] };
+  const forYouSource: HomeStory = { lead: makeArticle({ category: 'culture' }), reports: [makeArticle({ category: 'culture' })] };
   assert.equal(
-    explainFeedStory(forYouSource, { tab: 'Für dich', profile, lang: 'de', categoryLabel: c => c }),
+    explainFeedStory(forYouSource, { tab: 'for-you', profile, lang: 'de', categoryLabel: c => c }),
     'Häufig gelesene Quelle: Tagesschau',
   );
 
-  const plainTodayStory: HomeStory = { lead: makeArticle({ category: 'Politik' }), reports: [makeArticle({ category: 'Politik' })] };
+  const plainTodayStory: HomeStory = { lead: makeArticle({ category: 'politics' }), reports: [makeArticle({ category: 'politics' })] };
   assert.equal(
-    explainFeedStory(plainTodayStory, { tab: 'Heute', profile, lang: 'de', categoryLabel: c => c }),
+    explainFeedStory(plainTodayStory, { tab: 'today', profile, lang: 'de', categoryLabel: c => c }),
     undefined,
   );
 
-  const latestStory: HomeStory = { lead: makeArticle({ category: 'Kultur' }), reports: [makeArticle({ category: 'Kultur' })] };
+  const latestStory: HomeStory = { lead: makeArticle({ category: 'culture' }), reports: [makeArticle({ category: 'culture' })] };
   assert.equal(
-    explainFeedStory(latestStory, { tab: 'Neueste', profile, lang: 'de', categoryLabel: c => c }),
+    explainFeedStory(latestStory, { tab: 'latest', profile, lang: 'de', categoryLabel: c => c }),
     undefined,
   );
 });

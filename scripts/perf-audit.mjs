@@ -116,7 +116,7 @@ async function collectBundleBreakdown() {
 
 function buildFixtureArticles() {
   const now = Date.now();
-  const categories = ['Politik', 'Wirtschaft', 'Technologie', 'Wissenschaft', 'Europa', 'Kultur'];
+  const categories = ['politics', 'economy', 'technology', 'science', 'europe', 'culture'];
   return Array.from({ length: 48 }, (_, i) => ({
     id: `perf-${i + 1}`,
     sourceId: 'tagesschau',
@@ -191,7 +191,7 @@ async function runBrowserMetrics(baseUrl) {
           region: 'DE',
           contentLanguages: ['de'],
           preferredFormats: ['text', 'audio', 'video', 'radio'],
-          home: 'Heute',
+          home: 'today',
         }),
       );
       localStorage.setItem(
@@ -202,7 +202,7 @@ async function runBrowserMetrics(baseUrl) {
             name: 'Tagesschau',
             url: 'https://www.tagesschau.de/xml/rss2/',
             format: 'rss',
-            category: 'Politik',
+            category: 'politics',
             description: 'ARD',
             language: 'de',
             region: 'DE',

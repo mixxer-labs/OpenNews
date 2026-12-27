@@ -21,7 +21,7 @@ function makeArticle(overrides: Partial<NewsArticle>): NewsArticle {
       'Besonders die Speichertechnologie für Windkraft im Norden stand im Fokus der Anhörung.',
     ],
     link: 'https://www.tagesschau.de/inland/energiegesetz-100.html',
-    category: 'Politik',
+    category: 'politics',
     publishedAt: '2026-12-11T09:00:00.000Z',
     readingTimeMin: 4,
     keywords: ['Bundestag', 'Energie', 'Stromnetz'],
@@ -37,9 +37,9 @@ test('full-text article search finds keywords deep inside article body paragraph
       title: 'Kulturfestival in München eröffnet',
       summary: 'Mehr als hundert Künstler zeigen ihre Werke.',
       paragraphs: ['Im Münchner Kunstareal wurde das jährliche Festival eröffnet.'],
-      category: 'Kultur',
+      category: 'culture',
       link: 'https://www.br.de/kultur/festival-100.html',
-      keywords: ['Kultur', 'München'],
+      keywords: ['culture', 'München'],
     }),
   ];
 

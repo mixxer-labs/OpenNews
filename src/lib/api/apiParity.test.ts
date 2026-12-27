@@ -1013,7 +1013,7 @@ describe('Backend security hardening', () => {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'sec-fetch-site': 'same-origin' },
         body: JSON.stringify({
-          feeds: [{ id: 'src-b', name: 'Clean Source', shortCode: 'CS', accentColor: '#112233', url: 'https://example.org/shared.xml', format: 'rss', category: 'Politik' }],
+          feeds: [{ id: 'src-b', name: 'Clean Source', shortCode: 'CS', accentColor: '#112233', url: 'https://example.org/shared.xml', format: 'rss', category: 'politics' }],
         }),
       });
       const dataB = (await resB.json()) as { articles: Array<{ sourceName: string; sourceShortCode: string; sourceId: string }> };

@@ -82,7 +82,7 @@ test('getSummaryInstruction and buildSummaryPrompt target the selected app langu
   const prompt = buildSummaryPrompt(
     {
       title: 'European Energy Summit',
-      category: 'Europa',
+      category: 'europe',
       sourceName: 'Example News',
       summary: 'Leaders met in Brussels to discuss grid resilience.',
       paragraphs: ['Leaders met in Brussels to discuss grid resilience.'],
@@ -101,7 +101,7 @@ test('sourceSearch matches multilingual category terms like technology and scien
     shortCode: 'HO',
     url: 'https://www.heise.de/rss/heise.rdf',
     format: 'rss' as const,
-    category: 'Technologie' as const,
+    category: 'technology' as const,
     language: 'de' as const,
     description: 'IT-Nachrichten',
     accentColor: '#1d4ed8',
@@ -111,7 +111,7 @@ test('sourceSearch matches multilingual category terms like technology and scien
     ...techSource,
     id: 'test-sci',
     name: 'Spektrum',
-    category: 'Wissenschaft' as const,
+    category: 'science' as const,
   };
 
   assert.ok(scoreSourceMatch(techSource, 'technology') > 0);

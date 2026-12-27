@@ -54,9 +54,9 @@ test('source filters narrow accurately by language, category, type, and subscrip
   assert.ok(french.length >= 10);
   assert.ok(french.every(source => source.language === 'fr'));
 
-  const englishTech = searchAndFilterSources(DEFAULT_SOURCES, { language: 'en', category: 'Technologie' });
+  const englishTech = searchAndFilterSources(DEFAULT_SOURCES, { language: 'en', category: 'technology' });
   assert.ok(englishTech.length >= 5);
-  assert.ok(englishTech.every(source => source.language === 'en' && source.category === 'Technologie'));
+  assert.ok(englishTech.every(source => source.language === 'en' && source.category === 'technology'));
 
   const withTwoSelected = DEFAULT_SOURCES.map(source =>
     source.id === 'bbc' || source.id === 'lemonde' ? { ...source, subscribed: true } : source,

@@ -3,20 +3,21 @@ import type { AppLanguage, NewsCategory } from '../../types/news';
 import { DEFAULT_FREE_FULL_TEXT_SOURCE_IDS } from '../api/publisherPolicy';
 import { DEFAULT_CONTENT_FORMATS, type ContentFormat, type UserRegion } from '../i18n/regionFormat';
 
-export const TOPICS = [
-  'Politik', 'Wirtschaft', 'Technologie', 'Wissenschaft', 'Europa', 'Gesellschaft', 'Kultur', 'Sport',
-] as const satisfies readonly NewsCategory[];
+import {
+  CANONICAL_ARTICLE_CATEGORIES,
+  CANONICAL_HOME_TABS,
+  resolveHomeTab,
+  type CanonicalHomeTab,
+} from './idMigrations';
 
-export const HOME_TABS = ['Heute', 'Für dich', 'Neueste'] as const;
-export const HOME_TAB_LABELS = { Heute: 'Heute', 'Für dich': 'Für dich', Neueste: 'Neueste' } as const;
-export type HomeTab = typeof HOME_TABS[number];
+export { resolveHomeTab };
+
+export const TOPICS = [...CANONICAL_ARTICLE_CATEGORIES] as const satisfies readonly NewsCategory[];
+
+export const HOME_TABS = [...CANONICAL_HOME_TABS] as const;
+export const HOME_TAB_LABELS = { today: 'Heute', 'for-you': 'Für dich', latest: 'Neueste' } as const;
+export type HomeTab = CanonicalHomeTab;
 export type TextScale = 'small' | 'normal' | 'large';
-
-export function resolveHomeTab(value: unknown): HomeTab {
-  if (value === 'Für dich') return 'Für dich';
-  if (value === 'Neueste' || value === 'Alle') return 'Neueste';
-  return 'Heute';
-}
 
 export const RETENTION_KEYS = ['2', '4', '7', '14', '30', '90'] as const;
 export type Retention = typeof RETENTION_KEYS[number];
@@ -70,7 +71,7 @@ export const DEFAULT_PREFERENCES: AppPreferences = {
   textScale: 'normal',
   motion: 'system',
   haptics: true,
-  home: 'Heute',
+  home: 'today',
   retention: '14',
   topics: [],
   fullTextSourceIds: [...DEFAULT_FREE_FULL_TEXT_SOURCE_IDS],

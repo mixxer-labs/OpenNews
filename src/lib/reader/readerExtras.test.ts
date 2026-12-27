@@ -25,7 +25,7 @@ function makeArticle(id: string, link: string, readingTimeMin = 3): NewsArticle 
     summary: `Summary ${id}`,
     paragraphs: [],
     link,
-    category: 'Politik',
+    category: 'politics',
     publishedAt: '2026-11-20T10:00:00Z',
     readingTimeMin,
     keywords: [],

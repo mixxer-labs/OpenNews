@@ -28,7 +28,7 @@ function makeArticle(
     sourceName: sourceId.toUpperCase(),
     sourceColor: '#2563EB',
     sourceShortCode: sourceId.slice(0, 3).toUpperCase(),
-    category: 'Politik',
+    category: 'politics',
     publishedAt: new Date(NOW - 30 * 60_000).toISOString(),
     readingTimeMin: 3,
     paragraphs: [],
@@ -55,7 +55,7 @@ test('curateDiscoverFeed prevents single-source monoculture and excludes adverto
     makeArticle('ad-1', 'welt', 'Anzeige: Beste Krypto-Broker im Vergleich', { link: 'https://example.org/anzeige/broker' }),
   ];
 
-  const curated = curateDiscoverFeed(articles, 'Alle', NOW);
+  const curated = curateDiscoverFeed(articles, 'all', NOW);
   assert.ok(curated.every(a => a.id !== 'ad-1'));
 
   // Top 5 must come from 5 distinct sources (zero monoculture!)
@@ -101,37 +101,37 @@ test('extractLiveSearchSuggestions mines multi-source entities and excludes cate
   const suggestions = extractLiveSearchSuggestions(articles, 'de', 6);
   assert.ok(suggestions.includes('Bundestag'));
   assert.ok(suggestions.includes('Nvidia'));
-  assert.ok(!suggestions.includes('Politik'));
-  assert.ok(!suggestions.includes('Europa'));
+  assert.ok(!suggestions.includes('politics'));
+  assert.ok(!suggestions.includes('europe'));
 });
 
 test('selectDiscoverSources prioritizes unsubscribed sources and matches active category', () => {
   const sources: NewsSource[] = [
-    { id: 's1', name: 'Already Active', url: 'https://a.org/rss', format: 'rss', category: 'Wissenschaft', description: '', language: 'de', subscribed: true, recommended: true, accentColor: '#000', shortCode: 'AA' },
-    { id: 's2', name: 'Spektrum Unsubscribed', url: 'https://b.org/rss', format: 'rss', category: 'Wissenschaft', description: '', language: 'de', subscribed: false, recommended: true, accentColor: '#000', shortCode: 'SP' },
-    { id: 's3', name: 'English Global', url: 'https://c.org/rss', format: 'rss', category: 'Politik', description: '', language: 'en', subscribed: false, recommended: true, accentColor: '#000', shortCode: 'EG' },
-    { id: 's4', name: 'Audio Podcast', url: 'https://d.org/pod.xml', format: 'podcast', category: 'Politik', description: '', language: 'de', subscribed: false, recommended: true, accentColor: '#000', shortCode: 'AP' },
+    { id: 's1', name: 'Already Active', url: 'https://a.org/rss', format: 'rss', category: 'science', description: '', language: 'de', subscribed: true, recommended: true, accentColor: '#000', shortCode: 'AA' },
+    { id: 's2', name: 'Spektrum Unsubscribed', url: 'https://b.org/rss', format: 'rss', category: 'science', description: '', language: 'de', subscribed: false, recommended: true, accentColor: '#000', shortCode: 'SP' },
+    { id: 's3', name: 'English Global', url: 'https://c.org/rss', format: 'rss', category: 'politics', description: '', language: 'en', subscribed: false, recommended: true, accentColor: '#000', shortCode: 'EG' },
+    { id: 's4', name: 'Audio Podcast', url: 'https://d.org/pod.xml', format: 'podcast', category: 'politics', description: '', language: 'de', subscribed: false, recommended: true, accentColor: '#000', shortCode: 'AP' },
   ];
 
-  const discoverSci = selectDiscoverSources(sources, 'de', 'discover', 'Wissenschaft', 4);
+  const discoverSci = selectDiscoverSources(sources, 'de', 'discover', 'science', 4);
   assert.equal(discoverSci[0]?.id, 's2');
 
-  const intl = selectDiscoverSources(sources, 'de', 'international', 'Alle', 4);
+  const intl = selectDiscoverSources(sources, 'de', 'international', 'all', 4);
   assert.deepEqual(intl.map(s => s.id), ['s3']);
 
-  const media = selectDiscoverSources(sources, 'de', 'media', 'Alle', 4);
+  const media = selectDiscoverSources(sources, 'de', 'media', 'all', 4);
   assert.deepEqual(media.map(s => s.id), ['s4']);
 });
 
 test('countDiscoverCategories and selectDiscoverStarterPacks compute accurate counts', () => {
   const counts = countDiscoverCategories([
-    makeArticle('1', 'a', 'Politik A', { category: 'Politik' }),
-    makeArticle('2', 'b', 'Tech B', { category: 'Technologie' }),
-    makeArticle('3', 'c', 'Anzeige: Promo', { category: 'Technologie', link: 'https://example.org/sponsored/x' }),
+    makeArticle('1', 'a', 'Politik A', { category: 'politics' }),
+    makeArticle('2', 'b', 'Tech B', { category: 'technology' }),
+    makeArticle('3', 'c', 'Anzeige: Promo', { category: 'technology', link: 'https://example.org/sponsored/x' }),
   ]);
-  assert.equal(counts.Alle, 2);
-  assert.equal(counts.Politik, 1);
-  assert.equal(counts.Technologie, 1);
+  assert.equal(counts.all, 2);
+  assert.equal(counts.politics, 1);
+  assert.equal(counts.technology, 1);
 
   const packs = selectDiscoverStarterPacks(STARTER_PACKS, 'de', new Set(['tagesschau', 'zdfheute']));
   assert.ok(packs.some(p => p.id === 'dach-core' && p.newCount === 5));
@@ -169,7 +169,7 @@ test('curateDiscoverFeed picks editorially strongest lead in a cluster and hides
   });
   const disliked = makeArticle('disliked-1', 'faz', 'Eigenständige Meldung über Kulturförderung');
 
-  const curated = curateDiscoverFeed([noImage, richLead, disliked], 'Alle', NOW, ['disliked-1']);
+  const curated = curateDiscoverFeed([noImage, richLead, disliked], 'all', NOW, ['disliked-1']);
   assert.deepEqual(curated.map(a => a.id), ['c-img']);
 });
 
@@ -190,19 +190,19 @@ test('extractLiveSearchSuggestions preserves accented proper nouns like Sánchez
 test('curateDiscoverFeed and selectDiscoverSources adapt to local profile weights, region, and preferred formats', async () => {
   const { createDefaultProfile } = await import('./personalization');
   const sources: NewsSource[] = [
-    { id: 'de-src', name: 'DE News', url: 'https://de.example/rss', format: 'rss', category: 'Politik', description: '', language: 'de', region: 'DE', subscribed: false, recommended: true, accentColor: '#000', shortCode: 'DE' },
-    { id: 'at-src', name: 'AT Tech', url: 'https://at.example/rss', format: 'rss', category: 'Technologie', description: '', language: 'de', region: 'AT', subscribed: false, recommended: true, accentColor: '#000', shortCode: 'AT' },
+    { id: 'de-src', name: 'DE News', url: 'https://de.example/rss', format: 'rss', category: 'politics', description: '', language: 'de', region: 'DE', subscribed: false, recommended: true, accentColor: '#000', shortCode: 'DE' },
+    { id: 'at-src', name: 'AT Tech', url: 'https://at.example/rss', format: 'rss', category: 'technology', description: '', language: 'de', region: 'AT', subscribed: false, recommended: true, accentColor: '#000', shortCode: 'AT' },
   ];
   const sourcesById = new Map(sources.map(s => [s.id, s]));
   const profile = {
     ...createDefaultProfile(),
-    topicWeights: { Technologie: 5 },
+    topicWeights: { technology: 5 },
     regionWeights: { AT: 4 },
   };
-  const a1 = makeArticle('de-1', 'de-src', 'Debatte in Berlin', { category: 'Politik' });
-  const a2 = makeArticle('at-1', 'at-src', 'Neue Forschung in Wien', { category: 'Technologie' });
+  const a1 = makeArticle('de-1', 'de-src', 'Debatte in Berlin', { category: 'politics' });
+  const a2 = makeArticle('at-1', 'at-src', 'Neue Forschung in Wien', { category: 'technology' });
 
-  const curated = curateDiscoverFeed([a1, a2], 'Alle', NOW, [], {
+  const curated = curateDiscoverFeed([a1, a2], 'all', NOW, [], {
     profile,
     sourcesById,
     region: 'AT',
@@ -210,7 +210,7 @@ test('curateDiscoverFeed and selectDiscoverSources adapt to local profile weight
   });
   assert.equal(curated[0]?.id, 'at-1');
 
-  const recs = selectDiscoverSources(sources, 'de', 'discover', 'Alle', 4, {
+  const recs = selectDiscoverSources(sources, 'de', 'discover', 'all', 4, {
     profile,
     region: 'AT',
     contentLanguages: ['de'],

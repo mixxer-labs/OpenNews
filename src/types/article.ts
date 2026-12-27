@@ -1,4 +1,4 @@
-import type { NewsCategory } from './feed';
+import type { ArticleCategory } from './feed';
 
 export interface MediaAttachment {
   type: 'image' | 'video' | 'audio' | 'youtube';
@@ -21,7 +21,7 @@ export interface NewsArticle {
   link: string;
   linkIsFeed?: boolean;
   author?: string;
-  category: Exclude<NewsCategory, 'Alle' | 'Für dich'>;
+  category: ArticleCategory;
   publishedAt: string; // ISO string
   readingTimeMin: number;
   durationSec?: number;

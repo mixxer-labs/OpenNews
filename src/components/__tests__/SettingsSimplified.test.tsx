@@ -109,7 +109,7 @@ describe('Issue #276 Simplified Settings & Reader AI Menu', () => {
       summary: 'Kurzer Teaser.',
       paragraphs: ['Erster Absatz der Meldung.', 'Zweiter Absatz mit Kontext.'],
       link: 'https://www.tagesschau.de/test',
-      category: 'Politik',
+      category: 'politics',
       publishedAt: new Date().toISOString(),
       readingTimeMin: 2,
       keywords: ['politik'],

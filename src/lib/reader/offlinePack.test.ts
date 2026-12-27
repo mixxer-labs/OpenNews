@@ -33,7 +33,7 @@ function makeArt(id: string, overrides: Partial<NewsArticle> = {}): NewsArticle 
     summary: `Zusammenfassung für ${id}.`,
     paragraphs: [`Feed-Absatz für ${id}.`],
     link: `https://tagesschau.de/${id}`,
-    category: 'Politik',
+    category: 'politics',
     publishedAt: '2026-12-11T09:00:00.000Z',
     readingTimeMin: 3,
     keywords: [],

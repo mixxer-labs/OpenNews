@@ -1,8 +1,9 @@
-import type { NewsArticle, NewsCategory } from '../../types/news';
+import type { ArticleCategory, NewsArticle } from '../../types/news';
+import { CANONICAL_ARTICLE_CATEGORIES, resolveCategoryId } from '../storage/idMigrations';
 import { distinctArticles } from '../feeds/newsFeed';
 import { foldSearchText } from './textSearch';
 
-export type SmartFeedCategory = Exclude<NewsCategory, 'Alle' | 'Für dich'>;
+export type SmartFeedCategory = ArticleCategory;
 
 export interface SmartFeed {
   id: string;
@@ -26,9 +27,7 @@ export interface SmartFeedEvaluationContext {
 export const SMART_FEEDS_STORAGE_KEY = 'opennews_smart_feeds';
 const MAX_SMART_FEEDS = 24;
 
-const VALID_CATEGORIES = new Set<SmartFeedCategory>([
-  'Politik', 'Wirtschaft', 'Technologie', 'Wissenschaft', 'Europa', 'Gesellschaft', 'Kultur', 'Sport',
-]);
+const VALID_CATEGORIES = new Set<SmartFeedCategory>(CANONICAL_ARTICLE_CATEGORIES);
 
 function normalizeKeywordList(items: readonly string[]): string[] {
   const seen = new Set<string>();
@@ -67,7 +66,7 @@ export function createSmartFeed(draft: {
     id,
     name,
     sourceIds: [...new Set((draft.sourceIds ?? []).filter(Boolean))].slice(0, 80),
-    categories: [...new Set((draft.categories ?? []).filter(c => VALID_CATEGORIES.has(c)))],
+    categories: [...new Set((draft.categories ?? []).map(c => resolveCategoryId(c)).filter((c): c is SmartFeedCategory => Boolean(c && VALID_CATEGORIES.has(c as SmartFeedCategory))))],
     includeKeywords: normalizeKeywordList(draft.includeKeywords ?? []),
     excludeKeywords: normalizeKeywordList(draft.excludeKeywords ?? []),
     unreadOnly: Boolean(draft.unreadOnly),
@@ -92,7 +91,7 @@ export function sanitizeSmartFeeds(raw: unknown): SmartFeed[] {
       name: rec.name,
       sourceIds: Array.isArray(rec.sourceIds) ? rec.sourceIds.filter((s): s is string => typeof s === 'string') : [],
       categories: Array.isArray(rec.categories)
-        ? rec.categories.filter((c): c is SmartFeedCategory => typeof c === 'string' && VALID_CATEGORIES.has(c as SmartFeedCategory))
+        ? rec.categories.map(c => resolveCategoryId(c)).filter((c): c is SmartFeedCategory => Boolean(c && VALID_CATEGORIES.has(c as SmartFeedCategory)))
         : [],
       includeKeywords: Array.isArray(rec.includeKeywords)
         ? rec.includeKeywords.filter((k): k is string => typeof k === 'string')

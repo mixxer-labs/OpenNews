@@ -15,7 +15,7 @@ export type SourceTypeFilter = 'all' | 'news' | 'podcast' | 'custom';
 export interface SourceSearchFilters {
   query?: string;
   language?: 'all' | AppLanguage;
-  category?: 'all' | Exclude<NewsCategory, 'Alle' | 'Für dich'>;
+  category?: 'all' | Exclude<NewsCategory, 'all' | 'for-you'>;
   type?: SourceTypeFilter;
   onlySubscribed?: boolean;
   locale?: string;

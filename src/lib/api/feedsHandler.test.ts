@@ -21,7 +21,7 @@ const EMPTY_RSS = `<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><cha
 
 function source(id: string, url: string): NewsSource {
   return {
-    id, name: id, url, format: 'rss', category: 'Politik', description: '',
+    id, name: id, url, format: 'rss', category: 'politics', description: '',
     language: 'de', subscribed: true, accentColor: '#000', shortCode: 'T',
   } as NewsSource;
 }
@@ -353,13 +353,13 @@ test('pre-parsed stale cache serves fallback on upstream failure without re-pars
   const entry = cache.get(url);
   assert.ok(entry);
   cache.set(url, { ...entry, fresh: true });
-  const renamed = { ...source('src-a', url), name: 'Umbenannt', shortCode: 'U', accentColor: '#f00', category: 'Europa' as const };
+  const renamed = { ...source('src-a', url), name: 'Umbenannt', shortCode: 'U', accentColor: '#f00', category: 'europe' as const };
   const reboundRes = await fetchStatuses([renamed], deps, options);
   assert.equal(parseCalls, 1);
   assert.equal((reboundRes.articles[0] as unknown as NewsArticle).sourceName, 'Umbenannt');
   assert.equal((reboundRes.articles[0] as unknown as NewsArticle).sourceShortCode, 'U');
   assert.equal((reboundRes.articles[0] as unknown as NewsArticle).sourceColor, '#f00');
-  assert.equal((reboundRes.articles[0] as unknown as NewsArticle).category, 'Europa');
+  assert.equal((reboundRes.articles[0] as unknown as NewsArticle).category, 'europe');
 
   // A different sourceId sharing the URL must not send src-a's ETag or receive src-a's articles.
   failUpstream = false;

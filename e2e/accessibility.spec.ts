@@ -22,7 +22,7 @@ async function enterMobileApp(page: Page) {
           summary: 'Kurze Zusammenfassung für den Accessibility-Test.',
           paragraphs: ['Erster Absatz des Testartikels mit ausreichend Text für den Reader.'],
           link: `https://example.org/a11y/${idx}`,
-          category: 'Politik',
+          category: 'politics',
           publishedAt: new Date(Date.now() - idx * 60_000).toISOString(),
           readingTimeMin: 2,
           keywords: ['test'],

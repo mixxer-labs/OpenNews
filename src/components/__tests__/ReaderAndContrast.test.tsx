@@ -41,7 +41,7 @@ const sampleArticle: NewsArticle = {
   sourceName: 'Tagesschau',
   sourceShortCode: 'TS',
   sourceColor: '#1D4ED8',
-  category: 'Politik',
+  category: 'politics',
   publishedAt: new Date().toISOString(),
   readingTimeMin: 3,
   keywords: ['politik'],

@@ -11,7 +11,7 @@ function makeSource(id: string, name: string, region: string): NewsSource {
     name,
     url: `https://example.org/${id}.xml`,
     format: 'rss',
-    category: 'Politik',
+    category: 'politics',
     description: `${name} Feed`,
     language: 'de',
     region,
@@ -32,7 +32,7 @@ function makeArticle(overrides: Partial<NewsArticle>): NewsArticle {
     summary: 'Ausführliche Zusammenfassung der aktuellen Lage im Land.',
     paragraphs: ['Erster Absatz.'],
     link: 'https://www.tagesschau.de/wirtschaft/100.html',
-    category: 'Wirtschaft',
+    category: 'economy',
     publishedAt: new Date(Date.now() - 10 * 60_000).toISOString(),
     readingTimeMin: 3,
     keywords: ['wirtschaft'],
@@ -47,11 +47,11 @@ describe('Consumer Growth Features (Briefing & Zero-API Perspectives)', () => {
 
   it('renders inline DailyBriefingCard, expands to all stories, triggers audio playback, and remembers dismissal for today', () => {
     const articles = [
-      makeArticle({ id: 'b1', title: 'Klimagipfel beschließt Stromnetze', category: 'Politik', isBreaking: true }),
-      makeArticle({ id: 'b2', sourceId: 'zdfheute', sourceName: 'ZDFheute', title: 'Bahn baut Fernverkehr aus', category: 'Europa' }),
-      makeArticle({ id: 'b3', sourceId: 'heise', sourceName: 'heise online', title: 'Neue Batterietechnik im Test', category: 'Technologie' }),
-      makeArticle({ id: 'b4', sourceId: 'srf', sourceName: 'SRF News', title: 'Handel mit der Schweiz wächst', category: 'Wirtschaft' }),
-      makeArticle({ id: 'b5', sourceId: 'orf', sourceName: 'ORF', title: 'Forschungsprojekt in Wien gestartet', category: 'Wissenschaft' }),
+      makeArticle({ id: 'b1', title: 'Klimagipfel beschließt Stromnetze', category: 'politics', isBreaking: true }),
+      makeArticle({ id: 'b2', sourceId: 'zdfheute', sourceName: 'ZDFheute', title: 'Bahn baut Fernverkehr aus', category: 'europe' }),
+      makeArticle({ id: 'b3', sourceId: 'heise', sourceName: 'heise online', title: 'Neue Batterietechnik im Test', category: 'technology' }),
+      makeArticle({ id: 'b4', sourceId: 'srf', sourceName: 'SRF News', title: 'Handel mit der Schweiz wächst', category: 'economy' }),
+      makeArticle({ id: 'b5', sourceId: 'orf', sourceName: 'ORF', title: 'Forschungsprojekt in Wien gestartet', category: 'science' }),
     ];
     const onOpenArticle = vi.fn();
     const onPlayBriefing = vi.fn();

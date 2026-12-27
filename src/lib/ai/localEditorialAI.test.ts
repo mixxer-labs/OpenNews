@@ -14,7 +14,7 @@ function article(overrides: Partial<NewsArticle> = {}): NewsArticle {
     summary: overrides.summary ?? 'Die Mitgliedstaaten beschließen strengere CO2-Vorgaben für Energie und Verkehr.',
     paragraphs: overrides.paragraphs ?? [],
     link: overrides.link ?? 'https://example.org/a1',
-    category: overrides.category ?? 'Politik',
+    category: overrides.category ?? 'politics',
     publishedAt: overrides.publishedAt ?? '2026-11-20T09:00:00Z',
     readingTimeMin: 3,
     keywords: overrides.keywords ?? ['eu', 'klima'],

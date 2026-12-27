@@ -28,7 +28,7 @@ function makeEntry(id: string, sourceId: string, opts: { portrait?: boolean; typ
     sourceName: sourceId.toUpperCase(),
     sourceColor: '#2563EB',
     sourceShortCode: sourceId.slice(0, 3).toUpperCase(),
-    category: 'Politik',
+    category: 'politics',
     publishedAt: '2026-11-20T10:00:00Z',
     readingTimeMin: 1,
     paragraphs: [],
@@ -165,9 +165,9 @@ test('filterMediaEntries matches multi-word umlaut-folded queries and formatDura
 
 test('selectMediaDiscoverySources and selectMediaStarterPacks prioritize unsubscribed language-matched channels', () => {
   const mockSources: NewsSource[] = [
-    { id: 'pod-de', name: 'DACH Pod', url: 'https://example.org/pod.xml', format: 'podcast', category: 'Politik', description: '', language: 'de', subscribed: false, recommended: true, accentColor: '#000', shortCode: 'DP', tags: ['podcast', 'audio'] },
-    { id: 'pod-de-sub', name: 'Subscribed Pod', url: 'https://example.org/pod2.xml', format: 'podcast', category: 'Politik', description: '', language: 'de', subscribed: true, recommended: true, accentColor: '#000', shortCode: 'SP', tags: ['podcast', 'audio'] },
-    { id: 'vid-de', name: 'DACH Video', url: 'https://www.youtube.com/feeds/videos.xml?channel_id=123', format: 'podcast', category: 'Politik', description: '', language: 'de', subscribed: false, recommended: true, accentColor: '#000', shortCode: 'DV', tags: ['video', 'youtube'] },
+    { id: 'pod-de', name: 'DACH Pod', url: 'https://example.org/pod.xml', format: 'podcast', category: 'politics', description: '', language: 'de', subscribed: false, recommended: true, accentColor: '#000', shortCode: 'DP', tags: ['podcast', 'audio'] },
+    { id: 'pod-de-sub', name: 'Subscribed Pod', url: 'https://example.org/pod2.xml', format: 'podcast', category: 'politics', description: '', language: 'de', subscribed: true, recommended: true, accentColor: '#000', shortCode: 'SP', tags: ['podcast', 'audio'] },
+    { id: 'vid-de', name: 'DACH Video', url: 'https://www.youtube.com/feeds/videos.xml?channel_id=123', format: 'podcast', category: 'politics', description: '', language: 'de', subscribed: false, recommended: true, accentColor: '#000', shortCode: 'DV', tags: ['video', 'youtube'] },
   ];
 
   assert.deepEqual(selectMediaDiscoverySources(mockSources, 'de', 'audio').map(s => s.id), ['pod-de']);
@@ -184,8 +184,8 @@ test('rankMediaEntries and buildClipsPlaylist prioritize user region, language, 
   const { rankMediaEntries } = await import('./clipsEngine');
   const { createDefaultProfile } = await import('./personalization');
   const mockSources: NewsSource[] = [
-    { id: 'us-clip', name: 'US Clip', url: 'https://example.org/us', format: 'podcast', category: 'Politik', description: '', language: 'en', region: 'US', subscribed: true, recommended: true, accentColor: '#000', shortCode: 'US' },
-    { id: 'at-clip', name: 'AT Clip', url: 'https://example.org/at', format: 'podcast', category: 'Politik', description: '', language: 'de', region: 'AT', subscribed: true, recommended: true, accentColor: '#000', shortCode: 'AT' },
+    { id: 'us-clip', name: 'US Clip', url: 'https://example.org/us', format: 'podcast', category: 'politics', description: '', language: 'en', region: 'US', subscribed: true, recommended: true, accentColor: '#000', shortCode: 'US' },
+    { id: 'at-clip', name: 'AT Clip', url: 'https://example.org/at', format: 'podcast', category: 'politics', description: '', language: 'de', region: 'AT', subscribed: true, recommended: true, accentColor: '#000', shortCode: 'AT' },
   ];
   const entries = [
     makeEntry('c-us', 'us-clip', { portrait: true }),

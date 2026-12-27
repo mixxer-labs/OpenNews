@@ -4,7 +4,7 @@ import type { UserRegion } from '../../lib/i18n/regionFormat';
 import { triggerHaptic } from '../../lib/platform/haptics';
 import type { NewsArticle } from '../../types/news';
 
-export type HomeTopicFilter = NewsArticle['category'] | 'region' | 'Alle';
+export type HomeTopicFilter = NewsArticle['category'] | 'region' | 'all';
 
 export function HomeTopicRail({
   activeTopic,
@@ -54,7 +54,7 @@ export function HomeTopicRail({
         aria-label={t('sourcesCatAll')}
         className="no-scrollbar topic-rail-fade -mx-1 flex min-w-0 flex-1 items-center gap-1 overflow-x-auto px-1 pr-6"
       >
-        {(['Alle', 'region', ...visibleTopics] as const).map(topic => {
+        {(['all', 'region', ...visibleTopics] as const).map(topic => {
           const active = activeTopic === topic;
           return (
             <button

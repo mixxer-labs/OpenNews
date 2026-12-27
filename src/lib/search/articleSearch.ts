@@ -310,7 +310,7 @@ export function searchIndexedArticles(
 
   const {
     sort = 'relevance',
-    category = 'Alle',
+    category = 'all',
     mediaOnly = false,
     nowMs = Date.now(),
     dislikedIds = [],
@@ -323,7 +323,7 @@ export function searchIndexedArticles(
 
   for (const entry of index.entries) {
     if (dislikedSet.has(entry.article.id)) continue;
-    if (category !== 'Alle' && entry.article.category !== category) continue;
+    if (category !== 'all' && entry.article.category !== category) continue;
     if (mediaOnly && !entry.hasMedia) continue;
 
     if (!tokens.every(token => matchesToken(entry.combined, entry.combinedWords, token))) continue;

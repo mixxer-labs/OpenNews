@@ -20,7 +20,7 @@ test('preserves category, language and region in OPML roundtrip and falls back s
       name: 'Mon Journal',
       url: 'https://journal.example.fr/rss',
       format: 'rss',
-      category: 'Wirtschaft',
+      category: 'economy',
       description: 'Test',
       language: 'fr',
       region: 'FR',
@@ -31,12 +31,12 @@ test('preserves category, language and region in OPML roundtrip and falls back s
     },
   ]);
   const [imported] = importOpml(xml);
-  assert.equal(imported.category, 'Wirtschaft');
+  assert.equal(imported.category, 'economy');
   assert.equal(imported.language, 'fr');
   assert.equal(imported.region, 'FR');
 
   const [external] = importOpml('<opml><body><outline text="External" xmlUrl="https://ext.example.org/rss" category="UnknownCat" language="xx"/></body></opml>');
-  assert.equal(external.category, 'Gesellschaft');
+  assert.equal(external.category, 'society');
   assert.equal(external.language, 'en');
 });
 

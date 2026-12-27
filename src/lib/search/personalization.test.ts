@@ -28,7 +28,7 @@ const sampleArticles: NewsArticle[] = [
     summary: 'Debatte über Investitionen im Bundestag.',
     paragraphs: ['Die Abgeordneten beraten heute über den neuen Etat und Investitionen in Infrastruktur.'],
     link: 'https://example.com/pol',
-    category: 'Politik',
+    category: 'politics',
     publishedAt: '2026-11-12T11:30:00Z',
     readingTimeMin: 3,
     keywords: ['bundestag', 'haushalt', 'investitionen'],
@@ -46,7 +46,7 @@ const sampleArticles: NewsArticle[] = [
       'Dadurch bleiben persönliche Daten vollständig auf dem Smartphone.',
     ],
     link: 'https://example.com/tech',
-    category: 'Technologie',
+    category: 'technology',
     publishedAt: '2026-11-12T08:00:00Z',
     readingTimeMin: 4,
     keywords: ['chips', 'smartphones', 'lokale', 'datenschutz'],
@@ -62,13 +62,13 @@ test('liking a Technologie article elevates Technologie articles in Für dich ra
   // User likes the older Technologie article
   profile = toggleArticleLike(profile, sampleArticles[1]);
   assert.ok(profile.likedIds.includes('a-tech'));
-  assert.ok((profile.topicWeights['Technologie'] ?? 0) > 0);
+  assert.ok((profile.topicWeights['technology'] ?? 0) > 0);
   assert.ok((profile.sourceWeights['heise'] ?? 0) > 0);
 
   // Now the Technologie article outranks the fresher Politik article in personalized order
   const updatedRank = rankArticlesForYou(sampleArticles, profile, DEFAULT_SOURCES, nowMs);
   assert.equal(updatedRank[0].article.id, 'a-tech');
-  assert.ok(updatedRank[0].reason?.includes('Technologie'));
+  assert.ok(updatedRank[0].reason?.includes('technology'));
 });
 
 test('disliking an article filters it out of personalized feed', () => {
@@ -92,12 +92,12 @@ test('reading time records affinity without lifting a much older story', () => {
   let profile = createDefaultProfile();
   profile = recordReadingDuration(profile, sampleArticles[1], 90);
   assert.equal(profile.totalReadingSeconds, 90);
-  assert.equal(profile.readingSecondsByTopic['Technologie'], 90);
+  assert.equal(profile.readingSecondsByTopic['technology'], 90);
   assert.equal(profile.readingSecondsBySource['heise'], 90);
 
   const ranked = rankArticlesForYou(sampleArticles, profile, DEFAULT_SOURCES, nowMs);
   assert.equal(ranked[0].article.id, 'a-pol');
-  assert.ok(profile.topicWeights.Technologie > 0);
+  assert.ok(profile.topicWeights.technology > 0);
 });
 
 test('switching reactions replaces their contribution to the profile', () => {
@@ -131,16 +131,16 @@ test('a long reading session has less influence than a like', () => {
 test('legacy reading activity cannot crowd other recent topics out of the feed', () => {
   const profile = {
     ...createDefaultProfile(),
-    topicWeights: { Politik: 30 },
+    topicWeights: { politics: 30 },
     sourceWeights: { tagesschau: 30 },
     keywordWeights: { bundestag: 30, haushalt: 30 },
-    readingSecondsByTopic: { Politik: 6000 },
+    readingSecondsByTopic: { politics: 6000 },
     readingSecondsBySource: { tagesschau: 6000 },
   };
   const articles = [
     ...Array.from({ length: 70 }, (_, i) => ({ ...sampleArticles[0], id: `politics-${i}` })),
     ...sampleArticles.slice(1),
-    { ...sampleArticles[1], id: 'science', category: 'Wissenschaft' as const, sourceId: 'dw' },
+    { ...sampleArticles[1], id: 'science', category: 'science' as const, sourceId: 'dw' },
   ];
   const ranked = rankArticlesForYou(articles, profile, DEFAULT_SOURCES, nowMs);
   assert.equal(new Set(ranked.slice(0, 6).map(({ article }) => article.category)).size, 3);
@@ -161,18 +161,18 @@ test('Heute, Für dich and Neueste hide explicitly dismissed stories while Neues
   const breaking = { ...politics, id: 'breaking', title: 'Eilmeldung zum Bundeshaushalt', link: 'https://example.com/breaking', isBreaking: true, publishedAt: technology.publishedAt };
   const profile = dismissArticleLessLikeThis(createDefaultProfile(), breaking);
   assert.ok(profile.dislikedIds.includes('breaking'));
-  assert.ok((profile.topicWeights['Politik'] ?? 0) < 0);
+  assert.ok((profile.topicWeights['politics'] ?? 0) < 0);
   assert.ok((profile.keywordWeights['bundestag'] ?? 0) < 0);
   const sections = buildHomeSections([politics, breaking, technology], profile, DEFAULT_SOURCES, localNoon);
-  assert.ok(!sections.Heute.some(story => story.lead.id === 'breaking'));
-  assert.ok(!sections['Für dich'].some(story => story.lead.id === 'breaking'));
-  assert.deepEqual(sections.Neueste.map(story => story.lead.id), ['a-pol', 'a-tech']);
+  assert.ok(!sections.today.some(story => story.lead.id === 'breaking'));
+  assert.ok(!sections['for-you'].some(story => story.lead.id === 'breaking'));
+  assert.deepEqual(sections.latest.map(story => story.lead.id), ['a-pol', 'a-tech']);
 });
 
 test('older stories stay available in Neueste without filling Heute or Für dich', () => {
   const older = { ...sampleArticles[0], publishedAt: new Date(nowMs - 3 * DAY_MS).toISOString() };
   const sections = buildHomeSections([older], createDefaultProfile(), DEFAULT_SOURCES, nowMs);
-  assert.deepEqual(sections, { Heute: [], 'Für dich': [], Neueste: [{ lead: older, reports: [older] }] });
+  assert.deepEqual(sections, { today: [], 'for-you': [], latest: [{ lead: older, reports: [older] }] });
 });
 
 test('feed retention expires at the chosen cutoff and falls back to fourteen days', () => {
@@ -199,8 +199,8 @@ test('Heute gives different stories room before near-identical headlines', () =>
   const different = { ...sampleArticles[1], id: 'three', title: 'Forschende entdecken neuen Exoplaneten', publishedAt };
 
   const sections = buildHomeSections([first, repeated, different], createDefaultProfile(), DEFAULT_SOURCES, now);
-  assert.deepEqual(sections.Heute.map(story => story.lead.id), ['one', 'three']);
-  assert.deepEqual(sections['Für dich'].map(story => story.lead.id), ['one', 'three']);
+  assert.deepEqual(sections.today.map(story => story.lead.id), ['one', 'three']);
+  assert.deepEqual(sections['for-you'].map(story => story.lead.id), ['one', 'three']);
 });
 
 test('dedicated podcast sources stay available to media without filling text feeds', () => {
@@ -208,21 +208,21 @@ test('dedicated podcast sources stay available to media without filling text fee
   const source = DEFAULT_SOURCES.find(source => source.format === 'podcast')!;
   const episode = { ...sampleArticles[0], sourceId: source.id, publishedAt: new Date(now - 60_000).toISOString() };
   const sections = buildHomeSections([episode], createDefaultProfile(), DEFAULT_SOURCES, now);
-  assert.deepEqual(sections, { Heute: [], 'Für dich': [], Neueste: [] });
+  assert.deepEqual(sections, { today: [], 'for-you': [], latest: [] });
 });
 
 test('Heute can lead with an important public story ahead of a newer leisure item', () => {
   const now = new Date(2026, 10, 12, 12).getTime();
-  const publicStory = { ...sampleArticles[0], category: 'Politik' as const, publishedAt: new Date(now - 3_600_000).toISOString() };
-  const leisure = { ...sampleArticles[1], category: 'Kultur' as const, publishedAt: new Date(now - 60_000).toISOString() };
-  assert.deepEqual(buildHomeSections([publicStory, leisure], createDefaultProfile(), DEFAULT_SOURCES, now).Heute.map(story => story.lead.id), ['a-pol', 'a-tech']);
+  const publicStory = { ...sampleArticles[0], category: 'politics' as const, publishedAt: new Date(now - 3_600_000).toISOString() };
+  const leisure = { ...sampleArticles[1], category: 'culture' as const, publishedAt: new Date(now - 60_000).toISOString() };
+  assert.deepEqual(buildHomeSections([publicStory, leisure], createDefaultProfile(), DEFAULT_SOURCES, now).today.map(story => story.lead.id), ['a-pol', 'a-tech']);
 });
 
 test('interest weights halve after 21 days and reset preserves saved articles', async () => {
   const { decayProfileWeights, resetProfileWeights } = await import('./personalization');
-  const profile = { ...createDefaultProfile(), topicWeights: { Technologie: 8 }, weightsUpdatedAt: 1000, bookmarkedIds: ['saved'] };
+  const profile = { ...createDefaultProfile(), topicWeights: { technology: 8 }, weightsUpdatedAt: 1000, bookmarkedIds: ['saved'] };
   const later = decayProfileWeights(profile, 1000 + 21 * 24 * 60 * 60 * 1000);
-  assert.equal(later.topicWeights.Technologie, 4);
+  assert.equal(later.topicWeights.technology, 4);
   const reset = resetProfileWeights(later);
   assert.deepEqual(reset.topicWeights, {});
   assert.deepEqual(reset.bookmarkedIds, ['saved']);
@@ -295,15 +295,15 @@ test('interactive weight helpers boost, dampen, prune near zero, and remove topi
   } = await import('./personalization');
   let p = {
     ...createDefaultProfile(),
-    topicWeights: { Politik: 2, Kultur: 1 } as Record<string, number>,
+    topicWeights: { politics: 2, culture: 1 } as Record<string, number>,
     sourceWeights: { tagesschau: 3 } as Record<string, number>,
   };
-  p = adjustTopicWeight(p, 'Politik', 1.5);
-  assert.equal(p.topicWeights.Politik, 3.5);
-  p = adjustTopicWeight(p, 'Kultur', -1);
-  assert.equal(p.topicWeights.Kultur, undefined);
-  p = removeTopicWeight(p, 'Politik');
-  assert.equal(p.topicWeights.Politik, undefined);
+  p = adjustTopicWeight(p, 'politics', 1.5);
+  assert.equal(p.topicWeights.politics, 3.5);
+  p = adjustTopicWeight(p, 'culture', -1);
+  assert.equal(p.topicWeights.culture, undefined);
+  p = removeTopicWeight(p, 'politics');
+  assert.equal(p.topicWeights.politics, undefined);
 
   p = adjustSourceWeight(p, 'tagesschau', -1.5);
   assert.equal(p.sourceWeights.tagesschau, 1.5);
@@ -397,7 +397,7 @@ test('recommendSourcesForYou suggests unsubscribed sources matching region, lang
   }));
   const profile = {
     ...createDefaultProfile(),
-    topicWeights: { Technologie: 6 },
+    topicWeights: { technology: 6 },
     regionWeights: { AT: 4 },
   };
   const recs = recommendSourcesForYou(
@@ -408,7 +408,7 @@ test('recommendSourcesForYou suggests unsubscribed sources matching region, lang
   );
   assert.equal(recs.length, 4);
   assert.ok(recs.every(rec => !rec.source.subscribed));
-  assert.ok(recs.some(rec => rec.source.region === 'AT' || rec.source.category === 'Technologie'));
+  assert.ok(recs.some(rec => rec.source.region === 'AT' || rec.source.category === 'technology'));
 });
 
 test('generateLocalExtractiveSummary extracts distinct full-body sentences and marks teaser-only articles as preview', () => {

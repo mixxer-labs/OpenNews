@@ -565,7 +565,7 @@ export function useFeedEngine({
 
   const perspectiveArticles = useMemo(() => {
     if (!activeArticle) return [];
-    const pools = [homeSections.Heute, homeSections.Neueste, homeSections['Für dich']];
+    const pools = [homeSections.today, homeSections.latest, homeSections['for-you']];
     for (const pool of pools) {
       const existing = pool.find(story => story.reports.some(report => report.id === activeArticle.id));
       if (existing) {
@@ -579,8 +579,8 @@ export function useFeedEngine({
   }, [activeArticle, activeArticles, homeSections]);
 
   const todayLeadArticles = useMemo(
-    () => homeSections.Heute.slice(0, 14).flatMap(story => story.reports),
-    [homeSections.Heute],
+    () => homeSections.today.slice(0, 14).flatMap(story => story.reports),
+    [homeSections.today],
   );
 
   latestHomeStories.current = homeSections[homeCategory];

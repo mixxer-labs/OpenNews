@@ -18,7 +18,7 @@ function makeArticle(id: string, overrides: Partial<NewsArticle> = {}): NewsArti
     summary: 'Der Bundestag stimmt über Milliardeninvestitionen in Infrastruktur ab.',
     paragraphs: ['Die Abgeordneten beraten heute über den neuen Etat und Investitionen in Infrastruktur.'],
     link: `https://example.com/${id}`,
-    category: 'Politik',
+    category: 'politics',
     publishedAt: '2026-11-12T10:00:00Z',
     readingTimeMin: 3,
     keywords: ['bundestag', 'haushalt', 'infrastruktur'],
@@ -57,7 +57,7 @@ describe('Issue #368 cluster-aware dismiss', () => {
       sourceName: 'heise online',
       title: 'Forschende entdecken neuen Exoplaneten',
       summary: 'Astronomen melden Fund eines erdähnlichen Planeten.',
-      category: 'Wissenschaft',
+      category: 'science',
       keywords: ['exoplanet', 'forschung'],
       publishedAt,
     });
@@ -105,9 +105,9 @@ describe('Issue #368 cluster-aware dismiss', () => {
       DEFAULT_SOURCES,
       nowMs,
     );
-    expect(sectionsAfterDismiss.Heute.map(story => story.lead.id)).toEqual([unrelated.id]);
-    expect(sectionsAfterDismiss['Für dich'].map(story => story.lead.id)).toEqual([unrelated.id]);
-    expect(sectionsAfterDismiss.Neueste.map(story => story.lead.id)).toEqual([unrelated.id]);
+    expect(sectionsAfterDismiss.today.map(story => story.lead.id)).toEqual([unrelated.id]);
+    expect(sectionsAfterDismiss['for-you'].map(story => story.lead.id)).toEqual([unrelated.id]);
+    expect(sectionsAfterDismiss.latest.map(story => story.lead.id)).toEqual([unrelated.id]);
   });
 
   it('supports explicit siblingIds argument and undoes cluster dismiss cleanly', () => {

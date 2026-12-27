@@ -99,7 +99,7 @@ export function explainFeedStory(story: HomeStory, ctx: FeedExplainContext): str
     return tpl.multiSource(distinctSourceCount);
   }
 
-  if (ctx.tab === 'Neueste') {
+  if (ctx.tab === 'latest') {
     return undefined;
   }
 
@@ -109,7 +109,7 @@ export function explainFeedStory(story: HomeStory, ctx: FeedExplainContext): str
   const sourceWeight = ctx.profile.sourceWeights[article.sourceId] ?? 0;
   const sourceReadingSecs = ctx.profile.readingSecondsBySource?.[article.sourceId] ?? 0;
 
-  if (ctx.tab === 'Für dich') {
+  if (ctx.tab === 'for-you') {
     if (selectedTopics.includes(article.category) || topicWeight >= 1.2) {
       return tpl.selectedTopic(localizedTopic);
     }

@@ -14,7 +14,7 @@ function article(overrides: Partial<NewsArticle>): NewsArticle {
     summary: 'Das Gesetz soll Behörden modernisieren.',
     paragraphs: ['Viele Städte erhalten Fördermittel für digitale Dienste.'],
     link: 'https://tagesschau.de/a1',
-    category: 'Politik',
+    category: 'politics',
     publishedAt: '2026-12-11T09:00:00.000Z',
     readingTimeMin: 3,
     keywords: ['Digitalpaket'],
@@ -62,12 +62,12 @@ test('evaluateSmartFeed respects muted sources and breaking-only flag', () => {
 test('parseKeywordInput and sanitizeSmartFeeds clean malformed inputs safely', () => {
   assert.deepEqual(parseKeywordInput('Klima, Energie; KI\nklima'), ['Klima', 'Energie', 'KI']);
   const sanitized = sanitizeSmartFeeds([
-    { id: 'sf-1', name: 'Arbeit', categories: ['Wirtschaft', 'Invalid'], includeKeywords: ['Dax'], unreadOnly: true },
+    { id: 'sf-1', name: 'Arbeit', categories: ['economy', 'Invalid'], includeKeywords: ['Dax'], unreadOnly: true },
     { id: 'sf-1', name: 'Duplicate' },
     null,
     { id: '', name: 'No ID' },
   ]);
   assert.equal(sanitized.length, 1);
-  assert.deepEqual(sanitized[0].categories, ['Wirtschaft']);
+  assert.deepEqual(sanitized[0].categories, ['economy']);
   assert.equal(sanitized[0].unreadOnly, true);
 });

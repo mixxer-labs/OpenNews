@@ -1148,7 +1148,7 @@ export function buildRadioAudioTrack(station: RadioStation): ActiveAudioTrack {
       summary: station.subtitle,
       paragraphs: [station.subtitle],
       link: station.homepageUrl,
-      category: station.category === 'music' || station.category === 'culture' ? 'Kultur' : 'Politik',
+      category: station.category === 'music' || station.category === 'culture' ? 'culture' : 'politics',
       publishedAt: new Date().toISOString(),
       readingTimeMin: 1,
       keywords: station.keywords,

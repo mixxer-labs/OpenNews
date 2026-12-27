@@ -75,6 +75,19 @@ export function translate(
 }
 
 const CATEGORY_KEY_MAP: Record<NewsCategory, TranslationKey> = {
+  all: 'catAll',
+  'for-you': 'catForYou',
+  politics: 'catPolitik',
+  economy: 'catWirtschaft',
+  technology: 'catTechnologie',
+  science: 'catWissenschaft',
+  europe: 'catEuropa',
+  society: 'catGesellschaft',
+  culture: 'catKultur',
+  sport: 'catSport',
+};
+
+const LEGACY_CATEGORY_FALLBACK: Record<string, TranslationKey> = {
   Alle: 'catAll',
   'Für dich': 'catForYou',
   Politik: 'catPolitik',
@@ -88,13 +101,13 @@ const CATEGORY_KEY_MAP: Record<NewsCategory, TranslationKey> = {
 };
 
 export function translateCategory(lang: AppLanguage, category: NewsCategory | string): string {
-  const key = CATEGORY_KEY_MAP[category as NewsCategory];
+  const key = CATEGORY_KEY_MAP[category as NewsCategory] ?? LEGACY_CATEGORY_FALLBACK[category];
   return key ? translate(lang, key) : category;
 }
 
-export function translateHomeTab(lang: AppLanguage, tab: 'Heute' | 'Für dich' | 'Neueste'): string {
-  if (tab === 'Heute') return translate(lang, 'homeTabToday');
-  if (tab === 'Für dich') return translate(lang, 'homeTabForYou');
+export function translateHomeTab(lang: AppLanguage, tab: 'today' | 'for-you' | 'latest'): string {
+  if (tab === 'today') return translate(lang, 'homeTabToday');
+  if (tab === 'for-you') return translate(lang, 'homeTabForYou');
   return translate(lang, 'homeTabLatest');
 }
 
@@ -149,7 +162,7 @@ export interface I18nValue {
   locale: string;
   t: (key: TranslationKey, params?: Record<string, string | number>) => string;
   categoryLabel: (category: NewsCategory | string) => string;
-  homeTabLabel: (tab: 'Heute' | 'Für dich' | 'Neueste') => string;
+  homeTabLabel: (tab: 'today' | 'for-you' | 'latest') => string;
   formatRelative: (isoDate: string) => string;
   formatHeaderDate: (date?: Date) => string;
   formatTimelineDate: (date: Date) => string;

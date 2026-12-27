@@ -12,14 +12,14 @@ export { ArticleActions, type CardActionsProps } from './ArticleActions';
 export { SwipeableArticleCard } from './SwipeableArticleCard';
 
 export const CATEGORY_TEXT_STYLES: Record<string, string> = {
-  Politik: 'text-rose-700 dark:text-rose-400',
-  Wirtschaft: 'text-emerald-700 dark:text-emerald-400',
-  Technologie: 'text-sky-700 dark:text-sky-400',
-  Wissenschaft: 'text-indigo-700 dark:text-indigo-400',
-  Europa: 'text-blue-700 dark:text-blue-400',
-  Gesellschaft: 'text-amber-700 dark:text-amber-400',
-  Kultur: 'text-purple-700 dark:text-purple-400',
-  Sport: 'text-orange-700 dark:text-orange-400',
+  politics: 'text-rose-700 dark:text-rose-400',
+  economy: 'text-emerald-700 dark:text-emerald-400',
+  technology: 'text-sky-700 dark:text-sky-400',
+  science: 'text-indigo-700 dark:text-indigo-400',
+  europe: 'text-blue-700 dark:text-blue-400',
+  society: 'text-amber-700 dark:text-amber-400',
+  culture: 'text-purple-700 dark:text-purple-400',
+  sport: 'text-orange-700 dark:text-orange-400',
 };
 
 export const HeadlineArticleCard: React.FC<CardActionsProps & { lead?: boolean; leadIndex?: string }> = React.memo(function HeadlineArticleCard({ article, lead = false, leadIndex, isRead = false, isOfflineReady = false, rankingReason, readingProgress, onOpen, ...actions }) {

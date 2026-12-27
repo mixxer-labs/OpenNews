@@ -117,7 +117,7 @@ export const SavedView: React.FC<SavedViewProps> = ({
   const [clearStatus, setClearStatus] = useState('');
   const [copiedQuotes, setCopiedQuotes] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
-  const [categoryFilter, setCategoryFilter] = useState<'all' | Exclude<NewsCategory, 'Alle' | 'Für dich'>>('all');
+  const [categoryFilter, setCategoryFilter] = useState<'all' | Exclude<NewsCategory, 'all' | 'for-you'>>('all');
   const [sourceFilter, setSourceFilter] = useState('all');
   const [activeFolderId, setActiveFolderId] = useState<'all' | 'unfiled' | string>('all');
   const [activeTag, setActiveTag] = useState<string | null>(null);
@@ -268,7 +268,7 @@ export const SavedView: React.FC<SavedViewProps> = ({
         summary: item.quote,
         paragraphs: [item.quote],
         link: item.articleLink,
-        category: 'Politik',
+        category: 'politics',
         publishedAt: item.createdAt,
         readingTimeMin: 2,
         keywords: [],

@@ -24,11 +24,11 @@ function makeArticle(id: string, source: string, category: NewsArticle['category
 
 test('synthesizeLocalBriefing builds structured thematic bullets, citations, quick notes, and spoken script', () => {
   const articles = [
-    makeArticle('1', 'tagesschau', 'Politik', 'Europaparlament beschließt strenges Digitalgesetz für große Plattformen', 'Ab nächstem Jahr gelten europaweit strengere Transparenzregeln für große Plattformen.', true),
-    makeArticle('2', 'SPIEGEL', 'Politik', 'Europaparlament beschließt strenges Digitalgesetz für große Plattformen in Brüssel', 'Die Minister stimmten am Morgen in Brüssel dem Kompromiss zu.'),
-    makeArticle('3', 'heise', 'Technologie', 'Neue Akkutechnik verdoppelt Reichweite von E-Autos', 'Forscher in Stuttgart präsentieren eine marktreife Festkörperzelle mit 900 Kilometern Reichweite.'),
-    makeArticle('4', 'Handelsblatt', 'Wirtschaft', 'DAX startet freundlich in die Handelswoche', 'Vor allem Halbleiterwerte und Industrieaktien legen zum Handelsauftakt deutlich zu.'),
-    makeArticle('5', 'BBC', 'Wissenschaft', 'NASA launches new orbital climate observatory', 'The satellite will measure atmospheric methane levels across all continents daily.'),
+    makeArticle('1', 'tagesschau', 'politics', 'Europaparlament beschließt strenges Digitalgesetz für große Plattformen', 'Ab nächstem Jahr gelten europaweit strengere Transparenzregeln für große Plattformen.', true),
+    makeArticle('2', 'SPIEGEL', 'politics', 'Europaparlament beschließt strenges Digitalgesetz für große Plattformen in Brüssel', 'Die Minister stimmten am Morgen in Brüssel dem Kompromiss zu.'),
+    makeArticle('3', 'heise', 'technology', 'Neue Akkutechnik verdoppelt Reichweite von E-Autos', 'Forscher in Stuttgart präsentieren eine marktreife Festkörperzelle mit 900 Kilometern Reichweite.'),
+    makeArticle('4', 'Handelsblatt', 'economy', 'DAX startet freundlich in die Handelswoche', 'Vor allem Halbleiterwerte und Industrieaktien legen zum Handelsauftakt deutlich zu.'),
+    makeArticle('5', 'BBC', 'science', 'NASA launches new orbital climate observatory', 'The satellite will measure atmospheric methane levels across all continents daily.'),
   ];
 
   const morning = synthesizeLocalBriefing(articles, 'de', new Date('2026-11-20T08:30:00'), 3);
@@ -48,7 +48,7 @@ test('keeps sentences with German abbreviations and dates intact during briefing
   const abbrArticle = makeArticle(
     'abbr-1',
     'tagesschau',
-    'Wirtschaft',
+    'economy',
     'Konjunkturbericht zum Jahresende',
     'Dr. Anna Weber erwartet am 12. Nov. rund 5 Mio. Euro für neue Projekte. Die Finanzierung steht.',
   );

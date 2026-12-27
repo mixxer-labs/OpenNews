@@ -14,7 +14,7 @@ function makeArt(overrides: Partial<NewsArticle> = {}): NewsArticle {
     summary: 'Wichtige Entscheidung in Berlin.',
     paragraphs: [],
     link: 'https://tagesschau.de/eilmeldung-1',
-    category: 'Politik',
+    category: 'politics',
     publishedAt: '2026-12-11T10:45:00.000Z',
     readingTimeMin: 2,
     keywords: [],
@@ -28,15 +28,15 @@ test('findBreakingAlertCandidates filters breaking news by user-selected topics'
   const settings: NotificationSettings = {
     enabled: true,
     breakingOnly: true,
-    topics: ['Politik', 'Wirtschaft'],
+    topics: ['politics', 'economy'],
     from: '00:00',
     until: '23:59',
   };
 
   const list = [
-    makeArt({ id: 'pol', category: 'Politik', isBreaking: true, link: 'https://example.org/pol' }),
-    makeArt({ id: 'sport', category: 'Sport', isBreaking: true, link: 'https://example.org/sport' }),
-    makeArt({ id: 'non-breaking', category: 'Politik', isBreaking: false, link: 'https://example.org/nb' }),
+    makeArt({ id: 'pol', category: 'politics', isBreaking: true, link: 'https://example.org/pol' }),
+    makeArt({ id: 'sport', category: 'sport', isBreaking: true, link: 'https://example.org/sport' }),
+    makeArt({ id: 'non-breaking', category: 'politics', isBreaking: false, link: 'https://example.org/nb' }),
   ];
 
   const hits = findBreakingAlertCandidates(list, settings, new Set(), { nowMs });
