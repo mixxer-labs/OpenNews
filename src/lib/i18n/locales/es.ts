@@ -704,4 +704,7 @@ export const ES: Dictionary = {
   shareCardShareBtn: 'Compartir tarjeta',
   shareCardSaveBtn: 'Guardar imagen',
   shareCardCopyText: 'Copiar texto',
+  skipToContent: 'Ir al contenido',
+  dailyEditionToggle: 'Edición (3 / 5 / 10 min)',
+  storyOverviewButton: 'Vista de la historia',
 };

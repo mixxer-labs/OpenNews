@@ -730,4 +730,7 @@ export const DE = {
   shareCardShareBtn: 'Karte teilen',
   shareCardSaveBtn: 'Bild speichern',
   shareCardCopyText: 'Text kopieren',
+  skipToContent: 'Zum Inhalt springen',
+  dailyEditionToggle: 'Ausgabe (3 / 5 / 10 Min)',
+  storyOverviewButton: 'Story-Übersicht',
 } as const;
