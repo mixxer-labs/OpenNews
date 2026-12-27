@@ -48,3 +48,23 @@ test('runViewTransition skips startViewTransition when reduced motion is active 
   assert.equal(usedFallback, false);
   assert.equal(calledUpdate, 2);
 });
+
+test('runViewTransition swallows rejected ready and finished promises', async () => {
+  const ready = Promise.reject(new Error('Viewport size changed'));
+  const finished = Promise.reject(new Error('Transition aborted'));
+  let updated = false;
+  const fakeDoc = {
+    startViewTransition: (cb: () => void) => {
+      cb();
+      return { ready, finished };
+    },
+  };
+
+  const used = runViewTransition(() => {
+    updated = true;
+  }, { motionPreference: 'system', doc: fakeDoc });
+
+  assert.equal(used, true);
+  assert.equal(updated, true);
+  await Promise.allSettled([ready, finished]);
+});

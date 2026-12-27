@@ -146,19 +146,19 @@ export const HeadlineArticleCard: React.FC<CardActionsProps & { lead?: boolean; 
             </span>
           )}
           {isOfflineReady && (
-            <span data-testid="offline-ready-badge" className="shrink-0 whitespace-nowrap font-semibold text-emerald-700 dark:text-emerald-400">
-              <span aria-hidden="true">· </span>
+            <span
+              data-testid="offline-ready-badge"
+              className="shrink-0 whitespace-nowrap rounded-full bg-emerald-500/12 px-2 py-0.5 text-[10.5px] font-semibold text-emerald-700 dark:text-emerald-400"
+            >
               {t('offlineReadyBadge')}
             </span>
           )}
           {progressPct > 0 ? (
-            <span className="shrink-0 whitespace-nowrap font-semibold text-[var(--accent)]">
-              <span aria-hidden="true">· </span>
+            <span className="shrink-0 whitespace-nowrap rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-[10.5px] font-semibold text-[var(--accent)]">
               {t('readingProgressLabel', { percent: progressPct })}
             </span>
           ) : isRead ? (
-            <span className="hidden sm:inline shrink-0 whitespace-nowrap">
-              <span aria-hidden="true">· </span>
+            <span className="hidden sm:inline-flex shrink-0 whitespace-nowrap rounded-full bg-[var(--control)] px-2 py-0.5 text-[10.5px]">
               {t('readLabel')}
             </span>
           ) : null}
@@ -276,19 +276,19 @@ export const CompactArticleCard: React.FC<CardActionsProps> = React.memo(({
             </span>
           )}
           {isOfflineReady && (
-            <span data-testid="offline-ready-badge" className="shrink-0 whitespace-nowrap font-semibold text-emerald-700 dark:text-emerald-400">
-              <span aria-hidden="true">· </span>
+            <span
+              data-testid="offline-ready-badge"
+              className="shrink-0 whitespace-nowrap rounded-full bg-emerald-500/12 px-2 py-0.5 text-[10.5px] font-semibold text-emerald-700 dark:text-emerald-400"
+            >
               {t('offlineReadyBadge')}
             </span>
           )}
           {progressPct > 0 ? (
-            <span className="shrink-0 whitespace-nowrap font-semibold text-[var(--accent)]">
-              <span aria-hidden="true">· </span>
+            <span className="shrink-0 whitespace-nowrap rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-[10.5px] font-semibold text-[var(--accent)]">
               {t('readingProgressLabel', { percent: progressPct })}
             </span>
           ) : isRead ? (
-            <span className="hidden sm:inline shrink-0 whitespace-nowrap">
-              <span aria-hidden="true">· </span>
+            <span className="hidden sm:inline-flex shrink-0 whitespace-nowrap rounded-full bg-[var(--control)] px-2 py-0.5 text-[10.5px]">
               {t('readLabel')}
             </span>
           ) : null}

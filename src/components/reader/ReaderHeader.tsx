@@ -123,21 +123,14 @@ export function ReaderHeader({
             {title}
           </h1>
           {translationNotice}
-          <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[var(--muted)] tabular-nums">
-            {article.author && (
-              <>
-                <span>{article.author}</span>
-                <span aria-hidden="true">·</span>
-              </>
-            )}
+          <div className="mt-3 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-xs text-[var(--muted)] tabular-nums">
+            {article.author && <span>{article.author}</span>}
             <span>{formatRelative(article.publishedAt)}</span>
-            <span aria-hidden="true">·</span>
-            <span>{t('readerReadMinutes', { min: readingMinutes })}</span>
+            <span className="whitespace-nowrap">{t('readerReadMinutes', { min: readingMinutes })}</span>
             {offlineSaved && (
-              <>
-                <span aria-hidden="true">·</span>
-                <span className="text-[var(--accent)]">{t('readerOfflineReady')}</span>
-              </>
+              <span className="rounded-full bg-emerald-500/12 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
+                {t('readerOfflineReady')}
+              </span>
             )}
             {perspectiveJumpPill}
           </div>
@@ -159,7 +152,7 @@ export function ReaderHeader({
 
           {translationNotice}
 
-          <div className="mt-3.5 flex flex-wrap items-center gap-x-2 gap-y-1.5 border-b border-[var(--line)] pb-4 text-xs text-[var(--muted)] tabular-nums">
+          <div className="mt-3.5 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 border-b border-[var(--line)] pb-4 text-xs text-[var(--muted)] tabular-nums">
             <span className="inline-flex items-center gap-1.5 font-semibold text-[var(--ink)]">
               <SourceIcon
                 source={{ id: article.sourceId, shortCode: article.sourceShortCode, accentColor: article.sourceColor }}
@@ -168,21 +161,13 @@ export function ReaderHeader({
               {article.sourceName}
             </span>
             {followButton}
-            {article.author && (
-              <>
-                <span aria-hidden="true">·</span>
-                <span>{article.author}</span>
-              </>
-            )}
-            <span aria-hidden="true">·</span>
-            <span>{formatRelative(article.publishedAt)}</span>
-            <span aria-hidden="true">·</span>
-            <span>{t('readerReadMinutes', { min: readingMinutes })}</span>
+            {article.author && <span>{article.author}</span>}
+            <span className="whitespace-nowrap">{formatRelative(article.publishedAt)}</span>
+            <span className="whitespace-nowrap">{t('readerReadMinutes', { min: readingMinutes })}</span>
             {offlineSaved && (
-              <>
-                <span aria-hidden="true">·</span>
-                <span className="font-medium text-[var(--accent)]">{t('readerOfflineReady')}</span>
-              </>
+              <span className="rounded-full bg-emerald-500/12 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
+                {t('readerOfflineReady')}
+              </span>
             )}
             {perspectiveJumpPill}
           </div>
