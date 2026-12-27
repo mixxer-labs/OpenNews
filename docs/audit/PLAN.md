@@ -169,7 +169,7 @@ Eine **für alle identische** öffentliche Datei mit Story-Clustern aus dem Kata
 - [x] **F7 Algorithmus zum Anfassen**
   - Auf `feedExplain.ts` aufbauen: bei jeder Story „Warum sehe ich das?“, Regler für Aktualität, Vielfalt, Interessen; „weniger davon“ wirkt sofort und ist rückgängig machbar.
 - [x] **F8 Ruhemodus:** Themen dämpfen statt nur stummschalten, „Belastendes weniger“ per sichtbarer, editierbarer Regelliste, ohne KI-Stimmungsraten. Sehr wichtige Meldungen bleiben als reine Textzeile.
-- [ ] **F9 Benachrichtigungsbudget**
+- [x] **F9 Benachrichtigungsbudget**
   - Max. N pro Tag (Default 3), Ruhezeiten, eine pro Story, Eilmeldung nur bei Publisher-Kennzeichnung **und** ≥ 3 unabhängigen Verlagen.
   - Android und `sw-breaking.js` mit denselben Testfällen.
   - Optionaler Sofort-Push: ein gemeinsames FCM-Topic, Filter auf dem Gerät. Default aus, Firebase-Einrichtung in `OFFEN.md`.

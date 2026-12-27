@@ -1,6 +1,11 @@
 import type { NewsArticle, NewsCategory, NewsSource, NotificationSettings } from '../../types/news';
 import { articleIdentity } from '../feeds/newsFeed';
 import { foldSearchText } from '../search/textSearch';
+import {
+  DEFAULT_DAILY_NOTIFICATION_LIMIT,
+  evaluateNotificationBudget,
+  MIN_BREAKING_PUBLISHERS,
+} from './notificationBudget';
 
 export const WEB_BREAKING_SYNC_TAG = 'opennews-breaking-check';
 export const WEB_BREAKING_MESSAGE_SYNC = 'OPENNEWS_SYNC_ALERTS';
@@ -21,6 +26,10 @@ export interface WebBreakingSyncPayload {
   intervalMinutes: number;
   mutedKeywords: string[];
   seenIds: string[];
+  notifiedStoryIds?: string[];
+  sentTodayDate?: string;
+  sentTodayCount?: number;
+  maxPerDay?: number;
   feeds: Array<{
     id: string;
     name: string;
@@ -56,19 +65,31 @@ export function findBreakingAlertCandidates(
     nowMs?: number;
     maxAgeMs?: number;
     mutedKeywords?: readonly string[];
+    sentToday?: number;
+    maxPerDay?: number;
+    notifiedStoryIds?: ReadonlySet<string>;
+    publisherCountsByStory?: ReadonlyMap<string, number>;
+    storyIdsByArticleId?: ReadonlyMap<string, string>;
   } = {},
 ): NewsArticle[] {
   if (!settings.enabled) return [];
   const nowMs = options.nowMs ?? Date.now();
   const maxAgeMs = options.maxAgeMs ?? 2 * 60 * 60_000;
-  if (!isWithinAlertWindow(new Date(nowMs), settings.from ?? '00:00', settings.until ?? '23:59')) {
+  const nowDate = new Date(nowMs);
+  if (!isWithinAlertWindow(nowDate, settings.from ?? '00:00', settings.until ?? '23:59')) {
     return [];
   }
 
+  const hh = String(nowDate.getHours()).padStart(2, '0');
+  const mm = String(nowDate.getMinutes()).padStart(2, '0');
+  const nowHHmm = `${hh}:${mm}`;
   const muted = (options.mutedKeywords ?? [])
     .map(k => foldSearchText(k).trim())
     .filter(Boolean);
   const topicFilter = settings.topics.length > 0 ? new Set(settings.topics) : null;
+  const notifiedStoryIds = options.notifiedStoryIds ?? new Set<string>();
+  const sentToday = options.sentToday ?? 0;
+  const maxPerDay = options.maxPerDay ?? DEFAULT_DAILY_NOTIFICATION_LIMIT;
 
   const matches: NewsArticle[] = [];
   for (const article of articles) {
@@ -80,14 +101,29 @@ export function findBreakingAlertCandidates(
     const age = nowMs - publishedMs;
     if (age < -5 * 60_000 || age > maxAgeMs) continue;
 
-    // Respect BOTH breakingOnly AND user-selected topics!
-    if (settings.breakingOnly && !article.isBreaking) continue;
     if (topicFilter && !topicFilter.has(article.category)) continue;
 
     if (muted.length > 0) {
       const hay = foldSearchText(`${article.title} ${article.summary}`);
       if (muted.some(kw => hay.includes(kw))) continue;
     }
+
+    const storyId = options.storyIdsByArticleId?.get(article.id) ?? id;
+    const publisherCount = options.publisherCountsByStory?.get(storyId) ?? MIN_BREAKING_PUBLISHERS;
+    const decision = evaluateNotificationBudget({
+      enabled: settings.enabled,
+      breakingOnly: settings.breakingOnly,
+      isBreaking: article.isBreaking === true,
+      distinctPublisherCount: publisherCount,
+      storyId,
+      notifiedStoryIds,
+      sentToday: sentToday + matches.length,
+      maxPerDay,
+      from: settings.from ?? '00:00',
+      until: settings.until ?? '23:59',
+      nowHHmm,
+    });
+    if (!decision.allow) continue;
 
     matches.push(article);
   }

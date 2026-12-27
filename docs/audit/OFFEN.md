@@ -11,4 +11,4 @@ Stand: 2026-12-27
 - [ ] **Play Console News-Deklaration:** [News-Deklaration](https://support.google.com/googleplay/android-developer/answer/16189314) in der Google Play Console prüfen.
 - [ ] **Play Console Closed Test:** Bei privatem Entwicklerkonto (erstellt nach 13.11.2023) ist ein Closed Test mit 12 Testern über 14 Tage vor Produktion nötig.
 - [ ] **Test auf echtem Android-Gerät & Android Auto:** Push-Verhalten, Haptik, Share-Intent, Widget, TTS-Hör-Ausgabe und Android-Auto-Integration auf echter Hardware prüfen.
-- [ ] **Optionaler Sofort-Push (FCM-Topic):** Falls aktiviert werden soll, Firebase-Projekt einrichten und Konfigurationsdaten bereitstellen (Feature bleibt bis dahin hinter Flag `false`).
+- [ ] **Optionaler Sofort-Push (FCM-Topic):** Falls aktiviert werden soll, Firebase-Projekt einrichten und Konfigurationsdaten bereitstellen (Feature bleibt bis dahin hinter Flag `VITE_FCM_TOPIC_PUSH=false`).

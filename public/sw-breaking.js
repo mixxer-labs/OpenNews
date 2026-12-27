@@ -90,15 +90,35 @@ async function checkBreakingInBackground() {
   }
 
   const seenSet = new Set(Array.isArray(config.seenIds) ? config.seenIds : []);
+  const notifiedStorySet = new Set(Array.isArray(config.notifiedStoryIds) ? config.notifiedStoryIds : []);
   const topics = Array.isArray(config.topics) ? config.topics : [];
   const muted = (Array.isArray(config.mutedKeywords) ? config.mutedKeywords : [])
     .map(foldText)
     .filter(Boolean);
   const nowMs = Date.now();
   const maxAgeMs = 2 * 60 * 60 * 1000;
+  const todayDate = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  const sentToday = config.sentTodayDate === todayDate ? Number(config.sentTodayCount || 0) : 0;
+  const maxPerDay = Number.isFinite(config.maxPerDay) ? Number(config.maxPerDay) : 3;
+
+  // Count distinct sources reporting a similar headline token signature in this fetch batch
+  const publisherSetsBySignature = new Map();
+  for (const item of articles) {
+    const sig = foldText(item.title || '')
+      .replace(/[^a-z0-9\s]+/g, ' ')
+      .split(/\s+/)
+      .filter((w) => w.length >= 5)
+      .slice(0, 4)
+      .sort()
+      .join('-');
+    if (!sig) continue;
+    if (!publisherSetsBySignature.has(sig)) publisherSetsBySignature.set(sig, new Set());
+    publisherSetsBySignature.get(sig).add(item.sourceId || item.sourceName || item.id);
+  }
 
   let chosen = null;
   for (const article of articles) {
+    if (sentToday >= maxPerDay) break;
     const key = article.link ? `url:${article.link}` : `id:${article.id}`;
     if (seenSet.has(key)) continue;
     seenSet.add(key);
@@ -108,7 +128,20 @@ async function checkBreakingInBackground() {
     const age = nowMs - publishedMs;
     if (age < -300000 || age > maxAgeMs) continue;
 
-    if (config.breakingOnly && !article.isBreaking) continue;
+    const storySig = foldText(article.title || '')
+      .replace(/[^a-z0-9\s]+/g, ' ')
+      .split(/\s+/)
+      .filter((w) => w.length >= 5)
+      .slice(0, 4)
+      .sort()
+      .join('-');
+    const storyId = article.poolStoryId || storySig || key;
+    if (notifiedStorySet.has(storyId)) continue;
+
+    const publisherCount = storySig && publisherSetsBySignature.has(storySig)
+      ? publisherSetsBySignature.get(storySig).size
+      : 1;
+    if (config.breakingOnly && (!article.isBreaking || publisherCount < 3)) continue;
     if (topics.length > 0 && !topics.includes(article.category)) continue;
 
     if (muted.length > 0) {
@@ -117,13 +150,19 @@ async function checkBreakingInBackground() {
     }
 
     if (!chosen) {
-      chosen = { article, key };
+      chosen = { article, key, storyId };
     }
   }
 
+  if (chosen) {
+    notifiedStorySet.add(chosen.storyId);
+  }
   await writeAlertsConfig({
     ...config,
     seenIds: Array.from(seenSet).slice(-400),
+    notifiedStoryIds: Array.from(notifiedStorySet).slice(-200),
+    sentTodayDate: todayDate,
+    sentTodayCount: chosen ? sentToday + 1 : sentToday,
   });
 
   if (chosen && self.registration && typeof self.registration.showNotification === 'function') {

@@ -506,4 +506,49 @@ public class OpenNewsAndroidUnitTests {
         assertEquals(0L, WidgetRefreshService.remainingBudgetMs(deadline, deadline, 15_000L));
         assertEquals(0L, WidgetRefreshService.remainingBudgetMs(deadline, deadline + 1_000L, 15_000L));
     }
+
+    @Test
+    public void notificationBudgetMatchesSharedFixture() throws Exception {
+        String relPath = "src/lib/platform/__fixtures__/notification-budget-cases.json";
+        File[] candidates = new File[] {
+            new File("../../" + relPath),
+            new File("../" + relPath),
+            new File(relPath),
+        };
+        File fixture = null;
+        for (File candidate : candidates) {
+            if (candidate.isFile()) {
+                fixture = candidate;
+                break;
+            }
+        }
+        assertNotNull("Shared notification budget fixture not found", fixture);
+        String jsonText = new String(Files.readAllBytes(fixture.toPath()), java.nio.charset.StandardCharsets.UTF_8);
+        JSONArray cases = new JSONArray(jsonText);
+        assertTrue(cases.length() >= 12);
+        for (int i = 0; i < cases.length(); i++) {
+            JSONObject tc = cases.getJSONObject(i);
+            JSONArray notifiedArr = tc.getJSONArray("notifiedStoryIds");
+            Set<String> notified = new HashSet<>();
+            for (int j = 0; j < notifiedArr.length(); j++) {
+                notified.add(notifiedArr.getString(j));
+            }
+            String actualReason = NewsPushMonitorService.evaluateBudget(
+                tc.getBoolean("enabled"),
+                tc.getBoolean("breakingOnly"),
+                tc.getBoolean("isBreaking"),
+                tc.getInt("distinctPublisherCount"),
+                tc.getString("storyId"),
+                notified,
+                tc.getInt("sentToday"),
+                tc.getInt("maxPerDay"),
+                tc.getString("from"),
+                tc.getString("until"),
+                tc.getString("nowHHmm")
+            );
+            String name = tc.getString("name");
+            assertEquals(name + ": reason mismatch", tc.getString("expectedReason"), actualReason);
+            assertEquals(name + ": allow mismatch", tc.getBoolean("expectedAllow"), "allowed".equals(actualReason));
+        }
+    }
 }
