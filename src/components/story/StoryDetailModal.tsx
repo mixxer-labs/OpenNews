@@ -32,6 +32,7 @@ export function StoryDetailModal({ story, onOpenReport, onClose }: StoryDetailMo
   const [copied, setCopied] = useState(false);
   const [followedEntries, setFollowedEntries] = useState<FollowedStoryEntry[]>(() => readFollowedStories());
   const closeBtnRef = useRef<HTMLButtonElement>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
   const followedEntry = followedEntries.find(e => e.storyId === vm.storyId) ?? null;
 
   useEffect(() => {
@@ -63,7 +64,17 @@ export function StoryDetailModal({ story, onOpenReport, onClose }: StoryDetailMo
   };
 
   useEffect(() => {
+    previousFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     closeBtnRef.current?.focus();
+    return () => {
+      const prev = previousFocusRef.current;
+      if (prev && document.body.contains(prev)) {
+        prev.focus();
+      }
+    };
+  }, []);
+
+  useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         event.preventDefault();
@@ -71,7 +82,9 @@ export function StoryDetailModal({ story, onOpenReport, onClose }: StoryDetailMo
       }
     };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+    };
   }, [onClose]);
 
   const handleCopyDeepLink = async () => {
@@ -256,7 +269,7 @@ export function StoryDetailModal({ story, onOpenReport, onClose }: StoryDetailMo
                         {copy.paywallBadge}
                       </span>
                     ) : (
-                      <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
+                      <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[11px] font-semibold text-emerald-800 dark:text-emerald-200">
                         {copy.freeBadge}
                       </span>
                     )}
@@ -271,11 +284,11 @@ export function StoryDetailModal({ story, onOpenReport, onClose }: StoryDetailMo
                   {item.article.title}
                 </button>
 
-                <div className="mt-2 flex items-center gap-3 text-xs font-semibold">
+                <div className="mt-2 flex flex-wrap items-center gap-3 text-xs font-semibold">
                   <button
                     type="button"
                     onClick={() => onOpenReport(item.article)}
-                    className="text-[var(--accent)] hover:underline"
+                    className="inline-flex min-h-7 min-w-7 items-center text-[var(--accent)] hover:underline"
                   >
                     {copy.openInReader}
                   </button>
@@ -284,7 +297,7 @@ export function StoryDetailModal({ story, onOpenReport, onClose }: StoryDetailMo
                       href={item.article.link}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-[var(--muted)] hover:text-[var(--ink)] hover:underline"
+                      className="inline-flex min-h-7 min-w-7 items-center gap-1 text-[var(--muted)] hover:text-[var(--ink)] hover:underline"
                     >
                       <span>{copy.openOriginal}</span>
                       <ExternalLink size={12} aria-hidden="true" />
@@ -310,7 +323,7 @@ export function StoryDetailModal({ story, onOpenReport, onClose }: StoryDetailMo
                         href={fact.evidenceUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="underline hover:text-[var(--ink)]"
+                        className="inline-flex min-h-7 min-w-7 items-center underline hover:text-[var(--ink)]"
                       >
                         {copy.sourceEvidence}
                       </a>

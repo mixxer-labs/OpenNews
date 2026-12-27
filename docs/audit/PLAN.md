@@ -187,7 +187,7 @@ Vorher `DESIGN.md` und `docs/design/` lesen. Bestehende Designsprache weiterentw
 - [x] **U3** Story-Karte: Titel, Quellenzahl, Alter, Paywall-Zeichen. Maximal eine Zusatzinfo.
 - [x] **U4** Onboarding in ≤ 3 Schritten und überspringbar. Nachrichten sofort aus dem Pool.
 - [x] **U5** Desktop: Liste plus Lesespalte, vollständige Tastaturbedienung.
-- [ ] **U6** WCAG 2.2 AA: axe ohne Verstöße, 200 % Schrift, Screenreader-Reihenfolge, reduzierte Bewegung.
+- [x] **U6** WCAG 2.2 AA: axe ohne Verstöße, 200 % Schrift, Screenreader-Reihenfolge, reduzierte Bewegung.
 
 ## 8. Phase 5 – Qualität & Release-Vorbereitung
 
