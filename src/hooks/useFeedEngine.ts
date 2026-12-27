@@ -513,12 +513,62 @@ export function useFeedEngine({
     }
   }, [setCachedLiveArticles, setFeedHealth]);
 
+  const [poolMergedArticles, setPoolMergedArticles] = useState<NewsArticle[] | null>(null);
+  const storyPoolEnabled =
+    import.meta.env.VITE_STORY_POOL === 'true'
+      ? true
+      : import.meta.env.VITE_STORY_POOL === 'false'
+        ? false
+        : Boolean(import.meta.env.DEV);
+
+  const [poolData, setPoolData] = useState<{
+    pool: import('../lib/stories/poolSchema').StoryPool;
+    merge: typeof import('../lib/stories/poolMerge').mergePoolIntoArticles;
+  } | null>(null);
+
+  useEffect(() => {
+    if (!storyPoolEnabled) return;
+    const controller = new AbortController();
+    void Promise.all([
+      import('../lib/stories/poolClient'),
+      import('../lib/stories/poolMerge'),
+    ])
+      .then(async ([client, mergeMod]) => {
+        const pool = await client.loadStoryPool(controller.signal, { enabled: true });
+        if (!controller.signal.aborted && pool) {
+          setPoolData({ pool, merge: mergeMod.mergePoolIntoArticles });
+        }
+      })
+      .catch(() => {
+        // Pool is optional; fall back cleanly to subscribed feeds
+      });
+    return () => controller.abort();
+  }, [storyPoolEnabled]);
+
+  useEffect(() => {
+    if (!poolData) {
+      setPoolMergedArticles(null);
+      return;
+    }
+    const merged = poolData.merge(
+      pruneFeedArticles(cachedLiveArticles, retention, feedClock),
+      poolData.pool,
+      sources,
+    );
+    const activeIds = new Set(activeSources.map(source => source.id));
+    const filtered = merged.filter(
+      article => (article.fromPool || activeIds.has(article.sourceId)) && !mutedSourceIds.has(article.sourceId),
+    );
+    setPoolMergedArticles(filterMutedArticles(filtered, activeMutedRules, feedClock));
+  }, [poolData, cachedLiveArticles, retention, feedClock, sources, activeSources, mutedSourceIds, activeMutedRules]);
+
   const activeArticles = useMemo(() => {
+    if (poolMergedArticles) return poolMergedArticles;
     const activeIds = new Set(activeSources.map(source => source.id));
     const pruned = pruneFeedArticles(cachedLiveArticles, retention, feedClock)
       .filter(article => activeIds.has(article.sourceId) && !mutedSourceIds.has(article.sourceId));
     return filterMutedArticles(pruned, activeMutedRules, feedClock);
-  }, [activeSources, cachedLiveArticles, feedClock, retention, activeMutedRules, mutedSourceIds]);
+  }, [poolMergedArticles, activeSources, cachedLiveArticles, feedClock, retention, activeMutedRules, mutedSourceIds]);
 
   const [mediaOrder, setMediaOrder] = useState<string[]>([]);
   useEffect(() => {
