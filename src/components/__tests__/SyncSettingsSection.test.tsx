@@ -72,4 +72,19 @@ describe('SyncSettingsSection (Issue #273)', () => {
     expect(screen.getByText('Abgleichs-Datei exportieren')).toBeTruthy();
     expect(screen.getByText(/noch nie/)).toBeTruthy();
   });
+
+  it('rendert den Kopplungs-QR-Code als deklaratives SVG ohne dangerouslySetInnerHTML', () => {
+    const sync = {
+      ...makeSync({ enabled: true, hosting: true, deviceName: 'Heim-PC' }),
+      inviteText: 'OPENNEWS-SYNC1:test-payload',
+    };
+    render(
+      <I18nProvider lang="de">
+        <SyncSettingsSection sync={sync} />
+      </I18nProvider>,
+    );
+    const qr = screen.getByRole('img', { name: 'QR-Code zum Koppeln eines anderen Geräts' });
+    expect(qr.tagName.toLowerCase()).toBe('svg');
+    expect(qr.querySelectorAll('rect').length).toBeGreaterThan(20);
+  });
 });

@@ -208,7 +208,7 @@ Vorher `DESIGN.md` und `docs/design/` lesen. Bestehende Designsprache weiterentw
 - [x] **C3** Dateien > 500 Zeilen nach Verantwortung teilen (ohne Daten- und Sprachdateien), vor allem `deviceSync.ts`, `MediaView.tsx`, `rssParser.ts`, `ArticleReaderModal.tsx`, `server.ts`.
 - [x] **C4** Doku-Drift: README nennt 29 Komponententests (tatsächlich 87), `docs/store/next-steps.md` steht auf `0.3.2`. README sagt, Android stehe über „Google Play / AAB“ bereit: Status prüfen und nur Belegtes schreiben. `.gemini/settings.json` verweist auf ein fehlendes `GEMINI.md`. `docs:check` um die Komponententest-Zahl erweitern.
 - [x] **C5** Veraltete Benchmark-Bilder und Notizen in `docs/product/` archivieren oder entfernen, Links prüfen.
-- [ ] **C6** Sync-QR ohne `dangerouslySetInnerHTML` rendern, Lint ohne Warnungen.
+- [x] **C6** Sync-QR ohne `dangerouslySetInnerHTML` rendern, Lint ohne Warnungen.
 - [ ] **C7** README: kurz, Nutzen zuerst, ein Screenshot-Block, Schnellstart, Architektur, Lizenz. `PLAN.md` in eine Abschlussnotiz umwandeln.
 
 ## 10. Definition of Done
