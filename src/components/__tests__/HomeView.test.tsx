@@ -103,6 +103,47 @@ describe('HomeView', () => {
     expect(screen.getAllByText('Sofortige Nachricht aus dem Story-Pool').length).toBeGreaterThan(0);
   });
 
+  it('opens and navigates desktop split-pane reading column with keyboard shortcuts', async () => {
+    Element.prototype.scrollIntoView = vi.fn();
+    const stories: HomeStory[] = [
+      makeStory('s1', 'Erste Meldung', 'politics'),
+      makeStory('s2', 'Zweite Meldung', 'technology'),
+    ];
+
+    render(
+      <I18nProvider lang="de">
+        <HomeView
+          stories={stories}
+          hasActiveSources={true}
+          showHero={true}
+          selectedCategory="today"
+          onSelectCategory={vi.fn()}
+          profile={createDefaultProfile()}
+          isLoading={false}
+          onRefresh={async () => {}}
+          onOpenSources={vi.fn()}
+          onApplyStarterPack={vi.fn()}
+          onOpenArticle={vi.fn()}
+          onToggleBookmark={vi.fn()}
+          onToggleLike={vi.fn()}
+        />
+      </I18nProvider>,
+    );
+
+    fireEvent.keyDown(window, { key: 'p' });
+    const pane = await screen.findByTestId('desktop-reading-pane');
+    expect(pane).toHaveTextContent('Erste Meldung');
+
+    fireEvent.keyDown(window, { key: 'ArrowDown' });
+    expect(screen.getByTestId('desktop-reading-pane')).toHaveTextContent('Zweite Meldung');
+
+    fireEvent.keyDown(window, { key: 'ArrowUp' });
+    expect(screen.getByTestId('desktop-reading-pane')).toHaveTextContent('Erste Meldung');
+
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(screen.queryByTestId('desktop-reading-pane')).not.toBeInTheDocument();
+  });
+
   it('exposes focusStories rows as data-story-id targets for j/k navigation', () => {
     Element.prototype.scrollIntoView = vi.fn();
     const stories: HomeStory[] = [
