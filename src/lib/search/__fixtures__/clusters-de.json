@@ -1,0 +1,256 @@
+[
+  { "id": "c01-1", "clusterId": "ezb-zinssenkung-dez", "sourceId": "tagesschau", "category": "economy", "publishedAt": "2026-12-10T13:15:00Z", "title": "EZB senkt Leitzins überraschend um 0,25 Prozentpunkte" },
+  { "id": "c01-2", "clusterId": "ezb-zinssenkung-dez", "sourceId": "handelsblatt", "category": "economy", "publishedAt": "2026-12-10T13:20:00Z", "title": "Zinsentscheid: EZB senkt Leitzins um 0,25 Prozentpunkte" },
+  { "id": "c01-3", "clusterId": "ezb-zinssenkung-dez", "sourceId": "orf", "category": "economy", "publishedAt": "2026-12-10T13:35:00Z", "title": "Europäische Zentralbank: EZB senkt Leitzins um 0,25 Prozentpunkte" },
+  { "id": "c01-4", "clusterId": "ezb-zinssenkung-dez", "sourceId": "srf", "category": "economy", "publishedAt": "2026-12-10T14:00:00Z", "title": "EZB senkt Leitzins um 0,25 Prozentpunkte gegen schwache Konjunktur" },
+
+  { "id": "c02-1", "clusterId": "bundestag-haushalt-2027", "sourceId": "tagesschau", "category": "politics", "publishedAt": "2026-12-11T09:10:00Z", "title": "Bundestag verabschiedet Bundeshaushalt 2027 nach langer Nachtsitzung" },
+  { "id": "c02-2", "clusterId": "bundestag-haushalt-2027", "sourceId": "spiegel", "category": "politics", "publishedAt": "2026-12-11T09:25:00Z", "title": "Nach Nachtsitzung: Bundestag verabschiedet Bundeshaushalt 2027" },
+  { "id": "c02-3", "clusterId": "bundestag-haushalt-2027", "sourceId": "deutschlandfunk", "category": "politics", "publishedAt": "2026-12-11T10:00:00Z", "title": "Bundeshaushalt 2027 im Bundestag verabschiedet" },
+  { "id": "c02-4", "clusterId": "bundestag-haushalt-2027", "sourceId": "sueddeutsche", "category": "politics", "publishedAt": "2026-12-11T10:40:00Z", "title": "Bundestag beschließt Bundeshaushalt 2027 nach hitziger Nachtsitzung" },
+
+  { "id": "c03-1", "clusterId": "ig-metall-tarifabschluss", "sourceId": "deutschlandfunk", "category": "economy", "publishedAt": "2026-12-12T08:00:00Z", "title": "Tarifabschluss: IG Metall und Arbeitgeber einigen sich auf 4,2 Prozent mehr Lohn" },
+  { "id": "c03-2", "clusterId": "ig-metall-tarifabschluss", "sourceId": "handelsblatt", "category": "economy", "publishedAt": "2026-12-12T08:15:00Z", "title": "IG Metall und Arbeitgeber erzielen Tarifabschluss über 4,2 Prozent" },
+  { "id": "c03-3", "clusterId": "ig-metall-tarifabschluss", "sourceId": "tagesschau", "category": "economy", "publishedAt": "2026-12-12T08:40:00Z", "title": "Metalltarif: Einigung zwischen IG Metall und Arbeitgebern auf 4,2 Prozent" },
+
+  { "id": "c04-1", "clusterId": "bahn-streik-fernverkehr", "sourceId": "tagesschau", "category": "society", "publishedAt": "2026-12-12T06:00:00Z", "title": "GDL kündigt 48-Stunden-Warnstreik im Fernverkehr der Deutschen Bahn an" },
+  { "id": "c04-2", "clusterId": "bahn-streik-fernverkehr", "sourceId": "spiegel", "category": "society", "publishedAt": "2026-12-12T06:20:00Z", "title": "Deutsche Bahn: GDL ruft zu 48-Stunden-Warnstreik im Fernverkehr auf" },
+  { "id": "c04-3", "clusterId": "bahn-streik-fernverkehr", "sourceId": "ntv", "category": "economy", "publishedAt": "2026-12-12T06:50:00Z", "title": "Warnstreik bei der Deutschen Bahn: GDL will Fernverkehr 48 Stunden lahmlegen" },
+  { "id": "c04-4", "clusterId": "bahn-streik-fernverkehr", "sourceId": "faz", "category": "economy", "publishedAt": "2026-12-12T07:10:00Z", "title": "Geplanter GDL-Warnstreik trifft Fernverkehr der Deutschen Bahn 48 Stunden" },
+
+  { "id": "c05-1", "clusterId": "deutschlandticket-preiserhoehung", "sourceId": "zdfheute", "category": "politics", "publishedAt": "2026-12-13T11:00:00Z", "title": "Verkehrsminister beschließen: Deutschlandticket kostet ab Januar 63 Euro" },
+  { "id": "c05-2", "clusterId": "deutschlandticket-preiserhoehung", "sourceId": "tagesschau", "category": "politics", "publishedAt": "2026-12-13T11:10:00Z", "title": "Deutschlandticket steigt ab Januar auf 63 Euro im Monat" },
+  { "id": "c05-3", "clusterId": "deutschlandticket-preiserhoehung", "sourceId": "zeit", "category": "society", "publishedAt": "2026-12-13T11:30:00Z", "title": "Preiserhöhung beschlossen: Deutschlandticket kostet ab Januar 63 Euro" },
+
+  { "id": "c06-1", "clusterId": "eu-ki-verordnung-leitlinien", "sourceId": "heise", "category": "technology", "publishedAt": "2026-12-14T09:00:00Z", "title": "EU-Kommission veröffentlicht neue Leitlinien zur KI-Verordnung für Unternehmen" },
+  { "id": "c06-2", "clusterId": "eu-ki-verordnung-leitlinien", "sourceId": "golem", "category": "technology", "publishedAt": "2026-12-14T09:20:00Z", "title": "KI-Verordnung: EU-Kommission legt neue Leitlinien für Unternehmen vor" },
+  { "id": "c06-3", "clusterId": "eu-ki-verordnung-leitlinien", "sourceId": "netzpolitik", "category": "technology", "publishedAt": "2026-12-14T10:15:00Z", "title": "Neue Leitlinien der EU-Kommission zur Umsetzung der KI-Verordnung" },
+
+  { "id": "c07-1", "clusterId": "nasa-artemis-startfenster", "sourceId": "spektrum", "category": "science", "publishedAt": "2026-12-14T15:00:00Z", "title": "NASA verschiebt Start von Mondmission Artemis II wegen Heliumleck" },
+  { "id": "c07-2", "clusterId": "nasa-artemis-startfenster", "sourceId": "heise", "category": "science", "publishedAt": "2026-12-14T15:30:00Z", "title": "Heliumleck an Rakete: NASA verschiebt Mondmission Artemis II erneut" },
+  { "id": "c07-3", "clusterId": "nasa-artemis-startfenster", "sourceId": "spiegel", "category": "science", "publishedAt": "2026-12-14T16:00:00Z", "title": "Mondmission Artemis II nach Heliumleck von NASA verschoben" },
+
+  { "id": "c08-1", "clusterId": "vw-werk-zwickau-produktionsstopp", "sourceId": "handelsblatt", "category": "economy", "publishedAt": "2026-12-15T08:00:00Z", "title": "Volkswagen stoppt Elektroauto-Produktion im Werk Zwickau für zwei Wochen" },
+  { "id": "c08-2", "clusterId": "vw-werk-zwickau-produktionsstopp", "sourceId": "tagesschau", "category": "economy", "publishedAt": "2026-12-15T08:30:00Z", "title": "Schwache Nachfrage: Volkswagen pausiert E-Auto-Produktion im Werk Zwickau" },
+  { "id": "c08-3", "clusterId": "vw-werk-zwickau-produktionsstopp", "sourceId": "wiwo", "category": "economy", "publishedAt": "2026-12-15T09:10:00Z", "title": "Zwei Wochen Stillstand: Volkswagen stoppt E-Auto-Fertigung in Zwickau" },
+
+  { "id": "c09-1", "clusterId": "bayern-hochwasser-donau", "sourceId": "tagesschau", "category": "society", "publishedAt": "2026-12-15T12:00:00Z", "title": "Hochwasser an der Donau in Bayern: Landkreise rufen Katastrophenfall aus" },
+  { "id": "c09-2", "clusterId": "bayern-hochwasser-donau", "sourceId": "sueddeutsche", "category": "society", "publishedAt": "2026-12-15T12:15:00Z", "title": "Katastrophenfall an der Donau: Hochwasser überflutet Orte in Bayern" },
+  { "id": "c09-3", "clusterId": "bayern-hochwasser-donau", "sourceId": "zdfheute", "category": "society", "publishedAt": "2026-12-15T12:40:00Z", "title": "Donau-Hochwasser in Bayern zwingt Landkreise zum Katastrophenfall" },
+
+  { "id": "c10-1", "clusterId": "wien-u5-eroeffnung", "sourceId": "orf", "category": "society", "publishedAt": "2026-12-16T09:00:00Z", "title": "Wiener Linien eröffnen ersten Abschnitt der neuen U-Bahn-Linie U5" },
+  { "id": "c10-2", "clusterId": "wien-u5-eroeffnung", "sourceId": "standard", "category": "society", "publishedAt": "2026-12-16T09:20:00Z", "title": "Erster Abschnitt der U-Bahn-Linie U5 von Wiener Linien eröffnet" },
+  { "id": "c10-3", "clusterId": "wien-u5-eroeffnung", "sourceId": "dw", "category": "europe", "publishedAt": "2026-12-16T10:00:00Z", "title": "Wien feiert Eröffnung des ersten Abschnitts der U-Bahn-Linie U5" },
+
+  { "id": "c11-1", "clusterId": "sbb-gotthard-sperrung", "sourceId": "srf", "category": "europe", "publishedAt": "2026-12-16T13:00:00Z", "title": "Nach Steinschlag: Gotthard-Basistunnel für Güterverkehr gesperrt" },
+  { "id": "c11-2", "clusterId": "sbb-gotthard-sperrung", "sourceId": "nzz", "category": "europe", "publishedAt": "2026-12-16T13:15:00Z", "title": "Steinschlag stoppt Züge: Gotthard-Basistunnel bleibt vorerst gesperrt" },
+  { "id": "c11-3", "clusterId": "sbb-gotthard-sperrung", "sourceId": "tagesschau", "category": "europe", "publishedAt": "2026-12-16T13:45:00Z", "title": "Gotthard-Basistunnel nach Steinschlag für den Güterverkehr gesperrt" },
+
+  { "id": "c12-1", "clusterId": "nato-gipfel-verteidigungsquote", "sourceId": "tagesschau", "category": "politics", "publishedAt": "2026-12-17T10:00:00Z", "title": "NATO-Staaten einigen sich auf neues Ziel von drei Prozent für Verteidigung" },
+  { "id": "c12-2", "clusterId": "nato-gipfel-verteidigungsquote", "sourceId": "welt", "category": "politics", "publishedAt": "2026-12-17T10:20:00Z", "title": "Einigung beim NATO-Treffen: Drei Prozent Verteidigungsausgaben als Ziel" },
+  { "id": "c12-3", "clusterId": "nato-gipfel-verteidigungsquote", "sourceId": "faz", "category": "europe", "publishedAt": "2026-12-17T10:50:00Z", "title": "Drei Prozent für Verteidigung: NATO-Staaten beschließen neues Ausgabenziel" },
+  { "id": "c12-4", "clusterId": "nato-gipfel-verteidigungsquote", "sourceId": "srf", "category": "politics", "publishedAt": "2026-12-17T11:10:00Z", "title": "NATO-Staaten setzen sich neues Ziel von drei Prozent für Verteidigung" },
+
+  { "id": "c13-1", "clusterId": "rentenpaket-bundesrat", "sourceId": "tagesschau", "category": "politics", "publishedAt": "2026-12-17T14:00:00Z", "title": "Bundesrat billigt Rentenpaket mit Stabilisierung bis 2039" },
+  { "id": "c13-2", "clusterId": "rentenpaket-bundesrat", "sourceId": "zdfheute", "category": "politics", "publishedAt": "2026-12-17T14:20:00Z", "title": "Rentenpaket passiert Bundesrat: Rentenniveau bis 2039 stabilisiert" },
+  { "id": "c13-3", "clusterId": "rentenpaket-bundesrat", "sourceId": "rnd", "category": "politics", "publishedAt": "2026-12-17T14:35:00Z", "title": "Grünes Licht im Bundesrat für Rentenpaket bis 2039" },
+
+  { "id": "c14-1", "clusterId": "bverfg-klimaklage", "sourceId": "tagesschau", "category": "politics", "publishedAt": "2026-12-18T09:30:00Z", "title": "Bundesverfassungsgericht verpflichtet Gesetzgeber zu schärferem Klimaschutz im Verkehr" },
+  { "id": "c14-2", "clusterId": "bverfg-klimaklage", "sourceId": "taz", "category": "politics", "publishedAt": "2026-12-18T09:45:00Z", "title": "Urteil in Karlsruhe: Bundesverfassungsgericht fordert schärferen Klimaschutz im Verkehr" },
+  { "id": "c14-3", "clusterId": "bverfg-klimaklage", "sourceId": "zeit", "category": "society", "publishedAt": "2026-12-18T10:10:00Z", "title": "Bundesverfassungsgericht verlangt schärfere Klimaschutzregeln im Verkehrssektor" },
+
+  { "id": "c15-1", "clusterId": "sap-quartalszahlen-cloud", "sourceId": "handelsblatt", "category": "economy", "publishedAt": "2026-12-18T07:00:00Z", "title": "SAP steigert Cloud-Umsatz im Quartal um 28 Prozent und hebt Prognose an" },
+  { "id": "c15-2", "clusterId": "sap-quartalszahlen-cloud", "sourceId": "wiwo", "category": "economy", "publishedAt": "2026-12-18T07:15:00Z", "title": "Starkes Cloud-Geschäft: SAP hebt Jahresprognose nach 28 Prozent Wachstum an" },
+  { "id": "c15-3", "clusterId": "sap-quartalszahlen-cloud", "sourceId": "heise", "category": "technology", "publishedAt": "2026-12-18T07:40:00Z", "title": "SAP meldet 28 Prozent Plus beim Cloud-Umsatz und erhöht Prognose" },
+
+  { "id": "c16-1", "clusterId": "linux-kernel-kritische-luecke", "sourceId": "heise", "category": "technology", "publishedAt": "2026-12-18T15:00:00Z", "title": "Kritische Sicherheitslücke im Linux-Kernel gefährdet Millionen Server" },
+  { "id": "c16-2", "clusterId": "linux-kernel-kritische-luecke", "sourceId": "golem", "category": "technology", "publishedAt": "2026-12-18T15:20:00Z", "title": "Linux-Kernel: Kritische Sicherheitslücke bedroht Millionen Server weltweit" },
+  { "id": "c16-3", "clusterId": "linux-kernel-kritische-luecke", "sourceId": "t3n", "category": "technology", "publishedAt": "2026-12-18T15:50:00Z", "title": "Update dringend empfohlen: Sicherheitslücke im Linux-Kernel betrifft Millionen Server" },
+
+  { "id": "c17-1", "clusterId": "siemens-energy-gasturbinen", "sourceId": "handelsblatt", "category": "economy", "publishedAt": "2026-12-19T08:00:00Z", "title": "Siemens Energy erhält Milliardenauftrag für Gasturbinen in Saudi-Arabien" },
+  { "id": "c17-2", "clusterId": "siemens-energy-gasturbinen", "sourceId": "faz", "category": "economy", "publishedAt": "2026-12-19T08:25:00Z", "title": "Milliardenauftrag aus Saudi-Arabien für Siemens Energy über Gasturbinen" },
+  { "id": "c17-3", "clusterId": "siemens-energy-gasturbinen", "sourceId": "ntv", "category": "economy", "publishedAt": "2026-12-19T08:40:00Z", "title": "Gasturbinen für Saudi-Arabien: Siemens Energy meldet Milliardenauftrag" },
+
+  { "id": "c18-1", "clusterId": "mrna-impfstoff-klinik-keim", "sourceId": "spektrum", "category": "science", "publishedAt": "2026-12-19T11:30:00Z", "title": "Forschende entwickeln neuen mRNA-Impfstoff gegen resistenten Klinik-Keim" },
+  { "id": "c18-2", "clusterId": "mrna-impfstoff-klinik-keim", "sourceId": "tagesschau", "category": "science", "publishedAt": "2026-12-19T11:50:00Z", "title": "Durchbruch gegen Klinik-Keim: Neuer mRNA-Impfstoff erfolgreich getestet" },
+  { "id": "c18-3", "clusterId": "mrna-impfstoff-klinik-keim", "sourceId": "orf", "category": "science", "publishedAt": "2026-12-19T12:15:00Z", "title": "Neuer mRNA-Impfstoff zeigt Wirkung gegen resistenten Klinik-Keim" },
+
+  { "id": "c19-1", "clusterId": "dfb-pokal-halbfinale-auslosung", "sourceId": "sportschau-rss", "category": "sport", "publishedAt": "2026-12-19T18:00:00Z", "title": "DFB-Pokal-Auslosung: Bayern München trifft im Halbfinale auf Bayer Leverkusen" },
+  { "id": "c19-2", "clusterId": "dfb-pokal-halbfinale-auslosung", "sourceId": "spiegel", "category": "sport", "publishedAt": "2026-12-19T18:10:00Z", "title": "Halbfinale im DFB-Pokal: FC Bayern gegen Bayer Leverkusen ausgelost" },
+  { "id": "c19-3", "clusterId": "dfb-pokal-halbfinale-auslosung", "sourceId": "welt", "category": "sport", "publishedAt": "2026-12-19T18:25:00Z", "title": "Kracher im DFB-Pokal-Halbfinale: Bayern München spielt gegen Bayer Leverkusen" },
+
+  { "id": "c20-1", "clusterId": "frankreich-misstrauensvotum", "sourceId": "tagesschau", "category": "europe", "publishedAt": "2026-12-20T16:00:00Z", "title": "Frankreich: Regierung übersteht Misstrauensvotum in der Nationalversammlung" },
+  { "id": "c20-2", "clusterId": "frankreich-misstrauensvotum", "sourceId": "dw", "category": "europe", "publishedAt": "2026-12-20T16:15:00Z", "title": "Knappe Mehrheit: Französische Regierung übersteht Misstrauensvotum in Nationalversammlung" },
+  { "id": "c20-3", "clusterId": "frankreich-misstrauensvotum", "sourceId": "nzz", "category": "europe", "publishedAt": "2026-12-20T16:40:00Z", "title": "Regierung in Frankreich übersteht Misstrauensvotum in der Nationalversammlung" },
+
+  { "id": "c21-1", "clusterId": "oesterreich-budgetdefizit-eu", "sourceId": "orf", "category": "europe", "publishedAt": "2026-12-20T09:00:00Z", "title": "EU-Kommission leitet Defizitverfahren gegen Österreich wegen Haushaltslücke ein" },
+  { "id": "c21-2", "clusterId": "oesterreich-budgetdefizit-eu", "sourceId": "standard", "category": "economy", "publishedAt": "2026-12-20T09:15:00Z", "title": "Haushaltslücke: EU-Kommission startet Defizitverfahren gegen Österreich" },
+  { "id": "c21-3", "clusterId": "oesterreich-budgetdefizit-eu", "sourceId": "nzz", "category": "europe", "publishedAt": "2026-12-20T09:45:00Z", "title": "Wegen hoher Haushaltslücke: EU leitet Defizitverfahren gegen Österreich ein" },
+
+  { "id": "c22-1", "clusterId": "lufthansa-warnstreik-muenchen", "sourceId": "tagesschau", "category": "society", "publishedAt": "2026-12-21T07:00:00Z", "title": "Lufthansa streicht 350 Flüge wegen Warnstreik am Flughafen München" },
+  { "id": "c22-2", "clusterId": "lufthansa-warnstreik-muenchen", "sourceId": "sueddeutsche", "category": "society", "publishedAt": "2026-12-21T07:20:00Z", "title": "Warnstreik am Flughafen München: Lufthansa muss 350 Flüge streichen" },
+  { "id": "c22-3", "clusterId": "lufthansa-warnstreik-muenchen", "sourceId": "ntv", "category": "economy", "publishedAt": "2026-12-21T07:35:00Z", "title": "350 Flüge gestrichen: Lufthansa vom Warnstreik in München getroffen" },
+
+  { "id": "c23-1", "clusterId": "apple-digital-markets-busse", "sourceId": "heise", "category": "technology", "publishedAt": "2026-12-21T10:00:00Z", "title": "EU verhängt 500 Millionen Euro Strafe gegen Apple wegen App-Store-Regeln" },
+  { "id": "c23-2", "clusterId": "apple-digital-markets-busse", "sourceId": "golem", "category": "technology", "publishedAt": "2026-12-21T10:15:00Z", "title": "App-Store-Regeln: Apple muss 500 Millionen Euro Strafe an EU zahlen" },
+  { "id": "c23-3", "clusterId": "apple-digital-markets-busse", "sourceId": "spiegel", "category": "economy", "publishedAt": "2026-12-21T10:40:00Z", "title": "500 Millionen Euro: EU verhängt hohe Strafe gegen Apple wegen App-Store" },
+
+  { "id": "c24-1", "clusterId": "james-webb-exoplanet-wasser", "sourceId": "spektrum", "category": "science", "publishedAt": "2026-12-21T14:00:00Z", "title": "James-Webb-Teleskop entdeckt Hinweise auf Wasserdampf bei Exoplanet K2-18b" },
+  { "id": "c24-2", "clusterId": "james-webb-exoplanet-wasser", "sourceId": "heise", "category": "science", "publishedAt": "2026-12-21T14:30:00Z", "title": "Exoplanet K2-18b: James-Webb-Teleskop weist Wasserdampf nach" },
+  { "id": "c24-3", "clusterId": "james-webb-exoplanet-wasser", "sourceId": "zeit", "category": "science", "publishedAt": "2026-12-21T15:00:00Z", "title": "Wasserdampf auf Exoplanet K2-18b mit James-Webb-Teleskop entdeckt" },
+
+  { "id": "c25-1", "clusterId": "berlinale-goldener-baer", "sourceId": "dlf-kultur", "category": "culture", "publishedAt": "2026-12-21T20:00:00Z", "title": "Berlinale: Dokumentarfilm über Hafenarbeiter gewinnt Goldenen Bären" },
+  { "id": "c25-2", "clusterId": "berlinale-goldener-baer", "sourceId": "tagesschau", "category": "culture", "publishedAt": "2026-12-21T20:10:00Z", "title": "Goldener Bär der Berlinale geht an Dokumentarfilm über Hafenarbeiter" },
+  { "id": "c25-3", "clusterId": "berlinale-goldener-baer", "sourceId": "taz", "category": "culture", "publishedAt": "2026-12-21T20:30:00Z", "title": "Dokumentarfilm über Hafenarbeiter holt Goldenen Bären bei der Berlinale" },
+
+  { "id": "c26-1", "clusterId": "skispringen-oberstdorf-sieger", "sourceId": "sportschau-rss", "category": "sport", "publishedAt": "2026-12-22T17:00:00Z", "title": "Vierschanzentournee in Oberstdorf: Österreicher gewinnt Auftaktspringen deutlich" },
+  { "id": "c26-2", "clusterId": "skispringen-oberstdorf-sieger", "sourceId": "orf", "category": "sport", "publishedAt": "2026-12-22T17:10:00Z", "title": "Auftaktspringen in Oberstdorf: Österreicher dominiert Vierschanzentournee" },
+  { "id": "c26-3", "clusterId": "skispringen-oberstdorf-sieger", "sourceId": "srf", "category": "sport", "publishedAt": "2026-12-22T17:30:00Z", "title": "Vierschanzentournee: Österreicher gewinnt Auftaktspringen in Oberstdorf" },
+
+  { "id": "c27-1", "clusterId": "suedlink-inbetriebnahme", "sourceId": "tagesschau", "category": "economy", "publishedAt": "2026-12-22T09:00:00Z", "title": "SuedLink: Erste Stromtrasse geht nach Bauverzögerungen abschnittsweise in Betrieb" },
+  { "id": "c27-2", "clusterId": "suedlink-inbetriebnahme", "sourceId": "handelsblatt", "category": "economy", "publishedAt": "2026-12-22T09:20:00Z", "title": "Energiewende: Erste Abschnitte der Stromtrasse SuedLink nehmen Betrieb auf" },
+  { "id": "c27-3", "clusterId": "suedlink-inbetriebnahme", "sourceId": "zdfheute", "category": "economy", "publishedAt": "2026-12-22T09:40:00Z", "title": "Stromtrasse SuedLink geht erstmals abschnittsweise in Betrieb" },
+
+  { "id": "c28-1", "clusterId": "openai-rechenzentrum-frankfurt", "sourceId": "heise", "category": "technology", "publishedAt": "2026-12-22T11:00:00Z", "title": "OpenAI plant eigenes KI-Rechenzentrum in der Nähe von Frankfurt" },
+  { "id": "c28-2", "clusterId": "openai-rechenzentrum-frankfurt", "sourceId": "t3n", "category": "technology", "publishedAt": "2026-12-22T11:15:00Z", "title": "KI-Infrastruktur: OpenAI plant eigenes Rechenzentrum bei Frankfurt" },
+  { "id": "c28-3", "clusterId": "openai-rechenzentrum-frankfurt", "sourceId": "faz", "category": "economy", "publishedAt": "2026-12-22T11:45:00Z", "title": "Milliardeninvestition: OpenAI plant Rechenzentrum im Raum Frankfurt" },
+
+  { "id": "c29-1", "clusterId": "schweiz-referendum-ahv", "sourceId": "srf", "category": "politics", "publishedAt": "2026-12-22T13:00:00Z", "title": "Schweizer Stimmberechtigte lehnen höhere Mehrwertsteuer für AHV-Rente ab" },
+  { "id": "c29-2", "clusterId": "schweiz-referendum-ahv", "sourceId": "nzz", "category": "politics", "publishedAt": "2026-12-22T13:15:00Z", "title": "Deutliches Nein zur höheren Mehrwertsteuer für die AHV-Rente in der Schweiz" },
+  { "id": "c29-3", "clusterId": "schweiz-referendum-ahv", "sourceId": "dw", "category": "europe", "publishedAt": "2026-12-22T14:00:00Z", "title": "Schweiz lehnt höhere Mehrwertsteuer zur Finanzierung der AHV-Rente ab" },
+
+  { "id": "c30-1", "clusterId": "pflegeversicherung-beitragssatz", "sourceId": "tagesschau", "category": "politics", "publishedAt": "2026-12-23T08:00:00Z", "title": "Pflegeversicherung: Beitragssatz steigt zum Jahreswechsel um 0,2 Prozentpunkte" },
+  { "id": "c30-2", "clusterId": "pflegeversicherung-beitragssatz", "sourceId": "spiegel", "category": "society", "publishedAt": "2026-12-23T08:20:00Z", "title": "Höhere Sozialabgaben: Beitragssatz der Pflegeversicherung steigt um 0,2 Punkte" },
+  { "id": "c30-3", "clusterId": "pflegeversicherung-beitragssatz", "sourceId": "rnd", "category": "politics", "publishedAt": "2026-12-23T08:35:00Z", "title": "Beitragssatz zur Pflegeversicherung klettert zum Jahreswechsel um 0,2 Prozentpunkte" },
+
+  { "id": "c31-1", "clusterId": "commerzbank-unicredit-anteil", "sourceId": "handelsblatt", "category": "economy", "publishedAt": "2026-12-23T09:00:00Z", "title": "UniCredit stockt Beteiligung an Commerzbank auf über 29 Prozent auf" },
+  { "id": "c31-2", "clusterId": "commerzbank-unicredit-anteil", "sourceId": "faz", "category": "economy", "publishedAt": "2026-12-23T09:15:00Z", "title": "Übernahmepoker: UniCredit baut Anteil an der Commerzbank auf über 29 Prozent aus" },
+  { "id": "c31-3", "clusterId": "commerzbank-unicredit-anteil", "sourceId": "tagesschau", "category": "economy", "publishedAt": "2026-12-23T09:40:00Z", "title": "UniCredit erhöht Beteiligung an der Commerzbank auf über 29 Prozent" },
+
+  { "id": "c32-1", "clusterId": "elbtunnel-sperrung-hamburg", "sourceId": "tagesschau", "category": "society", "publishedAt": "2026-12-23T12:00:00Z", "title": "Autobahn A7: Neuer Elbtunnel in Hamburg wegen Bauarbeiten am Wochenende gesperrt" },
+  { "id": "c32-2", "clusterId": "elbtunnel-sperrung-hamburg", "sourceId": "ntv", "category": "society", "publishedAt": "2026-12-23T12:15:00Z", "title": "Staugefahr auf A7: Elbtunnel in Hamburg am Wochenende voll gesperrt" },
+  { "id": "c32-3", "clusterId": "elbtunnel-sperrung-hamburg", "sourceId": "welt", "category": "society", "publishedAt": "2026-12-23T12:30:00Z", "title": "Hamburg: Vollsperrung des Elbtunnels auf der A7 über das Wochenende" },
+
+  { "id": "c33-1", "clusterId": "mozart-neue-noten-leipzig", "sourceId": "dlf-kultur", "category": "culture", "publishedAt": "2026-12-23T15:00:00Z", "title": "Bislang unbekanntes Werk von Wolfgang Amadeus Mozart in Leipzig entdeckt" },
+  { "id": "c33-2", "clusterId": "mozart-neue-noten-leipzig", "sourceId": "sueddeutsche", "category": "culture", "publishedAt": "2026-12-23T15:20:00Z", "title": "Musikfund in Leipzig: Unbekanntes Stück von Mozart entdeckt" },
+  { "id": "c33-3", "clusterId": "mozart-neue-noten-leipzig", "sourceId": "orf", "category": "culture", "publishedAt": "2026-12-23T15:40:00Z", "title": "Sensation in Leipzig: Unbekanntes Mozart-Werk in Bibliothek entdeckt" },
+
+  { "id": "c34-1", "clusterId": "firefox-146-tracking-schutz", "sourceId": "heise", "category": "technology", "publishedAt": "2026-12-24T08:00:00Z", "title": "Mozilla führt verschärften Tracking-Schutz in Firefox 146 standardmäßig ein" },
+  { "id": "c34-2", "clusterId": "firefox-146-tracking-schutz", "sourceId": "golem", "category": "technology", "publishedAt": "2026-12-24T08:20:00Z", "title": "Firefox 146: Mozilla aktiviert schärferen Tracking-Schutz als Standard" },
+  { "id": "c34-3", "clusterId": "firefox-146-tracking-schutz", "sourceId": "netzpolitik", "category": "technology", "publishedAt": "2026-12-24T09:00:00Z", "title": "Neuer Tracking-Schutz kommt standardmäßig mit Firefox 146 von Mozilla" },
+
+  { "id": "c35-1", "clusterId": "handball-wm-deutschland-halbfinale", "sourceId": "sportschau-rss", "category": "sport", "publishedAt": "2026-12-24T19:30:00Z", "title": "Handball-WM: Deutschland besiegt Frankreich knapp und steht im Halbfinale" },
+  { "id": "c35-2", "clusterId": "handball-wm-deutschland-halbfinale", "sourceId": "zdfheute", "category": "sport", "publishedAt": "2026-12-24T19:40:00Z", "title": "Dramatischer Sieg über Frankreich: Deutsche Handballer im WM-Halbfinale" },
+  { "id": "c35-3", "clusterId": "handball-wm-deutschland-halbfinale", "sourceId": "spiegel", "category": "sport", "publishedAt": "2026-12-24T19:55:00Z", "title": "Knapper Erfolg gegen Frankreich bringt Deutschland ins Handball-WM-Halbfinale" },
+
+  { "id": "c36-1", "clusterId": "bayer-glyphosat-vergleich-usa", "sourceId": "handelsblatt", "category": "economy", "publishedAt": "2026-12-24T10:00:00Z", "title": "Bayer schließt Milliardenvergleich im US-Glyphosat-Streit vor Bundesgericht" },
+  { "id": "c36-2", "clusterId": "bayer-glyphosat-vergleich-usa", "sourceId": "tagesschau", "category": "economy", "publishedAt": "2026-12-24T10:25:00Z", "title": "US-Glyphosat-Streit: Bayer einigt sich auf Milliardenvergleich" },
+  { "id": "c36-3", "clusterId": "bayer-glyphosat-vergleich-usa", "sourceId": "faz", "category": "economy", "publishedAt": "2026-12-24T10:45:00Z", "title": "Bayer legt US-Glyphosat-Streit mit Milliardenvergleich teilweise bei" },
+
+  { "id": "c37-1", "clusterId": "who-impfkampagne-mpox", "sourceId": "tagesschau", "category": "science", "publishedAt": "2026-12-24T13:00:00Z", "title": "WHO startet großangelegte Mpox-Impfkampagne in Zentralafrika" },
+  { "id": "c37-2", "clusterId": "who-impfkampagne-mpox", "sourceId": "dw", "category": "science", "publishedAt": "2026-12-24T13:20:00Z", "title": "Zentralafrika: WHO beginnt umfassende Impfkampagne gegen Mpox" },
+  { "id": "c37-3", "clusterId": "who-impfkampagne-mpox", "sourceId": "spektrum", "category": "science", "publishedAt": "2026-12-24T13:45:00Z", "title": "Gegen Ausbreitung von Mpox: WHO startet Impfkampagne in Zentralafrika" },
+
+  { "id": "c38-1", "clusterId": "eu-lieferkettengesetz-verschiebung", "sourceId": "tagesschau", "category": "europe", "publishedAt": "2026-12-25T09:00:00Z", "title": "EU-Parlament stimmt für einjährige Verschiebung des Lieferkettengesetzes" },
+  { "id": "c38-2", "clusterId": "eu-lieferkettengesetz-verschiebung", "sourceId": "handelsblatt", "category": "economy", "publishedAt": "2026-12-25T09:15:00Z", "title": "Lieferkettengesetz: EU-Parlament verschiebt Start um ein Jahr" },
+  { "id": "c38-3", "clusterId": "eu-lieferkettengesetz-verschiebung", "sourceId": "zeit", "category": "europe", "publishedAt": "2026-12-25T09:40:00Z", "title": "Ein Jahr Aufschub: EU-Parlament verschiebt Lieferkettengesetz" },
+
+  { "id": "c39-1", "clusterId": "infineon-chipfabrik-dresden", "sourceId": "heise", "category": "technology", "publishedAt": "2026-12-25T11:00:00Z", "title": "Infineon eröffnet neue Chipfabrik in Dresden mit zwei Milliarden Förderung" },
+  { "id": "c39-2", "clusterId": "infineon-chipfabrik-dresden", "sourceId": "tagesschau", "category": "economy", "publishedAt": "2026-12-25T11:20:00Z", "title": "Halbleiterwerk: Infineon nimmt neue Chipfabrik in Dresden in Betrieb" },
+  { "id": "c39-3", "clusterId": "infineon-chipfabrik-dresden", "sourceId": "wiwo", "category": "economy", "publishedAt": "2026-12-25T11:45:00Z", "title": "Zwei Milliarden Förderung: Infineon eröffnet neue Chipfabrik in Dresden" },
+
+  { "id": "c40-1", "clusterId": "bundesbank-konjunkturprognose", "sourceId": "tagesschau", "category": "economy", "publishedAt": "2026-12-25T14:00:00Z", "title": "Bundesbank senkt Konjunkturprognose für Deutschland auf 0,4 Prozent" },
+  { "id": "c40-2", "clusterId": "bundesbank-konjunkturprognose", "sourceId": "handelsblatt", "category": "economy", "publishedAt": "2026-12-25T14:10:00Z", "title": "Nur 0,4 Prozent Wachstum: Bundesbank korrigiert Konjunkturprognose nach unten" },
+  { "id": "c40-3", "clusterId": "bundesbank-konjunkturprognose", "sourceId": "deutschlandfunk", "category": "economy", "publishedAt": "2026-12-25T14:30:00Z", "title": "Schwaches Wachstum: Bundesbank senkt Konjunkturprognose auf 0,4 Prozent" },
+
+  { "id": "c41-1", "clusterId": "frankfurter-buchmesse-friedenspreis", "sourceId": "dlf-kultur", "category": "culture", "publishedAt": "2026-12-25T16:00:00Z", "title": "Friedenspreis des Deutschen Buchhandels geht an Historikerin Anne Applebaum" },
+  { "id": "c41-2", "clusterId": "frankfurter-buchmesse-friedenspreis", "sourceId": "faz", "category": "culture", "publishedAt": "2026-12-25T16:15:00Z", "title": "Historikerin Anne Applebaum erhält Friedenspreis des Deutschen Buchhandels" },
+  { "id": "c41-3", "clusterId": "frankfurter-buchmesse-friedenspreis", "sourceId": "spiegel", "category": "culture", "publishedAt": "2026-12-25T16:30:00Z", "title": "Auszeichnung in Frankfurt: Anne Applebaum bekommt Friedenspreis des Buchhandels" },
+
+  { "id": "c42-1", "clusterId": "esa-ariane6-satelliten", "sourceId": "spektrum", "category": "science", "publishedAt": "2026-12-26T08:00:00Z", "title": "Europäische Rakete Ariane 6 bringt erfolgreich zwei Galileo-Satelliten ins All" },
+  { "id": "c42-2", "clusterId": "esa-ariane6-satelliten", "sourceId": "heise", "category": "science", "publishedAt": "2026-12-26T08:20:00Z", "title": "Ariane 6 setzt zwei Galileo-Navigationssatelliten erfolgreich im Orbit aus" },
+  { "id": "c42-3", "clusterId": "esa-ariane6-satelliten", "sourceId": "tagesschau", "category": "science", "publishedAt": "2026-12-26T08:40:00Z", "title": "ESA-Rakete Ariane 6 befördert zwei Galileo-Satelliten ins All" },
+
+  { "id": "c43-1", "clusterId": "oebb-nightjet-rom", "sourceId": "orf", "category": "europe", "publishedAt": "2026-12-26T09:00:00Z", "title": "ÖBB nehmen neue Nightjet-Verbindung von Wien nach Rom in Betrieb" },
+  { "id": "c43-2", "clusterId": "oebb-nightjet-rom", "sourceId": "standard", "category": "society", "publishedAt": "2026-12-26T09:20:00Z", "title": "Neue Nightjet-Züge der ÖBB rollen erstmals von Wien nach Rom" },
+  { "id": "c43-3", "clusterId": "oebb-nightjet-rom", "sourceId": "tagesschau", "category": "europe", "publishedAt": "2026-12-26T09:45:00Z", "title": "Direktverbindung: ÖBB starten neuen Nightjet von Wien nach Rom" },
+
+  { "id": "c44-1", "clusterId": "airbus-auslieferungen-785", "sourceId": "handelsblatt", "category": "economy", "publishedAt": "2026-12-26T10:30:00Z", "title": "Airbus steigert Flugzeug-Auslieferungen im Gesamtjahr auf 785 Maschinen" },
+  { "id": "c44-2", "clusterId": "airbus-auslieferungen-785", "sourceId": "faz", "category": "economy", "publishedAt": "2026-12-26T10:45:00Z", "title": "Flugzeugbauer Airbus liefert 785 Maschinen im abgelaufenen Jahr aus" },
+  { "id": "c44-3", "clusterId": "airbus-auslieferungen-785", "sourceId": "ntv", "category": "economy", "publishedAt": "2026-12-26T11:00:00Z", "title": "785 ausgelieferte Flugzeuge: Airbus übertrifft eigenes Jahresziel" },
+
+  { "id": "c45-1", "clusterId": "bundeswehr-fregatte-rotes-meer", "sourceId": "tagesschau", "category": "politics", "publishedAt": "2026-12-26T12:00:00Z", "title": "Bundeswehr-Fregatte Hessen wehrt zwei Drohnenangriffe im Roten Meer ab" },
+  { "id": "c45-2", "clusterId": "bundeswehr-fregatte-rotes-meer", "sourceId": "spiegel", "category": "politics", "publishedAt": "2026-12-26T12:15:00Z", "title": "Einsatz im Roten Meer: Fregatte Hessen schießt zwei Drohnen ab" },
+  { "id": "c45-3", "clusterId": "bundeswehr-fregatte-rotes-meer", "sourceId": "welt", "category": "politics", "publishedAt": "2026-12-26T12:35:00Z", "title": "Rotes Meer: Bundeswehr-Fregatte Hessen wehrt erneut zwei Drohnen ab" },
+
+  { "id": "c46-1", "clusterId": "bmw-werk-debrecen-ungarn", "sourceId": "handelsblatt", "category": "economy", "publishedAt": "2026-12-26T13:00:00Z", "title": "BMW startet Vorserienproduktion im neuen E-Auto-Werk im ungarischen Debrecen" },
+  { "id": "c46-2", "clusterId": "bmw-werk-debrecen-ungarn", "sourceId": "sueddeutsche", "category": "economy", "publishedAt": "2026-12-26T13:20:00Z", "title": "Neues E-Auto-Werk in Debrecen: BMW beginnt Vorserienproduktion in Ungarn" },
+  { "id": "c46-3", "clusterId": "bmw-werk-debrecen-ungarn", "sourceId": "wiwo", "category": "economy", "publishedAt": "2026-12-26T13:45:00Z", "title": "BMW startet Vorserie für Neue Klasse im Werk Debrecen in Ungarn" },
+
+  { "id": "c47-1", "clusterId": "signal-post-quantum-encryption", "sourceId": "heise", "category": "technology", "publishedAt": "2026-12-26T15:00:00Z", "title": "Messenger Signal schützt Chats künftig mit quantensicherer Verschlüsselung" },
+  { "id": "c47-2", "clusterId": "signal-post-quantum-encryption", "sourceId": "golem", "category": "technology", "publishedAt": "2026-12-26T15:20:00Z", "title": "Signal führt quantensichere Verschlüsselung für alle Chats ein" },
+  { "id": "c47-3", "clusterId": "signal-post-quantum-encryption", "sourceId": "netzpolitik", "category": "technology", "publishedAt": "2026-12-26T15:40:00Z", "title": "Signal aktualisiert Verschlüsselung mit Schutz gegen Quantencomputer" },
+
+  { "id": "c48-1", "clusterId": "stiftung-warentest-waermepumpen", "sourceId": "tagesschau", "category": "society", "publishedAt": "2026-12-26T16:00:00Z", "title": "Stiftung Warentest prüft zwölf Luft-Wasser-Wärmepumpen: Vier Modelle überzeugen" },
+  { "id": "c48-2", "clusterId": "stiftung-warentest-waermepumpen", "sourceId": "zdfheute", "category": "society", "publishedAt": "2026-12-26T16:20:00Z", "title": "Wärmepumpen im Test: Stiftung Warentest lobt vier von zwölf Modellen" },
+  { "id": "c48-3", "clusterId": "stiftung-warentest-waermepumpen", "sourceId": "rnd", "category": "society", "publishedAt": "2026-12-26T16:40:00Z", "title": "Zwölf Wärmepumpen geprüft: Nur vier überzeugen Stiftung Warentest" },
+
+  { "id": "c49-1", "clusterId": "italien-albanien-asylgericht", "sourceId": "tagesschau", "category": "europe", "publishedAt": "2026-12-26T17:00:00Z", "title": "Gericht in Rom blockiert erneut Überstellung von Geflüchteten nach Albanien" },
+  { "id": "c49-2", "clusterId": "italien-albanien-asylgericht", "sourceId": "dw", "category": "europe", "publishedAt": "2026-12-26T17:20:00Z", "title": "Italien: Gericht in Rom stoppt Abschiebungen ins Lager nach Albanien" },
+  { "id": "c49-3", "clusterId": "italien-albanien-asylgericht", "sourceId": "nzz", "category": "europe", "publishedAt": "2026-12-26T17:45:00Z", "title": "Römisches Gericht blockiert erneut Überstellung von Migranten nach Albanien" },
+
+  { "id": "c50-1", "clusterId": "bvb-trainerwechsel", "sourceId": "sportschau-rss", "category": "sport", "publishedAt": "2026-12-27T07:00:00Z", "title": "Borussia Dortmund trennt sich nach Niederlagenserie von Cheftrainer" },
+  { "id": "c50-2", "clusterId": "bvb-trainerwechsel", "sourceId": "spiegel", "category": "sport", "publishedAt": "2026-12-27T07:10:00Z", "title": "Nach Niederlagenserie: Borussia Dortmund entlässt Cheftrainer" },
+  { "id": "c50-3", "clusterId": "bvb-trainerwechsel", "sourceId": "welt", "category": "sport", "publishedAt": "2026-12-27T07:25:00Z", "title": "Reißleine gezogen: Borussia Dortmund trennt sich von seinem Cheftrainer" },
+
+  { "id": "neg-01", "clusterId": "neg-01", "sourceId": "handelsblatt", "category": "economy", "publishedAt": "2026-12-10T14:30:00Z", "title": "EZB warnt vor Risiken durch unregulierte Stablecoins im Zahlungsverkehr" },
+  { "id": "neg-02", "clusterId": "neg-02", "sourceId": "faz", "category": "economy", "publishedAt": "2026-12-10T15:00:00Z", "title": "Bankenverband kritisiert geplante EZB-Regeln für digitalen Euro" },
+  { "id": "neg-03", "clusterId": "neg-03", "sourceId": "tagesschau", "category": "politics", "publishedAt": "2026-12-11T12:00:00Z", "title": "Bundestag debattiert erstmals über Neuregelung der Organspende" },
+  { "id": "neg-04", "clusterId": "neg-04", "sourceId": "spiegel", "category": "politics", "publishedAt": "2026-12-11T13:00:00Z", "title": "Bundestag setzt Untersuchungsausschuss zum Maskenkauf ein" },
+  { "id": "neg-05", "clusterId": "neg-05", "sourceId": "deutschlandfunk", "category": "politics", "publishedAt": "2026-12-11T14:00:00Z", "title": "Wahlrechtsreform: Opposition kündigt erneute Klage vor dem Bundesverfassungsgericht an" },
+  { "id": "neg-06", "clusterId": "neg-06", "sourceId": "handelsblatt", "category": "economy", "publishedAt": "2026-12-12T09:00:00Z", "title": "IG Metall fordert schärfere Regeln gegen Leiharbeit in Zulieferbetrieben" },
+  { "id": "neg-07", "clusterId": "neg-07", "sourceId": "tagesschau", "category": "society", "publishedAt": "2026-12-12T10:00:00Z", "title": "Deutsche Bahn baut Nachtzugverbindungen nach Skandinavien aus" },
+  { "id": "neg-08", "clusterId": "neg-08", "sourceId": "faz", "category": "economy", "publishedAt": "2026-12-12T11:00:00Z", "title": "Pünktlichkeit im November: Deutsche Bahn meldet schlechtesten Wert des Jahres" },
+  { "id": "neg-09", "clusterId": "neg-09", "sourceId": "zeit", "category": "society", "publishedAt": "2026-12-13T12:00:00Z", "title": "Jugendliche nutzen Deutschlandticket häufiger für Freizeitfahrten" },
+  { "id": "neg-10", "clusterId": "neg-10", "sourceId": "heise", "category": "technology", "publishedAt": "2026-12-14T11:00:00Z", "title": "EU-Kommission prüft Fusion zweier Mobilfunkanbieter in Spanien" },
+  { "id": "neg-11", "clusterId": "neg-11", "sourceId": "golem", "category": "technology", "publishedAt": "2026-12-14T12:00:00Z", "title": "Studie: Mittelstand zögert beim Einsatz von KI im Kundenservice" },
+  { "id": "neg-12", "clusterId": "neg-12", "sourceId": "spektrum", "category": "science", "publishedAt": "2026-12-14T16:30:00Z", "title": "NASA entdeckt unerwartete Eisvorkommen am Südpol des Mars" },
+  { "id": "neg-13", "clusterId": "neg-13", "sourceId": "handelsblatt", "category": "economy", "publishedAt": "2026-12-15T10:00:00Z", "title": "Volkswagen stellt auf der Messe in München neues SUV-Konzept vor" },
+  { "id": "neg-14", "clusterId": "neg-14", "sourceId": "sueddeutsche", "category": "society", "publishedAt": "2026-12-15T13:00:00Z", "title": "Bayern führt neue Förderprogramme für kommunale Schwimmbäder ein" },
+  { "id": "neg-15", "clusterId": "neg-15", "sourceId": "orf", "category": "society", "publishedAt": "2026-12-16T10:30:00Z", "title": "Wiener Linien testen Wasserstoffbusse im Wienerwald rund um den Kahlenberg" },
+  { "id": "neg-16", "clusterId": "neg-16", "sourceId": "srf", "category": "economy", "publishedAt": "2026-12-16T14:00:00Z", "title": "SBB bestellen 60 neue Doppelstockzüge für den Regionalverkehr in der Westschweiz" },
+  { "id": "neg-17", "clusterId": "neg-17", "sourceId": "welt", "category": "politics", "publishedAt": "2026-12-17T11:30:00Z", "title": "NATO startet Marineübung mit zwölf Partnerstaaten in der Ostsee" },
+  { "id": "neg-18", "clusterId": "neg-18", "sourceId": "rnd", "category": "politics", "publishedAt": "2026-12-17T15:00:00Z", "title": "Bundesrat fordert strengere Kontrollen bei illegaler Abfallentsorgung" },
+  { "id": "neg-19", "clusterId": "neg-19", "sourceId": "taz", "category": "politics", "publishedAt": "2026-12-18T10:30:00Z", "title": "Bundesverfassungsgericht weist Klage gegen Rundfunkbeitrag zurück" },
+  { "id": "neg-20", "clusterId": "neg-20", "sourceId": "heise", "category": "technology", "publishedAt": "2026-12-18T16:00:00Z", "title": "Red Hat stellt neues Support-Modell für Enterprise-Linux-Kunden vor" },
+  { "id": "neg-21", "clusterId": "neg-21", "sourceId": "handelsblatt", "category": "economy", "publishedAt": "2026-12-19T09:00:00Z", "title": "Siemens Healthineers wächst stark im Geschäft mit MRT-Geräten" },
+  { "id": "neg-22", "clusterId": "neg-22", "sourceId": "sportschau-rss", "category": "sport", "publishedAt": "2026-12-19T18:45:00Z", "title": "Bayern München verlängert Vertrag mit Jugend-Nationalspieler bis 2030" },
+  { "id": "neg-23", "clusterId": "neg-23", "sourceId": "sportschau-rss", "category": "sport", "publishedAt": "2026-12-19T19:00:00Z", "title": "Bayer Leverkusen verpflichtet brasilianischen Innenverteidiger zur Winterpause" },
+  { "id": "neg-24", "clusterId": "neg-24", "sourceId": "nzz", "category": "europe", "publishedAt": "2026-12-20T17:00:00Z", "title": "Frankreich treibt Ausbau der Kernkraftwerke an der Atlantikküste voran" },
+  { "id": "neg-25", "clusterId": "neg-25", "sourceId": "standard", "category": "economy", "publishedAt": "2026-12-20T10:00:00Z", "title": "Österreichs Tourismusbranche verzeichnet Rekordbuchungen für Wintersaison" },
+  { "id": "neg-26", "clusterId": "neg-26", "sourceId": "ntv", "category": "economy", "publishedAt": "2026-12-21T08:00:00Z", "title": "Lufthansa rüstet Langstreckenflotte mit neuem Satelliten-WLAN aus" },
+  { "id": "neg-27", "clusterId": "neg-27", "sourceId": "golem", "category": "technology", "publishedAt": "2026-12-21T11:00:00Z", "title": "Apple kündigt neue Bildschirmgrößen für das nächste MacBook Air an" },
+  { "id": "neg-28", "clusterId": "neg-28", "sourceId": "spektrum", "category": "science", "publishedAt": "2026-12-21T15:30:00Z", "title": "Forscher kartieren erstmals unterseeische Vulkankette vor Grönland" },
+  { "id": "neg-29", "clusterId": "neg-29", "sourceId": "dlf-kultur", "category": "culture", "publishedAt": "2026-12-21T21:00:00Z", "title": "Kulturstiftung fördert Digitalisierung historischer Filmarchive in Potsdam" },
+  { "id": "neg-30", "clusterId": "neg-30", "sourceId": "handelsblatt", "category": "economy", "publishedAt": "2026-12-22T10:00:00Z", "title": "DAX startet verhalten in die verkürzte Handelswoche vor Weihnachten" },
+  { "id": "neg-31", "clusterId": "neg-31", "sourceId": "handelsblatt", "category": "economy", "publishedAt": "2026-12-23T16:45:00Z", "title": "DAX schließt am Mittwoch leicht im Plus nach ruhigem Handelstag" },
+  { "id": "neg-32", "clusterId": "neg-32", "sourceId": "welt", "category": "society", "publishedAt": "2026-12-23T13:00:00Z", "title": "Polizei Hamburg warnt vor falschen Paketdienst-SMS in der Vorweihnachtszeit" },
+  { "id": "neg-33", "clusterId": "neg-33", "sourceId": "tagesschau", "category": "society", "publishedAt": "2026-12-24T07:00:00Z", "title": "Deutscher Wetterdienst erwartet glatte Straßen und Schneeregen im Bergland" },
+  { "id": "neg-34", "clusterId": "neg-34", "sourceId": "tagesschau", "category": "society", "publishedAt": "2026-12-25T07:00:00Z", "title": "Deutscher Wetterdienst warnt vor Sturmböen an Nord- und Ostseeküste" },
+  { "id": "neg-35", "clusterId": "neg-35", "sourceId": "faz", "category": "economy", "publishedAt": "2026-12-24T11:00:00Z", "title": "Bayer erhält europäische Zulassung für neues Herzmedikament" },
+  { "id": "neg-36", "clusterId": "neg-36", "sourceId": "sportschau-rss", "category": "sport", "publishedAt": "2026-12-24T20:15:00Z", "title": "Basketball-Bundesliga: Alba Berlin gewinnt Spitzenspiel gegen Ulm" },
+  { "id": "neg-37", "clusterId": "neg-37", "sourceId": "heise", "category": "technology", "publishedAt": "2026-12-25T12:00:00Z", "title": "Dresden baut Glasfasernetz in fünf weiteren Stadtteilen aus" },
+  { "id": "neg-38", "clusterId": "neg-38", "sourceId": "dlf-kultur", "category": "culture", "publishedAt": "2026-12-25T17:00:00Z", "title": "Neue Ausstellung im Museum Ludwig beleuchtet Architektur der Nachkriegszeit" },
+  { "id": "neg-39", "clusterId": "neg-39", "sourceId": "tagesschau", "category": "europe", "publishedAt": "2026-12-26T18:00:00Z", "title": "Italien beschließt höhere Kurtaxe für Kreuzfahrtschiffe in Venedig" },
+  { "id": "neg-40", "clusterId": "neg-40", "sourceId": "spiegel", "category": "sport", "publishedAt": "2026-12-27T08:00:00Z", "title": "Borussia Dortmund eröffnet neues Jugendleistungszentrum im Stadtteil Brackel" },
+  { "id": "neg-41", "clusterId": "neg-41", "sourceId": "handelsblatt", "category": "economy", "publishedAt": "2026-12-26T14:00:00Z", "title": "BMW ruft weltweit 45.000 Fahrzeuge wegen defekter Lenkung in Werkstätten" },
+  { "id": "neg-42", "clusterId": "neg-42", "sourceId": "dw", "category": "europe", "publishedAt": "2026-12-26T16:00:00Z", "title": "EU-Parlament verabschiedet strengere Regeln für Einweg-Kunststoffverpackungen" },
+  { "id": "neg-43", "clusterId": "neg-43", "sourceId": "tagesschau", "category": "politics", "publishedAt": "2026-12-26T13:00:00Z", "title": "Bundeswehr erhält erste neue Schützenpanzer für Gebirgsjägerbrigade" },
+  { "id": "neg-44", "clusterId": "neg-44", "sourceId": "orf", "category": "europe", "publishedAt": "2026-12-26T10:00:00Z", "title": "Bahnverkehr zwischen München und Innsbruck nach Bauarbeiten wieder frei" },
+  { "id": "neg-45", "clusterId": "neg-45", "sourceId": "srf", "category": "politics", "publishedAt": "2026-12-22T14:30:00Z", "title": "Schweiz stockt Budget für den Zivilschutz in den Kantonen deutlich auf" },
+  { "id": "neg-46", "clusterId": "neg-46", "sourceId": "spiegel", "category": "politics", "publishedAt": "2026-12-27T07:45:00Z", "title": "Bundeskabinett beschließt neues Fördergesetz für kommunalen Wohnungsbau" },
+  { "id": "neg-47", "clusterId": "neg-47", "sourceId": "heise", "category": "technology", "publishedAt": "2026-12-24T11:30:00Z", "title": "Telekom testet neues 5G-Standalone-Netz in vier deutschen Großstädten" },
+  { "id": "neg-48", "clusterId": "neg-48", "sourceId": "spektrum", "category": "science", "publishedAt": "2026-12-23T12:00:00Z", "title": "Meeresbiologen dokumentieren seltene Korallenriffe vor den Azoren" },
+  { "id": "neg-49", "clusterId": "neg-49", "sourceId": "dlf-kultur", "category": "culture", "publishedAt": "2026-12-22T18:00:00Z", "title": "Elbphilharmonie stellt Saisonprogramm mit Fokus auf skandinavische Komponisten vor" },
+  { "id": "neg-50", "clusterId": "neg-50", "sourceId": "srf", "category": "society", "publishedAt": "2026-12-21T16:00:00Z", "title": "Lawinenwarnstufe in Graubünden steigt nach kräftigem Neuschnee deutlich an" }
+]
