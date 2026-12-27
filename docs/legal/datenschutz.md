@@ -1,6 +1,6 @@
 # Datenschutzerklärung für OpenNews
 
-**Stand: 12. Dezember 2026 · Version 1.0.** Diese Fassung ist die einzige gültige: Sie liegt im Projektarchiv (`docs/legal/datenschutz.md`), wird aus der App unter **Profil → Einstellungen → Datenschutz** verlinkt und ist Grundlage der Datenschutz-Angaben im Store-Eintrag. Ändert sich die Datenverarbeitung, wird diese Erklärung mit neuem Stand und neuer Version ersetzt – überall gleichzeitig.
+**Stand: 27. Dezember 2026 · Version 1.1.** Diese Fassung ist die einzige gültige: Sie liegt im Projektarchiv (`docs/legal/datenschutz.md`), wird aus der App unter **Profil → Einstellungen → Datenschutz** verlinkt und ist Grundlage der Datenschutz-Angaben im Store-Eintrag. Ändert sich die Datenverarbeitung, wird diese Erklärung mit neuem Stand und neuer Version ersetzt – überall gleichzeitig.
 
 ## Verantwortlicher und Kontakt
 
@@ -29,6 +29,8 @@
 | Eingebettete Medien (YouTube u. a.), Radio-Streams, Bilder | Art. 6 Abs. 1 lit. b | der jeweilige Anbieter (z. B. Google/YouTube, USA) | je nach Anbieter | nach Bedingungen des Anbieters |
 | Freiwillige Fehlerdiagnose (nur mit deiner Aktivierung) | Art. 6 Abs. 1 lit. a | optional der OpenNews-Server (nur Fehlerart + Stunde) | USA (Cloudflare) | lokal bis zu deinem Export; Server: höchstens 30 Tage (siehe oben) |
 | Support-Nachrichten (E-Mail/GitHub Issues) | Art. 6 Abs. 1 lit. b | Betreiber (E-Mail-Postfach/GitHub) | USA (GitHub) | bis Abschluss der Anfrage, danach Löschung, soweit keine Aufbewahrungspflichten bestehen |
+| Teilen an OpenNews (PWA `share_target` / Android-Intent) | Art. 6 Abs. 1 lit. b | niemand – lokale URL-Prüfung | nein | geteilte URL wird lokal bereinigt (Tracking-Parameter entfernt) und in die lokale Leseliste übernommen |
+| Benachrichtigungsbudget (lokale Limits/Ruhezeiten; optionales FCM-Topic) | Art. 6 Abs. 1 lit. b / lit. a | lokal auf dem Gerät (optionales FCM-Topic standardmäßig aus: `VITE_FCM_TOPIC_PUSH=false`) | nur bei eigenem Firebase-Build | lokal auf dem Gerät; max. N/Tag, Ruhezeiten, 1/Story |
 | Transparenz-Log | Art. 6 Abs. 1 lit. b | niemand – nur lokal in der App sichtbar | nein | lokal (max. 200 Einträge, nur Zeitpunkt/Art/Empfänger), löschbar in der App |
 
 ## Daten auf dem Gerät
@@ -83,16 +85,16 @@ Bei selbst betriebenen Web-Installationen kann der Betreiber den Empfang mit `OP
 
 KI-Ergebnisse aus Zusammenfassungen und Tagesüberblicken werden lokal in
 IndexedDB gespeichert. Die Feed-Aufbewahrungsdauer gilt auch für diese
-Ergebnisse (standardmäßig vier Tage). Unter **Gespeichert → Gelesen** löscht
+Ergebnisse (standardmäßig 14 Tage). Unter **Gespeichert → Gelesen** löscht
 „Verlauf und KI-Ergebnisse löschen“ beide Datensammlungen.
 
 Bei **Frag den Artikel** erhält der eingerichtete KI-Anbieter die eingegebene
 Frage und bis zu 12.000 Zeichen des ursprünglichen Artikeltexts. Antworten
 werden wie Zusammenfassungen befristet auf dem Gerät gespeichert.
 
-Beim **Perspektivenvergleich** erhält der eingerichtete KI-Anbieter
-Überschriften, Quellennamen und Kurztexte von bis zu sechs Quellen derselben
-Meldungsgruppe. Der Vergleich wird befristet auf dem Gerät gespeichert.
+Beim **Perspektivenvergleich** und bei **Fragen zur Story** erhält der eingerichtete KI-Anbieter
+nur auf deinen ausdrücklichen Klick hin Überschriften, Quellennamen und Kurztexte von bis zu sechs Quellen derselben
+Meldungsgruppe. Aussagen ohne Quellenbeleg werden verworfen; Antworten werden sichtbar als „KI-generiert“ markiert und befristet auf dem Gerät gespeichert.
 
 Beim **Wochenrückblick** wählt die App passende Lesezeichen und Likes lokal
 aus. Erst beim Erstellen gehen bis zu acht Überschriften, Quellennamen und

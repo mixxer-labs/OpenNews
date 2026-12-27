@@ -8,7 +8,7 @@
 
 Datenschutzfreundliche Nachrichten-App für RSS-, Atom-, JSON- und Podcast-Feeds — lokal personalisiert, ohne Konto und ohne Werbung.
 
-![Version](https://img.shields.io/badge/version-0.4.1-blue?style=flat-square)
+![Version](https://img.shields.io/badge/version-0.5.0-blue?style=flat-square)
 ![React](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-7-3178C6?style=flat-square&logo=typescript&logoColor=white)
 ![Capacitor](https://img.shields.io/badge/Capacitor-8-119EFF?style=flat-square&logo=capacitor&logoColor=white)
@@ -19,7 +19,7 @@ Datenschutzfreundliche Nachrichten-App für RSS-, Atom-, JSON- und Podcast-Feeds
 ---
 
 > [!NOTE]
-> **Aktueller Stand (`0.4.1`):** Die [Web-App](https://opennews-app.pages.dev/app/) (inkl. PWA) und die [Produktwebsite](https://opennews-app.pages.dev/) sind produktiv über Cloudflare Pages nutzbar. Die Android-App steht über Google Play / AAB-Release bereit (inkl. automatisiertem Cloud-Release-Workflow mit GitHub-Release samt AAB-Anhang, siehe [docs/store/release-setup.md](docs/store/release-setup.md)). **iOS / WidgetKit** ist derzeit **nicht gebaut, nicht getestet und nicht verfügbar** (siehe [docs/platform/ios-widget.md](docs/platform/ios-widget.md)).
+> **Aktueller Stand (`0.5.0`):** Die [Web-App](https://opennews-app.pages.dev/app/) (inkl. PWA) und die [Produktwebsite](https://opennews-app.pages.dev/) sind produktiv über Cloudflare Pages nutzbar. Die Android-App steht über Google Play / AAB-Release bereit (inkl. automatisiertem Cloud-Release-Workflow mit GitHub-Release samt AAB-Anhang, siehe [docs/store/release-setup.md](docs/store/release-setup.md)). **iOS / WidgetKit** ist derzeit **nicht gebaut, nicht getestet und nicht verfügbar** (siehe [docs/platform/ios-widget.md](docs/platform/ios-widget.md)).
 
 ## Was ist OpenNews?
 
@@ -30,7 +30,7 @@ OpenNews bündelt Nachrichten, Videos, Podcasts und Live-Radio aus frei wählbar
 - **Suche, Offline & Eilmeldungen:** Schnelle Artikel-Volltextsuche über Titel, Vorschau, Textabsätze und offline gespeicherte Volltexte, **2-Minuten-Tagesbriefing** direkt auf *Heute*, **„Frei lesbar“**-Filter gegen Paywalls, **Offline-Paket zum Mitnehmen**, **Smart-Feeds**, direktes Quellen-Stummschalten sowie Web-Eilmeldungen (`public/sw-breaking.js`).
 - **Verlässliche Feeds im Alltag:** Jeder Abruf wird unterschieden als erfolgreich, **veraltet** (letzte erfolgreiche Aktualisierung mit Zeitstempel), **vorübergehend nicht erreichbar** (inkl. Anbieter-`Retry-After`-Pause), **ungültige Daten** oder einfach **keine neuen Beiträge**. Ein defekter Feed — etwa ein YouTube-Video-Feed — leert seine Ansicht nicht komplett, bleibt mit dem letzten guten Stand sichtbar und blockiert nie die übrigen Quellen. Details: [`docs/operations/api-limits.md`](docs/operations/api-limits.md#6-feed-abruf-fehlerklassen-und-cache-verhalten).
 - **Nachvollziehbarer Reader & Teilen:** Volltext für freie/öffentlich-rechtliche Quellen aktiv, Paywall-Kennzeichnung mit freien Alternativen, **Zero-API-Perspektivenvergleich („So berichten N Quellen“)**, Zeitungsmodus, Vorlesen, **Tracking-freie Links** und teilbare **Zitat-/Artikel-Karten (PNG)**.
-- **Sicherheit & Datenschutz by Design:** Strenge Origin-/Same-Origin-, Rate-Limit- und SSRF-Prüfungen in Web & Cloudflare Functions (`src/lib/api/`). **Ehrlich zur Datenlage:** Im Web lädt unser OpenNews-Server die Feeds (er sieht IP-Adresse und abonnierte Quellen, speichert aber keine Zugriffsprotokolle; Direkt-Abruf nur mit deiner ausdrücklichen Bestätigung); auf Android lädt die App direkt. KI- und Vorlese-Texte gehen nur an den von dir gewählten Anbieter (bis ca. 6.000/2.800 Zeichen) – im Web kurz über `/api/ai/proxy` bzw. `/api/tts/proxy` (zustandslos, `Cache-Control: no-store`, Schlüssel/Text werden nicht gespeichert oder protokolliert), auf Android direkt an den Anbieter. **Transparenz-Log:** Die App zeigt dir lokal (Profil → Datenschutz), wann zuletzt was wohin ging – ohne Inhalte. Web-Schlüssel bleiben standardmäßig in `sessionStorage` (dauerhaft nur im Klartext im localStorage – mit deutlicher Warnung), auf Android im Keystore (`SecureSecrets`); Android-Push nutzt lokal `JobScheduler` bei explizit deaktivierten Firebase-Collection-/Analytics-Flags im Manifest. Details: [`docs/legal/datenschutz.md`](docs/legal/datenschutz.md) (Version 1.0, Stand 2026-12-12).
+- **Sicherheit & Datenschutz by Design:** Strenge Origin-/Same-Origin-, Rate-Limit- und SSRF-Prüfungen in Web & Cloudflare Functions (`src/lib/api/`). **Ehrlich zur Datenlage:** Im Web lädt unser OpenNews-Server die Feeds (er sieht IP-Adresse und abonnierte Quellen, speichert aber keine Zugriffsprotokolle; Direkt-Abruf nur mit deiner ausdrücklichen Bestätigung); auf Android lädt die App direkt. KI- und Vorlese-Texte gehen nur an den von dir gewählten Anbieter (bis ca. 6.000/2.800 Zeichen) – im Web kurz über `/api/ai/proxy` bzw. `/api/tts/proxy` (zustandslos, `Cache-Control: no-store`, Schlüssel/Text werden nicht gespeichert oder protokolliert), auf Android direkt an den Anbieter. **Transparenz-Log:** Die App zeigt dir lokal (Profil → Datenschutz), wann zuletzt was wohin ging – ohne Inhalte. Web-Schlüssel bleiben standardmäßig in `sessionStorage` (dauerhaft nur passphrase-verschlüsselt über WebCrypto-Tresor `opennews_web_secret_vault_v1`, nie im Klartext im `localStorage`), auf Android im Keystore (`SecureSecrets`); Android-Push nutzt lokal `JobScheduler` bei explizit deaktivierten Firebase-Collection-/Analytics-Flags im Manifest. Details: [`docs/legal/datenschutz.md`](docs/legal/datenschutz.md) (Version 1.1, Stand 2026-12-27).
 
 ## Screenshots
 
@@ -85,7 +85,7 @@ OpenNews/
 └── docs/                       # Vertiefende Dokumentation
 ```
 
-## Plattform-Status (`0.4.1`)
+## Plattform-Status (`0.5.0`)
 
 | Bereich | Status | Hinweis |
 | --- | --- | --- |
@@ -99,10 +99,10 @@ Android-Build & Signierung:
 ```bash
 npm run android:sync
 cd android && ./gradlew testDebugUnitTest assembleDebug
-# Release-AAB (Version-Code muss zu version.properties passen, z. B. aktuell 16):
-npm run android:release -- 16
+# Release-AAB (Version-Code muss zu version.properties passen, z. B. aktuell 17):
+npm run android:release -- 17
 # Artefakt-Identität eines gebauten Bundles prüfen (vor jeder Veröffentlichung):
-node scripts/verify-android-artifact.mjs --file build/android-release/OpenNews-16.aab
+node scripts/verify-android-artifact.mjs --file build/android-release/OpenNews-17.aab
 ```
 
 ## Tests & Qualitätssicherung
@@ -121,7 +121,7 @@ Alle Details zu Funktionen, API-Routen, Umgebungsvariablen, Datenschutz und Rele
 | --- | --- |
 | [docs/README.md](docs/README.md) | Dokumentationsindex nach Themen (Funktionen, Design, Plattform, Recht, Store) |
 | [docs/funktionen.md](docs/funktionen.md) | Vollständige Funktionsreferenz, Server-API, Env-Variablen & Speicher-Schlüssel |
-| [PRODUCT.md](PRODUCT.md) | Abgrenzung Kernfunktionen (v0.4.1) vs. optionale Feature-Flags & Plattformstatus |
+| [PRODUCT.md](PRODUCT.md) | Abgrenzung Kernfunktionen (v0.5.0) vs. optionale Zusatzmodule & Plattformstatus |
 | [CHANGELOG.md](CHANGELOG.md) | Versionshistorie und Änderungen ab `0.2.0` |
 | [docs/legal/datenschutz.md](docs/legal/datenschutz.md) | Datenschutzerklärung für Web und Android |
 | [docs/operations/api-limits.md](docs/operations/api-limits.md) | API-Rate-Limits (Express vs. Pages), Fallback, `force`-Limit & `wrangler.toml.example` |
@@ -149,6 +149,6 @@ Open Source, **AGPL-3.0-or-later** ([LICENSE](LICENSE), [LICENSES/AGPL-3.0-or-la
 
 <div align="center">
 
-**OpenNews** · `0.4.1` · Dezember 2026
+**OpenNews** · `0.5.0` · Dezember 2026
 
 </div>
