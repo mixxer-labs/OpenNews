@@ -1,5 +1,5 @@
 import { CheckCircle2, Clock, Lock } from 'lucide-react';
-import { lazy, Suspense, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import type { NewsArticle, PersonalizationProfile } from '../../types/news';
 import type { HomeStory } from '../../lib/feeds/newsFeed';
 import type { ReadingProgressEntry } from '../../lib/reader/readerExtras';
@@ -14,6 +14,9 @@ import { StoryClusterDisclosure, uniqueSourcesOf } from './StoryClusterDisclosur
 
 const DailyEditionPanel = lazy(() =>
   import('./DailyEditionPanel').then(m => ({ default: m.DailyEditionPanel })),
+);
+const SinceYouLeftBanner = lazy(() =>
+  import('./SinceYouLeftBanner').then(m => ({ default: m.SinceYouLeftBanner })),
 );
 
 interface HomeFeedListProps {
@@ -99,6 +102,37 @@ export function HomeFeedList({
 }: HomeFeedListProps) {
   const { t, categoryLabel, formatRelative, lang } = useI18n();
   const [editionOpen, setEditionOpen] = useState(false);
+  const [sinceState, setSinceState] = useState<{
+    summary: import('../../lib/stories/sinceYouLeft').SinceYouLeftResult;
+    dismiss: () => void;
+  } | null>(null);
+
+  useEffect(() => {
+    if (!isToday || stories.length === 0) return;
+    let active = true;
+    void import('../../lib/stories/sinceYouLeft').then(mod => {
+      if (!active) return;
+      const nowMs = Date.now();
+      const lastVisit = mod.readLastVisitAt();
+      const seenMap = mod.readStorySeenMap();
+      const result = mod.computeSinceYouLeft(stories, lastVisit, seenMap, nowMs);
+      if (result) {
+        setSinceState({
+          summary: result,
+          dismiss: () => {
+            mod.writeStorySeenMap(mod.markStoriesSeen(seenMap, stories, Date.now()));
+            mod.writeLastVisitAt(Date.now());
+            setSinceState(null);
+          },
+        });
+      } else {
+        mod.writeLastVisitAt(nowMs);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [isToday, stories]);
 
   const cardProps = (story: HomeStory) => {
     const article = story.lead;
@@ -149,6 +183,15 @@ export function HomeFeedList({
         <>
           {activeTopic === 'all' && !unreadOnly && visibleArticles.length >= 3 && (
             <>
+              {sinceState && (
+                <Suspense fallback={null}>
+                  <SinceYouLeftBanner
+                    summary={sinceState.summary}
+                    onOpenArticle={onOpenArticle}
+                    onDismiss={sinceState.dismiss}
+                  />
+                </Suspense>
+              )}
               <DailyBriefingCard
                 articles={allArticles.length > 0 ? allArticles : stories.map(s => s.lead)}
                 onOpenArticle={onOpenArticle}
