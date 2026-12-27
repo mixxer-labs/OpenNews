@@ -27,6 +27,6 @@ Diese Checkliste bündelt alle Punkte, die **Secrets, externe Konten, echte Hard
 - [ ] **Lokales Android SDK / JDK 21:** In dieser Arbeitsumgebung fehlen `ANDROID_HOME`/`ANDROID_SDK_ROOT` und JDK 21 (nur OpenJDK 25 vorhanden). Android-JUnit-Tests und Debug-APK-Builds werden stattdessen über `.github/workflows/android-test-apk.yml` in GitHub Actions verifiziert.
 - [ ] **Optionale Installation von `knip`:** Gemäß Regel 7 (keine Paketinstallation ohne Freigabe) wurde `knip` nicht installiert. In C2 wird eine fertige `knip.json` plus abhängigkeitsfreier TypeScript-Exportcheck angelegt; bei Bedarf kann `knip` manuell als `devDependency` ergänzt werden.
 
-## 5. Remote-Branches (Audit in C1)
+## 5. Remote-Branches (Audit in C1 abgeschlossen)
 
-- [ ] Wird in Aufgabe **C1** befüllt: Nicht nachweislich gemergte Remote-Branches bleiben unberührt und werden hier dokumentiert.
+- [x] **35 veraltete Remote-Branches bereinigt:** Alle 35 Remote-Branches wurden per `gh pr list --state merged --limit 300 --json headRefName` als nachweislich gemergt bestätigt und entfernt. Auf `origin` verbleibt ausschließlich `main` (und es blieben keine ungemergten Branches offen; der Branch `pool` entsteht erst beim ersten Lauf von `.github/workflows/story-pool.yml`).
