@@ -1,5 +1,6 @@
-import { CheckCircle2, Lock } from 'lucide-react';
-import type { NewsArticle } from '../../types/news';
+import { CheckCircle2, Clock, Lock } from 'lucide-react';
+import { lazy, Suspense, useState } from 'react';
+import type { NewsArticle, PersonalizationProfile } from '../../types/news';
 import type { HomeStory } from '../../lib/feeds/newsFeed';
 import type { ReadingProgressEntry } from '../../lib/reader/readerExtras';
 import { isLikelyPaywalledArticle } from '../../lib/api/publisherPolicy';
@@ -10,6 +11,10 @@ import { SourceIcon } from '../sources/SourceIcon';
 import { CATEGORY_TEXT_STYLES, CompactArticleCard, HeadlineArticleCard, SwipeableArticleCard } from './ArticleCards';
 import { DailyBriefingCard } from './DailyBriefingCard';
 import { StoryClusterDisclosure, uniqueSourcesOf } from './StoryClusterDisclosure';
+
+const DailyEditionPanel = lazy(() =>
+  import('./DailyEditionPanel').then(m => ({ default: m.DailyEditionPanel })),
+);
 
 interface HomeFeedListProps {
   batchKey: string;
@@ -28,6 +33,7 @@ interface HomeFeedListProps {
   days: Map<string, HomeStory[]>;
   allArticles: NewsArticle[];
   stories: HomeStory[];
+  profile?: PersonalizationProfile;
   focusedStoryId: string | null;
   bookmarkedSet: ReadonlySet<string>;
   likedSet: ReadonlySet<string>;
@@ -68,6 +74,7 @@ export function HomeFeedList({
   days,
   allArticles,
   stories,
+  profile,
   focusedStoryId,
   bookmarkedSet,
   likedSet,
@@ -90,7 +97,8 @@ export function HomeFeedList({
   onShowMore,
   onOpenDiscover,
 }: HomeFeedListProps) {
-  const { t, categoryLabel, formatRelative } = useI18n();
+  const { t, categoryLabel, formatRelative, lang } = useI18n();
+  const [editionOpen, setEditionOpen] = useState(false);
 
   const cardProps = (story: HomeStory) => {
     const article = story.lead;
@@ -140,11 +148,32 @@ export function HomeFeedList({
       {isToday ? (
         <>
           {activeTopic === 'all' && !unreadOnly && visibleArticles.length >= 3 && (
-            <DailyBriefingCard
-              articles={allArticles.length > 0 ? allArticles : stories.map(s => s.lead)}
-              onOpenArticle={onOpenArticle}
-              onPlayBriefing={onPlayBriefing}
-            />
+            <>
+              <DailyBriefingCard
+                articles={allArticles.length > 0 ? allArticles : stories.map(s => s.lead)}
+                onOpenArticle={onOpenArticle}
+                onPlayBriefing={onPlayBriefing}
+              />
+              {profile && (
+                <div className="space-y-3">
+                  <button
+                    type="button"
+                    data-testid="toggle-daily-edition-button"
+                    aria-expanded={editionOpen}
+                    onClick={() => setEditionOpen(prev => !prev)}
+                    className="choice-pill inline-flex min-h-9 items-center gap-1.5 px-3 text-xs font-semibold"
+                  >
+                    <Clock size={13} aria-hidden="true" />
+                    <span>{lang === 'de' ? 'Ausgabe (3 / 5 / 10 Min)' : 'Edition (3 / 5 / 10 min)'}</span>
+                  </button>
+                  {editionOpen && (
+                    <Suspense fallback={null}>
+                      <DailyEditionPanel stories={stories} profile={profile} onOpenArticle={onOpenArticle} />
+                    </Suspense>
+                  )}
+                </div>
+              )}
+            </>
           )}
           {lead && (
             <div className={hasFocusColumn ? 'grid gap-5 lg:grid-cols-12 lg:items-start' : undefined}>

@@ -283,6 +283,7 @@ export const HomeView: React.FC<HomeViewProps> = React.memo(function HomeView({
                   days={state.days}
                   allArticles={allArticles}
                   stories={stories}
+                  profile={profile}
                   focusedStoryId={state.focusedStoryId}
                   bookmarkedSet={state.bookmarkedSet}
                   likedSet={state.likedSet}

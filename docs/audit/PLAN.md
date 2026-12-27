@@ -153,7 +153,7 @@ Eine **für alle identische** öffentliche Datei mit Story-Clustern aus dem Kata
 - [x] **F1 Story-Seite** (`src/components/story/`)
   - Alle Quellen, Timeline, Überschriften nebeneinander, „frei lesbar“ zuerst, Originallinks, Deep-Link `#story-<id>`.
   - Akzeptanz: Zahl der Quellen zählt Verlage, nicht Feeds. Identische Agenturtitel als „gleicher Text“ markieren.
-- [ ] **F2 „Fertig für heute“**
+- [x] **F2 „Fertig für heute“**
   - `src/lib/stories/dailyEdition.ts`: `buildEdition(stories, profile, minutes: 3|5|10, now): Edition`.
   - 5/8/15 Storys, Fortschritt, klares Ende. Danach kein automatisches Nachladen. Morgen- und Abendausgabe.
   - Mindestens eine wichtige Story außerhalb der Interessen.
