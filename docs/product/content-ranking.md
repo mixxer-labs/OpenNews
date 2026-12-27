@@ -31,7 +31,7 @@ Die Tests in `src/lib/newsFeed.test.ts` bilden einen festen Beispieltag mit fün
 | Google News | Thematische Schlagzeilen und personalisierte Bereiche. „Full Coverage“ bündelt Perspektiven. Google nennt Aktualität und Relevanz als Signale. | Getrennte Bereiche für Tagesagenda und Interessen. Weitere Quellen pro Geschichte bleiben erreichbar. [Google News zur Auswahl](https://support.google.com/googlenews/answer/9005749) · [Google News zur Rangfolge](https://support.google.com/news/publisher-center/answer/9606702) |
 | Threads | Empfehlungen und chronologischer Feed abonnierter Profile sind eigene Ansichten. | Chronologie und Empfehlungen bekommen getrennte Reiter. [Meta zur Einführung von Threads](https://about.fb.com/news/2023/07/introducing-threads-new-app-text-sharing/) |
 
-Die Tabelle stützt sich auf Produktdokumentation. Die erste mobile Stichprobe und der Vergleich mit echten Feeds stehen in [Benchmark zu Issue 72](benchmark-72.md). Mehrtägige Beobachtungen, ein direkter quantitativer Vergleich mit den Wettbewerbern und verlässliche Regionssignale fehlen noch.
+Die Tabelle stützt sich auf Produktdokumentation. Die frühere mobile Stichprobe vom 14. November 2026 (Issue 72) ist in der Git-Historie archiviert; aktuelle Vergleichsmessungen stehen in der [Audit-Baseline](../audit/BASELINE.md). Mehrtägige Beobachtungen, ein direkter quantitativer Vergleich mit den Wettbewerbern und verlässliche Regionssignale fehlen noch.
 
 ## Mehrtägige Messung
 

@@ -30,7 +30,6 @@ Struktur im Überblick: `src/` App-Code · `apps/website/` Produktwebsite · `fu
 ## Produkt und Personalisierung
 
 - [Inhaltsranking](product/content-ranking.md) – Auswahl, Ranking und Quellenvielfalt
-- [Benchmark zu Issue 72](product/benchmark-72.md) – mobile Stichprobe vom 14. November 2026
 - [Suchqualität](product/search-quality.md) – mehrsprachige Suche, Tippfehlertoleranz und Transliteration
 - [Einstellungen](product/settings-map.md) – Bestandsaufnahme, Gruppen, Suchindex und Migrationen
 - [Monetarisierung](product/monetarisierung.md) – Planung für ein späteres OpenNews Plus

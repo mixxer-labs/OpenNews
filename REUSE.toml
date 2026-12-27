@@ -42,7 +42,6 @@ path = [
   "apps/website/public/screenshots/**",
   "docs/store/assets/**",
   "docs/design/images/**",
-  "docs/product/benchmark-72/**",
   "src/assets/images/**",
   "native/android/widget/drawable-nodpi/*.jpg",
 ]
