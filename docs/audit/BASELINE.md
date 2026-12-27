@@ -65,3 +65,27 @@ Abgelegt unter `test-results/baseline-screenshots/` (gitignored):
 | **Reader Open / Summary** | 859 ms / 301 ms | **881 ms / 433 ms** (CLS 0, TBT 0 ms) | Gate: 1500 ms |
 | **Settings Open / Search** | 1003 ms / 49 ms | **1001 ms / 50 ms** (CLS 0, TBT 0 ms) | Gate: 1600 ms |
 | Sichtbare Storys bei `390×844` | 1 Story | **3+ Storys** (U1) | U1: ≥ 3 Storys |
+
+## Abschlussmessung nach Phase 6 (`0.5.0`)
+
+Gemessen nach Merge von C6 (`main` @ `90cf94a`) mit `NODE_ENV=production npm run build && node scripts/check-web-budget.mjs && node scripts/perf-audit.mjs --enforce --runs=3`:
+
+| Prüfung / Metrik | Baseline (`B0`, `0.4.1`) | Nach Phase 6 (`0.5.0`) | Ziel / Gate |
+| --- | --- | --- | --- |
+| `npm run lint` (`tsc` + `biome`) | 1 Warnung + 1 Deprecation-Hinweis | **0 Fehler, 0 Warnungen, 0 Deprecations** | 0 Warnungen |
+| `npm run lint:unused` | nicht vorhanden | **0 tote Exporte** (69 intern genutzt) | 0 tote Exporte |
+| `npm test` (Unit-Tests) | 489/489 (72 Dateien) | **571/571 (94 Dateien)** | grün |
+| `npm run test:components` (Vitest) | 87/87 (28 Dateien) | **93/93 (31 Dateien)** | grün |
+| `npm run test:e2e` (Playwright) | 35/35 (10 Dateien) | **47/47 (11 Dateien)** | grün |
+| Android-JUnit-Tests (`android-test-apk.yml`) | lokal nicht ausführbar | **31 Tests grün in GitHub CI** | grün |
+| **Initial JS** (`check-web-budget.mjs`) | 208,4 KiB gzip | **177,1 KiB gzip** (−31,3 KiB) | Q2: ≤ 180 KiB · Gate: 210 KiB |
+| **Initial JS** (`perf-audit.mjs`) | 208,3 KiB gzip (651,9 KiB raw) | **177,1 KiB gzip (565,6 KiB raw)** | Q2: ≤ 180 KiB |
+| **CSS** (`perf-audit.mjs`) | 21,0 KiB gzip | **21,6 KiB gzip** | ≤ 25 KiB gzip |
+| **Home FCP** (Median, 3 Läufe) | 1780 ms | **1668 ms** (−112 ms) | — |
+| **Home LCP** (Median, 3 Läufe) | 1888 ms | **1772 ms** (−116 ms) | Q2: < 2000 ms · Gate: 2800 ms |
+| **Home CLS** (Median, 3 Läufe) | 0,0143 | **0** | Q2: < 0,05 · Gate: 0,1 |
+| **Home TBT / INP** (Median, 3 Läufe) | 45 ms / 69 ms | **56 ms / 80 ms** | Gate: 600 ms / 250 ms |
+| **Reader Open / Summary** | 859 ms / 301 ms | **1376 ms / 111 ms** (CLS 0, TBT 0 ms, INP 111 ms) | Gate: 1500 ms |
+| **Settings Open / Search** | 1003 ms / 49 ms | **1078 ms / 61 ms** (CLS 0, TBT 0 ms, INP 61 ms) | Gate: 1600 ms |
+| Sichtbare Storys bei `390×844` | 1 Story | **3+ Storys** (U1) | U1: ≥ 3 Storys |
+| Build-Warnung `INEFFECTIVE_DYNAMIC_IMPORT` | `nativeFeed.ts` | **keine** | T1: keine |
