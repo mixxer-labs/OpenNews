@@ -93,8 +93,11 @@ export function ProfileView({
   onUpdateAIConfig,
   ttsConfig,
   onUpdateTTSConfig,
-  persistWebKeys = false,
-  onTogglePersistWebKeys,
+  hasWebVault = false,
+  webVaultSupported = false,
+  onSaveWebVault,
+  onUnlockWebVault,
+  onClearWebVault,
   allowDirectFetch = false,
   onAllowDirectFetch,
   androidAutoUsed = false,
@@ -127,8 +130,11 @@ export function ProfileView({
   onUpdateAIConfig?: (config: AIProviderConfig) => void;
   ttsConfig?: TTSProviderConfig;
   onUpdateTTSConfig?: (config: TTSProviderConfig) => void;
-  persistWebKeys?: boolean;
-  onTogglePersistWebKeys?: (persist: boolean) => void;
+  hasWebVault?: boolean;
+  webVaultSupported?: boolean;
+  onSaveWebVault?: (passphrase: string) => Promise<{ ok: boolean; error?: string }>;
+  onUnlockWebVault?: (passphrase: string) => Promise<{ ok: boolean; error?: string }>;
+  onClearWebVault?: () => void;
   allowDirectFetch?: boolean;
   onAllowDirectFetch?: (enabled: boolean) => void;
   androidAutoUsed?: boolean;
@@ -141,6 +147,9 @@ export function ProfileView({
   const [recommendedStatus, setRecommendedStatus] = useState('');
   const [settingsQuery, setSettingsQuery] = useState('');
   const [developerOpen, setDeveloperOpen] = useState(expandAdvanced);
+  const [vaultPassphrase, setVaultPassphrase] = useState('');
+  const [vaultStatus, setVaultStatus] = useState('');
+  const [vaultBusy, setVaultBusy] = useState(false);
   const devScrollTimerRef = useRef<number | undefined>(undefined);
 
   const isContentPage = page === 'content' || page === 'language' || page === 'feed';
@@ -416,28 +425,100 @@ export function ProfileView({
                     </div>
                   )}
 
-                  {!Capacitor.isNativePlatform() && onTogglePersistWebKeys && (
-                    <div className="flex items-start justify-between gap-4 border-t border-[var(--line)] pt-3">
+                  {!Capacitor.isNativePlatform() && webVaultSupported && (onSaveWebVault || onUnlockWebVault || onClearWebVault) && (
+                    <div className="space-y-2.5 border-t border-[var(--line)] pt-3">
                       <div className="space-y-1">
                         <p className="text-xs font-bold text-[var(--ink)]">{copy.webKeysPersistLabel}</p>
                         <p className="text-xs leading-relaxed text-[var(--muted)]">{copy.webKeysPersistHelp}</p>
-                        {!persistWebKeys && <p className="text-xs font-medium text-[var(--accent)]">{copy.webKeysSessionActive}</p>}
+                        <p className="text-xs font-medium text-[var(--accent)]">
+                          {hasWebVault ? copy.webVaultActive : copy.webKeysSessionActive}
+                        </p>
                       </div>
-                      <button
-                        type="button"
-                        role="switch"
-                        data-testid="developer-persist-web-keys-toggle"
-                        aria-checked={persistWebKeys}
-                        aria-label={copy.webKeysPersistLabel}
-                        onClick={() => onTogglePersistWebKeys(!persistWebKeys)}
-                        className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors ${
-                          persistWebKeys ? 'bg-amber-600 dark:bg-amber-500' : 'bg-[var(--control)] ring-1 ring-inset ring-[var(--line)]'
-                        }`}
-                      >
-                        <span className={`inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform ${
-                          persistWebKeys ? 'translate-x-6' : 'translate-x-1'
-                        }`} />
-                      </button>
+                      <input
+                        type="password"
+                        autoComplete="new-password"
+                        data-testid="developer-web-vault-passphrase"
+                        value={vaultPassphrase}
+                        onChange={e => setVaultPassphrase(e.target.value)}
+                        placeholder={copy.webVaultPassphrasePlaceholder}
+                        className="w-full min-h-[44px] rounded-2xl border border-[var(--line)] bg-[var(--panel)] px-3.5 text-sm text-[var(--ink)]"
+                      />
+                      <div className="flex flex-wrap gap-2">
+                        {onSaveWebVault && (
+                          <button
+                            type="button"
+                            disabled={vaultBusy}
+                            data-testid="developer-web-vault-save"
+                            onClick={async () => {
+                              setVaultBusy(true);
+                              setVaultStatus('');
+                              try {
+                                const res = await onSaveWebVault(vaultPassphrase);
+                                if (res.ok) {
+                                  setVaultPassphrase('');
+                                  setVaultStatus(copy.webVaultSaved);
+                                } else if (res.error === 'passphrase') {
+                                  setVaultStatus(copy.webVaultErrorPassphrase);
+                                } else if (res.error === 'empty') {
+                                  setVaultStatus(copy.webVaultErrorEmpty);
+                                } else {
+                                  setVaultStatus(copy.webVaultErrorStorage);
+                                }
+                              } finally {
+                                setVaultBusy(false);
+                              }
+                            }}
+                            className="min-h-[40px] rounded-xl bg-[var(--accent)] px-3.5 text-xs font-semibold text-white disabled:opacity-60"
+                          >
+                            {copy.webVaultSave}
+                          </button>
+                        )}
+                        {hasWebVault && onUnlockWebVault && (
+                          <button
+                            type="button"
+                            disabled={vaultBusy}
+                            data-testid="developer-web-vault-unlock"
+                            onClick={async () => {
+                              setVaultBusy(true);
+                              setVaultStatus('');
+                              try {
+                                const res = await onUnlockWebVault(vaultPassphrase);
+                                if (res.ok) {
+                                  setVaultPassphrase('');
+                                  setVaultStatus(copy.webVaultUnlocked);
+                                } else {
+                                  setVaultStatus(copy.webVaultErrorInvalid);
+                                }
+                              } finally {
+                                setVaultBusy(false);
+                              }
+                            }}
+                            className="min-h-[40px] rounded-xl border border-[var(--line)] bg-[var(--panel)] px-3.5 text-xs font-semibold text-[var(--ink)] disabled:opacity-60"
+                          >
+                            {copy.webVaultUnlock}
+                          </button>
+                        )}
+                        {hasWebVault && onClearWebVault && (
+                          <button
+                            type="button"
+                            disabled={vaultBusy}
+                            data-testid="developer-web-vault-clear"
+                            onClick={() => {
+                              onClearWebVault();
+                              setVaultPassphrase('');
+                              setVaultStatus(copy.webVaultCleared);
+                            }}
+                            className="min-h-[40px] rounded-xl border border-red-500/40 px-3.5 text-xs font-semibold text-red-600 dark:text-red-400 disabled:opacity-60"
+                          >
+                            {copy.webVaultClear}
+                          </button>
+                        )}
+                      </div>
+                      {vaultStatus && (
+                        <p role="status" aria-live="polite" className="text-xs font-medium text-[var(--muted)]">
+                          {vaultStatus}
+                        </p>
+                      )}
                     </div>
                   )}
 

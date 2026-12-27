@@ -82,12 +82,12 @@ Diese Referenz dokumentiert alle Funktionen, Verzeichnisse, Speicher-Schlüssel,
 
 | Schlüssel | Inhalt |
 | --- | --- |
-| `opennews_storage_schema` | Aktuelle Schema-Version (`5`) |
+| `opennews_storage_schema` | Aktuelle Schema-Version (`7`) |
 | `opennews_preferences` | Einheitliche Schriftgröße, Kompaktmodus, Medien ausblenden, nur frei lesbare Artikel (`hidePaywalled`), automatisches Offline-Nachladen, stummgeschaltete Quellen, Startseite, Aufbewahrung (Standard 14 Tage), Themen, Land/Region, Inhalts-Sprachen & gewünschte Formate |
 | `opennews_smart_feeds`, `opennews_bookmark_collections` | Eigene gespeicherte Filter-Ansichten (Smart-Feeds) sowie Lesezeichen-Ordner und Tags |
 | `opennews_fulltext_sources` | Explizite Opt-in-Liste der Quellen für Volltext-Extraktion |
 | `opennews_sources`, `opennews_profile` | Abonnierte Quellen, eigene Feeds, Reaktionen, Lesezeichen, lokale Themen-/Quellen-/Format-/Regionsgewichte & Öffnungszeitstempel |
-| `opennews_ai_config`, `opennews_tts_config` | Konfiguration für KI & TTS; API-Keys im Web in `sessionStorage` (Opt-in `opennews_persist_web_keys`), auf Android verschlüsselt in `SecureSecrets` |
+| `opennews_ai_config`, `opennews_tts_config` | Konfiguration für KI & TTS; API-Keys im Web nur in `sessionStorage` oder optional im verschlüsselten Tresor (`opennews_web_secret_vault_v1`, PBKDF2-SHA-256 + AES-GCM), auf Android verschlüsselt in `SecureSecrets` |
 | `opennews_cached_articles`, `opennews_saved_articles`, `opennews_read_articles` | Feed-Cache (max. 420), Offline-Kopien, Leseverlauf |
 | `opennews_notifications`, `opennews_feed_health` | Push-Regeln (`15`/`30`/`60` Min., Themenfilter), Feed-Status |
 | `opennews_daily_briefing`, `opennews_briefing_dismissed_date` | Tagesbriefing-Einstellungen und Tagesstempel, falls das Inline-Briefing für heute als erledigt markiert wurde |

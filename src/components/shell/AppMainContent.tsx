@@ -311,8 +311,11 @@ export function AppMainContent({
               onUpdateAIConfig={ai.updateAIConfig}
               ttsConfig={ai.ttsConfig}
               onUpdateTTSConfig={ai.updateTTSConfig}
-              persistWebKeys={ai.persistWebKeys}
-              onTogglePersistWebKeys={ai.togglePersistWebKeys}
+              hasWebVault={ai.hasWebVault}
+              webVaultSupported={ai.webVaultSupported}
+              onSaveWebVault={ai.saveWebVault}
+              onUnlockWebVault={ai.unlockWebVault}
+              onClearWebVault={ai.clearWebVault}
               androidAutoUsed={bridges.androidAutoUsed}
               backupControls={(
                 <Suspense fallback={null}>

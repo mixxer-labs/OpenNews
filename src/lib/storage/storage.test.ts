@@ -469,15 +469,20 @@ describe('storage, migrations, and backups', () => {
     localAlready.setItem(STORAGE_SCHEMA_KEY, String(STORAGE_SCHEMA_VERSION));
     assert.equal(runStorageMigrations(localAlready, null), STORAGE_SCHEMA_VERSION);
 
-    // persistOptIn = true keeps secret in localStorage web secret key
+    // v7 strips all plaintext web secrets from localStorage while keeping them in sessionStorage
     const { storage: localPersist } = createQuotaStorage(0);
     const { storage: sessionPersist } = createQuotaStorage(0);
     localPersist.setItem('opennews_persist_web_keys', 'true');
     localPersist.setItem('opennews_ai_config', JSON.stringify({ provider: 'openai', model: 'gpt-6-luna', apiKey: 'sk-persist' }));
+    localPersist.setItem('opennews_web_secret_tts_api_key', 'sk-tts-plain');
     localPersist.setItem('opennews_tts_config', '{broken-json');
     runStorageMigrations(localPersist, sessionPersist, { isNative: false });
-    assert.equal(localPersist.getItem('opennews_web_secret_ai_api_key'), 'sk-persist');
+    assert.equal(localPersist.getItem('opennews_persist_web_keys'), null);
+    assert.equal(localPersist.getItem('opennews_web_secret_ai_api_key'), null);
+    assert.equal(localPersist.getItem('opennews_web_secret_tts_api_key'), null);
+    assert.equal(JSON.parse(localPersist.getItem('opennews_ai_config') || '{}').apiKey, '');
     assert.equal(sessionPersist.getItem('opennews_web_secret_ai_api_key'), 'sk-persist');
+    assert.equal(sessionPersist.getItem('opennews_web_secret_tts_api_key'), 'sk-tts-plain');
 
     // isNative = true skips moving web secrets out of localStorage
     const { storage: localNative } = createQuotaStorage(0);

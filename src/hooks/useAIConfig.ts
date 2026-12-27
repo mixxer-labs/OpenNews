@@ -4,9 +4,12 @@ import { DEFAULT_AI_CONFIG, migrateAIConfig } from '../lib/ai/aiConfig';
 import { DEFAULT_TTS_CONFIG, migrateTTSConfig } from '../lib/audio/ttsConfig';
 import { getSecureSecret, removeSecureSecret, setSecureSecret } from '../lib/storage/secureSecrets';
 import {
-  isWebKeyPersistenceEnabled,
+  clearWebSecretVault,
+  hasWebSecretVault,
+  isWebVaultSupported,
   readWebSecret,
-  setWebKeyPersistence,
+  saveWebSecretVault,
+  unlockWebSecretVault,
   writeWebSecret,
 } from '../lib/storage/webSecretStorage';
 import type { AIProviderConfig, TTSProviderConfig } from '../types/news';
@@ -22,7 +25,8 @@ export function useAIConfig() {
   );
   const isAndroidPlatform = Capacitor.getPlatform() === 'android';
   const androidKeysHydratedRef = useRef(!isAndroidPlatform);
-  const [persistWebKeys, setPersistWebKeys] = useState<boolean>(() => isWebKeyPersistenceEnabled());
+  const [hasWebVault, setHasWebVault] = useState<boolean>(() => hasWebSecretVault());
+  const webVaultSupported = useMemo(() => !isAndroidPlatform && isWebVaultSupported(), [isAndroidPlatform]);
   const [secretStorageError, setSecretStorageError] = useState(false);
   const [webAIKey, setWebAIKey] = useState<string>(() => (isAndroidPlatform ? '' : readWebSecret('ai_api_key')));
   const [webTTSKey, setWebTTSKey] = useState<string>(() => (isAndroidPlatform ? '' : readWebSecret('tts_api_key')));
@@ -109,10 +113,10 @@ export function useAIConfig() {
       });
     } else {
       setWebAIKey(trimmedKey);
-      writeWebSecret('ai_api_key', trimmedKey, persistWebKeys);
+      writeWebSecret('ai_api_key', trimmedKey);
       setAiConfig({ ...next, apiKey: '' });
     }
-  }, [isAndroidPlatform, persistWebKeys, setAiConfig]);
+  }, [isAndroidPlatform, setAiConfig]);
 
   const applySyncedAIConfig = useCallback((next: Omit<AIProviderConfig, 'apiKey'>) => {
     setAiConfig({ ...next, apiKey: '' });
@@ -152,31 +156,51 @@ export function useAIConfig() {
       });
     } else {
       setWebTTSKey(trimmedKey);
-      writeWebSecret('tts_api_key', trimmedKey, persistWebKeys);
+      writeWebSecret('tts_api_key', trimmedKey);
       setStoredTTSConfig({ ...next, apiKey: '' });
     }
-  }, [isAndroidPlatform, persistWebKeys, setStoredTTSConfig]);
+  }, [isAndroidPlatform, setStoredTTSConfig]);
 
   const applySyncedTTSConfig = useCallback((next: Omit<TTSProviderConfig, 'apiKey'>) => {
     setStoredTTSConfig({ ...next, apiKey: '' });
   }, [setStoredTTSConfig]);
 
-  const togglePersistWebKeys = useCallback((persist: boolean) => {
-    setPersistWebKeys(persist);
-    setWebKeyPersistence(persist, { aiKey: webAIKey, ttsKey: webTTSKey });
-    setAiConfig(prev => ({ ...prev, apiKey: '' }));
-    setStoredTTSConfig(prev => ({ ...prev, apiKey: '' }));
+  const saveWebVault = useCallback(async (passphrase: string) => {
+    const result = await saveWebSecretVault(passphrase, { aiKey: webAIKey, ttsKey: webTTSKey });
+    if (result.ok) {
+      setHasWebVault(true);
+      setAiConfig(prev => ({ ...prev, apiKey: '' }));
+      setStoredTTSConfig(prev => ({ ...prev, apiKey: '' }));
+    }
+    return result;
   }, [webAIKey, webTTSKey, setAiConfig, setStoredTTSConfig]);
+
+  const unlockWebVault = useCallback(async (passphrase: string) => {
+    const result = await unlockWebSecretVault(passphrase);
+    if (result.ok && result.secrets) {
+      setWebAIKey(result.secrets.aiKey);
+      setWebTTSKey(result.secrets.ttsKey);
+    }
+    return result;
+  }, []);
+
+  const clearWebVault = useCallback(() => {
+    clearWebSecretVault();
+    setHasWebVault(false);
+  }, []);
 
   return {
     aiConfig,
     ttsConfig,
-    persistWebKeys,
+    hasWebVault,
+    webVaultSupported,
     secretStorageError,
     updateAIConfig,
     updateTTSConfig,
     applySyncedAIConfig,
     applySyncedTTSConfig,
-    togglePersistWebKeys,
+    saveWebVault,
+    unlockWebVault,
+    clearWebVault,
   };
 }
