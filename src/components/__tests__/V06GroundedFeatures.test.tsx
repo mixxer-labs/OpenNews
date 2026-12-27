@@ -117,4 +117,60 @@ describe('v0.6.0 grounded AI UI features', () => {
     fireEvent.click(screen.getByTestId('explain-term-submit'));
     expect(screen.getByTestId('explain-term-result').textContent).toBe('Im Text nicht erklärt');
   });
+
+  it('unlocks Questions tab and local context without any API key or Gemini Nano', async () => {
+    const article = baseArticle(
+      'art-local',
+      'Tagesschau',
+      'Solaranlage am Bahnhof',
+      '2026-12-27T10:00:00Z',
+      'Seit 2024 speist die neue Solaranlage jährlich 450 Megawattstunden ins Netz ein.',
+    );
+    const onLoadContext = vi.fn();
+    render(
+      <I18nProvider lang="de">
+        <ReaderSummaryDialog
+          dialogRef={createRef<HTMLDialogElement>()}
+          article={article}
+          originalParagraphs={article.paragraphs}
+          perspectiveArticles={[article]}
+          aiConfig={{ ...DEFAULT_AI_CONFIG, provider: 'device', apiKey: '' }}
+          aiLoading={false}
+          aiResult={null}
+          aiError={null}
+          hasBYOKKey={false}
+          deviceSummary={false}
+          style="highlights"
+          showSummary={true}
+          priorCoverage={[]}
+          contextBullets={null}
+          contextLoading={false}
+          contextError={false}
+          loadingFullText={false}
+          copy={getReaderCopy('de')}
+          onChangeStyle={vi.fn()}
+          onRunBYOK={vi.fn()}
+          onOpenAISettings={vi.fn()}
+          onLoadContext={onLoadContext}
+          onOpenArticle={vi.fn()}
+          onClose={vi.fn()}
+        />
+      </I18nProvider>,
+    );
+
+    // Local context button is available without cloud key
+    const ctxBtn = screen.getByTestId('reader-context-load');
+    expect(ctxBtn).toBeInTheDocument();
+    fireEvent.click(ctxBtn);
+    expect(onLoadContext).toHaveBeenCalledTimes(1);
+
+    // Questions tab is unlocked with explicit "Lokal (ohne KI)" badge
+    fireEvent.click(screen.getByRole('button', { name: 'Fragen', hidden: true }));
+    expect(screen.getByTestId('local-no-ai-badge')).toHaveTextContent('Lokal (ohne KI)');
+
+    const qInput = screen.getByTestId('article-question-input');
+    fireEvent.change(qInput, { target: { value: 'Wie viel Megawattstunden?' } });
+    fireEvent.click(screen.getByTestId('article-question-submit'));
+    expect((await screen.findAllByText(/450 Megawattstunden/)).length).toBeGreaterThanOrEqual(1);
+  });
 });

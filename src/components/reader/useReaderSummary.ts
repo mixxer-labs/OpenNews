@@ -116,7 +116,6 @@ export function useReaderSummary({
   };
 
   const handleLoadContext = async () => {
-    if (!hasBYOKKey) return;
     setContextLoading(true);
     setContextError(false);
     try {

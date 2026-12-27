@@ -155,7 +155,7 @@ export function ReaderSummaryDialog({
   const needsConsent = aiError === 'ai_consent_required';
 
   const showStylePicker = hasBYOKKey || (deviceSummary && Capacitor.getPlatform() !== 'android');
-  const showContext = showSummary && (priorCoverage.length > 0 || hasBYOKKey);
+  const showContext = showSummary && (priorCoverage.length > 0 || originalParagraphs.length > 0 || Boolean(article.summary));
   const showPerspectives = showSummary && perspectiveArticles.length >= 2;
   const showTranscript = showSummary && Boolean(article.transcript || article.audioUrl || article.videoUrl || article.youtubeId);
   const hasMoreAiTools = true;
@@ -316,28 +316,15 @@ export function ReaderSummaryDialog({
               </div>
             )}
           </>
-        ) : showSummary && (hasBYOKKey || deviceSummary) ? (
+        ) : showSummary ? (
           <ArticleQuestions
             article={{ ...article, paragraphs: originalParagraphs }}
             reports={perspectiveArticles}
             config={aiConfig}
             disabled={loadingFullText}
+            isLocalFallback={!hasBYOKKey}
           />
-        ) : (
-          <div className="space-y-3 rounded-2xl bg-[var(--panel-2)] p-4">
-            <p className="text-xs leading-relaxed text-[var(--muted)]">
-              {copy.summaryAiKeyNotice}
-            </p>
-            <button
-              type="button"
-              onClick={onOpenAISettings}
-              className="primary-action min-h-[44px] px-4 py-2 text-xs"
-            >
-              <Settings className="h-3.5 w-3.5" aria-hidden="true" />
-              {t('readerConnectAI')}
-            </button>
-          </div>
-        )}
+        ) : null}
 
         {/* Bundled menu for all remaining Reader AI tools */}
         {hasMoreAiTools && (
@@ -372,27 +359,26 @@ export function ReaderSummaryDialog({
                     <span>{t('readerContextTitle')}</span>
                   </div>
 
-                  {hasBYOKKey && (
-                    <div className="space-y-2">
-                      {!contextBullets && (
-                        <button
-                          type="button"
-                          className="choice-pill inline-flex items-center gap-1.5 text-xs"
-                          disabled={contextLoading || loadingFullText}
-                          onClick={onLoadContext}
-                        >
-                          {contextLoading && <Loader2 size={13} className="animate-spin" aria-hidden="true" />}
-                          {t('readerContextLoad')}
-                        </button>
-                      )}
-                      {contextError && <p className="text-xs text-rose-700 dark:text-rose-400">{t('retry')}</p>}
-                      {contextBullets && (
-                        <ul className="space-y-1.5 pl-4 text-sm list-disc marker:text-[var(--accent)]">
-                          {contextBullets.map((item, idx) => <li key={idx}>{item}</li>)}
-                        </ul>
-                      )}
-                    </div>
-                  )}
+                  <div className="space-y-2">
+                    {!contextBullets && (
+                      <button
+                        type="button"
+                        data-testid="reader-context-load"
+                        className="choice-pill inline-flex items-center gap-1.5 text-xs"
+                        disabled={contextLoading || loadingFullText}
+                        onClick={onLoadContext}
+                      >
+                        {contextLoading && <Loader2 size={13} className="animate-spin" aria-hidden="true" />}
+                        {t('readerContextLoad')}
+                      </button>
+                    )}
+                    {contextError && <p className="text-xs text-rose-700 dark:text-rose-400">{t('retry')}</p>}
+                    {contextBullets && (
+                      <ul data-testid="reader-context-bullets" className="space-y-1.5 pl-4 text-sm list-disc marker:text-[var(--accent)]">
+                        {contextBullets.map((item, idx) => <li key={idx}>{item}</li>)}
+                      </ul>
+                    )}
+                  </div>
 
                   {priorCoverage.length > 0 && (
                     <div className="space-y-1.5">

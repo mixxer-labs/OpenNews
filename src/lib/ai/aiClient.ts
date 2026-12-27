@@ -1,5 +1,6 @@
 import { generateOnAndroidPrompt, localAIAvailable, promptWithChromeAI, summarizeOnAndroid, summarizeWithChromeAI } from './localAI';
 import { extractiveSummaryLabel, summarizeExtractive } from './extractiveSummary';
+import { answerArticleQuestionLocal, extractArticleContextLocal } from './localFallback';
 import { AI_OUTPUT_LANGUAGE_NAMES, getSummaryInstruction, resolveSummaryStyle, SUMMARY_STYLES } from './summaryStyles';
 import { withAIResult } from './aiCache';
 import { filterCitedStatements } from './storyCitations';
@@ -765,11 +766,15 @@ export function askArticleQuestion(
   config: AIProviderConfig,
   question: string,
   reports?: readonly NewsArticle[],
+  lang: AppLanguage = 'de',
 ) {
   if (!question.trim()) return Promise.reject(new AIError('ai_empty_question'));
   const clusterReports = reports && new Set(reports.map(r => r.sourceId)).size >= 2
     ? [article, ...reports.filter(r => r.id !== article.id)]
     : null;
+  if (!hasCloudAI(config) && config.provider !== 'device') {
+    return Promise.resolve(answerArticleQuestionLocal(article, question, clusterReports ?? undefined, lang));
+  }
   if (clusterReports) {
     const uniqueBySource = [...new Map(clusterReports.map(r => [r.sourceId, r])).values()].slice(0, 8);
     const allowedSources = uniqueBySource.map(r => r.sourceName);
@@ -787,6 +792,19 @@ export function askArticleQuestion(
       { question: question.trim().slice(0, 400), sources: excerpts },
     );
     return withAIResult(config, 'question', uniqueBySource.map(r => r.id), prompt, async () => {
+      if (config.provider === 'device') {
+        const rawDevice = Capacitor.getPlatform() === 'android'
+          ? await generateOnAndroidPrompt(prompt).catch(() => '')
+          : ((await promptWithChromeAI(prompt, lang)) ?? '');
+        if (!rawDevice.trim()) {
+          return answerArticleQuestionLocal(article, question, uniqueBySource, lang);
+        }
+        const parsed = parseArticleAnswer(rawDevice, combinedText);
+        if (parsed.answer === null) return parsed;
+        const filtered = filterCitedStatements(parsed.answer, allowedSources);
+        if (!filtered.text) return { answer: null, quote: null };
+        return { answer: filtered.text, quote: parsed.quote };
+      }
       const parsed = parseArticleAnswer(await requestAI(config, prompt, true), combinedText);
       if (parsed.answer === null) return parsed;
       const filtered = filterCitedStatements(parsed.answer, allowedSources);
@@ -796,13 +814,16 @@ export function askArticleQuestion(
   }
   const { prompt, text } = buildArticleQuestionPrompt(article, question);
   return withAIResult(config, 'question', [article.id], prompt, async () => {
-    const raw = config.provider === 'device'
-      ? (Capacitor.getPlatform() === 'android'
-        ? await generateOnAndroidPrompt(prompt)
-        : (await promptWithChromeAI(prompt, 'de')) ?? '')
-      : await requestAI(config, prompt, true);
-    if (!raw.trim()) throw new AIError('ai_device_unavailable');
-    return parseArticleAnswer(raw, text);
+    if (config.provider === 'device') {
+      const raw = Capacitor.getPlatform() === 'android'
+        ? await generateOnAndroidPrompt(prompt).catch(() => '')
+        : ((await promptWithChromeAI(prompt, lang)) ?? '');
+      if (!raw.trim()) {
+        return answerArticleQuestionLocal(article, question, undefined, lang);
+      }
+      return parseArticleAnswer(raw, text);
+    }
+    return parseArticleAnswer(await requestAI(config, prompt, true), text);
   });
 }
 
@@ -834,6 +855,9 @@ export function createArticleContext(
   config: AIProviderConfig,
   lang: AppLanguage = 'de',
 ): Promise<string[]> {
+  if (!hasCloudAI(config) || config.provider === 'device') {
+    return Promise.resolve(extractArticleContextLocal(article, lang, 4));
+  }
   const targetLang = AI_OUTPUT_LANGUAGE_NAMES[lang] ?? 'Deutsch';
   const body = (article.paragraphs.join('\n\n') || article.summary).slice(0, 7000);
   const prompt = buildGroundedPrompt(
@@ -873,6 +897,9 @@ export function summarizeMediaTranscript(
   config: AIProviderConfig,
   lang: AppLanguage = 'de',
 ) {
+  if (!hasCloudAI(config) || config.provider === 'device') {
+    return Promise.resolve(summarizeExtractive(text, lang, 4));
+  }
   const targetLang = AI_OUTPUT_LANGUAGE_NAMES[lang] ?? 'Deutsch';
   const prompt = buildGroundedPrompt(
     `Summarize the spoken content of the transcript neutrally in ${targetLang} in up to four short bullet points. ` +
