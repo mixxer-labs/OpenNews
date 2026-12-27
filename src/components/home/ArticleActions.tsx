@@ -14,6 +14,7 @@ export interface CardActionsProps {
   inQueue?: boolean;
   isRead?: boolean;
   isOfflineReady?: boolean;
+  publisherCount?: number;
   rankingReason?: string;
   readingProgress?: number;
   onOpen: (article: NewsArticle) => void;

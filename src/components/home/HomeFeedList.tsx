@@ -4,6 +4,7 @@ import type { NewsArticle, PersonalizationProfile } from '../../types/news';
 import type { HomeStory } from '../../lib/feeds/newsFeed';
 import type { ReadingProgressEntry } from '../../lib/reader/readerExtras';
 import { isLikelyPaywalledArticle } from '../../lib/api/publisherPolicy';
+import { countDistinctPublishers } from '../../lib/stories/storyIdentity';
 import { useI18n } from '../../lib/i18n/i18n';
 import type { HomeTopicFilter } from './HomeTopicRail';
 import { ArticleImage } from './ArticleImage';
@@ -144,6 +145,7 @@ export function HomeFeedList({
       inQueue: queueSet.has(article.id),
       isRead: isStoryRead(story),
       isOfflineReady: offlineLinks?.has(article.link),
+      publisherCount: countDistinctPublishers(story.reports),
       rankingReason: explainStory(story),
       readingProgress: readingProgress[article.id]?.ratio,
       onOpen: onOpenArticle,

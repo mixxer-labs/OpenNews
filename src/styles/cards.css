@@ -194,7 +194,7 @@
 [data-density="compact"] .article-card .article-summary { display: none; }
 [data-density="compact"] .article-card-lead { border-radius: 16px; }
 [data-density="magazine"] .article-card .article-thumbnail { max-height: 26rem; }
-[data-density="magazine"] .article-card .article-summary { -webkit-line-clamp: 4; line-clamp: 4; }
+[data-density="magazine"] .article-card .article-summary { display: -webkit-box; -webkit-line-clamp: 4; line-clamp: 4; }
 
 /* ── Swipe-to-Dismiss ("Weniger davon") ── */
 .swipe-card-shell {

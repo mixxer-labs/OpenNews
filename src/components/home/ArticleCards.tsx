@@ -22,8 +22,19 @@ export const CATEGORY_TEXT_STYLES: Record<string, string> = {
   sport: 'text-orange-700 dark:text-orange-400',
 };
 
-export const HeadlineArticleCard: React.FC<CardActionsProps & { lead?: boolean; leadIndex?: string }> = React.memo(function HeadlineArticleCard({ article, lead = false, leadIndex, isRead = false, isOfflineReady = false, rankingReason, readingProgress, onOpen, ...actions }) {
-  const { t, categoryLabel, formatRelative } = useI18n();
+import type { AppLanguage } from '../../types/news';
+
+const PUBLISHER_COUNT_LABELS: Record<AppLanguage, (count: number) => string> = {
+  de: count => `${count} Verlage`,
+  en: count => `${count} publishers`,
+  fr: count => `${count} éditeurs`,
+  es: count => `${count} medios`,
+  it: count => `${count} editori`,
+  pt: count => `${count} editores`,
+};
+
+export const HeadlineArticleCard: React.FC<CardActionsProps & { lead?: boolean; leadIndex?: string }> = React.memo(function HeadlineArticleCard({ article, lead = false, leadIndex, isRead = false, isOfflineReady = false, publisherCount = 1, rankingReason, readingProgress, onOpen, ...actions }) {
+  const { lang, t, categoryLabel, formatRelative } = useI18n();
   const Heading = lead ? 'h2' : 'h3';
   const hasVideo = Boolean(article.videoUrl || article.youtubeId);
   const paywalled = React.useMemo(() => isLikelyPaywalledArticle(article), [article]);
@@ -105,7 +116,7 @@ export const HeadlineArticleCard: React.FC<CardActionsProps & { lead?: boolean; 
               {clickbait.clarifiedLead}
             </p>
           ) : article.summary && (
-            <p className={`article-summary mt-1.5 max-w-[65ch] text-[var(--muted)] sm:mt-2 ${lead ? 'line-clamp-2 text-[13.5px] leading-[1.45] sm:line-clamp-3 sm:text-[15px] sm:leading-[1.55]' : 'line-clamp-3 text-[13.5px] leading-[1.5] sm:text-[14.5px]'}`}>
+            <p className={`article-summary mt-1.5 max-w-[65ch] text-[var(--muted)] sm:mt-2 ${rankingReason ? 'hidden magazine-only-summary' : ''} ${lead ? 'line-clamp-2 text-[13.5px] leading-[1.45] sm:line-clamp-3 sm:text-[15px] sm:leading-[1.55]' : 'line-clamp-2 text-[13.5px] leading-[1.5] sm:text-[14.5px]'}`}>
               {article.summary}
             </p>
           )}
@@ -118,6 +129,14 @@ export const HeadlineArticleCard: React.FC<CardActionsProps & { lead?: boolean; 
             size="h-4 w-4 shrink-0 rounded-[4px] text-[7px]"
           />
           <span className="font-semibold text-[var(--ink)]">{article.sourceName}</span>
+          {publisherCount > 1 && (
+            <>
+              <span aria-hidden="true">·</span>
+              <span data-testid="publisher-count" className="shrink-0 whitespace-nowrap font-semibold text-[var(--ink)]">
+                {(PUBLISHER_COUNT_LABELS[lang] ?? PUBLISHER_COUNT_LABELS.de)(publisherCount)}
+              </span>
+            </>
+          )}
           <span aria-hidden="true">·</span>
           <span className="shrink-0 whitespace-nowrap">{formatRelative(article.publishedAt)}</span>
           {article.readingTimeMin > 0 && (
@@ -167,12 +186,13 @@ export const CompactArticleCard: React.FC<CardActionsProps> = React.memo(({
   article,
   isRead = false,
   isOfflineReady = false,
+  publisherCount = 1,
   rankingReason,
   readingProgress,
   onOpen,
   ...actions
 }) => {
-  const { t, categoryLabel, formatRelative } = useI18n();
+  const { lang, t, categoryLabel, formatRelative } = useI18n();
   const paywalled = React.useMemo(() => isLikelyPaywalledArticle(article), [article]);
   const categoryColor = article.isBreaking
     ? 'text-rose-700 dark:text-rose-400'
@@ -240,6 +260,14 @@ export const CompactArticleCard: React.FC<CardActionsProps> = React.memo(({
           <span className="truncate max-w-[140px] font-medium text-[var(--ink)]/90">
             {article.sourceName}
           </span>
+          {publisherCount > 1 && (
+            <>
+              <span aria-hidden="true">·</span>
+              <span data-testid="publisher-count" className="shrink-0 whitespace-nowrap font-semibold text-[var(--ink)]">
+                {(PUBLISHER_COUNT_LABELS[lang] ?? PUBLISHER_COUNT_LABELS.de)(publisherCount)}
+              </span>
+            </>
+          )}
           <span aria-hidden="true">·</span>
           <span className="shrink-0 whitespace-nowrap">{formatRelative(article.publishedAt)}</span>
           {article.readingTimeMin > 0 && (
