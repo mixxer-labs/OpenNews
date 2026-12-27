@@ -105,7 +105,7 @@ export const HeadlineArticleCard: React.FC<CardActionsProps & { lead?: boolean; 
               {clickbait.clarifiedLead}
             </p>
           ) : article.summary && (
-            <p className={`mt-1.5 max-w-[65ch] text-[var(--muted)] sm:mt-2 ${lead ? 'line-clamp-2 text-[13.5px] leading-[1.45] sm:line-clamp-3 sm:text-[15px] sm:leading-[1.55]' : 'line-clamp-3 text-[13.5px] leading-[1.5] sm:text-[14.5px]'}`}>
+            <p className={`article-summary mt-1.5 max-w-[65ch] text-[var(--muted)] sm:mt-2 ${lead ? 'line-clamp-2 text-[13.5px] leading-[1.45] sm:line-clamp-3 sm:text-[15px] sm:leading-[1.55]' : 'line-clamp-3 text-[13.5px] leading-[1.5] sm:text-[14.5px]'}`}>
               {article.summary}
             </p>
           )}

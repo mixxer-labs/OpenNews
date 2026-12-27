@@ -3,7 +3,7 @@ import { ArrowDown, LoaderCircle } from 'lucide-react';
 import type { NewsArticle, NewsCategory, NewsSource, PersonalizationProfile } from '../../types/news';
 import type { HomeStory } from '../../lib/feeds/newsFeed';
 import type { UserRegion } from '../../lib/i18n/regionFormat';
-import type { CalmModePreferences, HomeTab } from '../../lib/storage/preferences';
+import type { CalmModePreferences, FeedDensity, HomeTab } from '../../lib/storage/preferences';
 import { selectHomeStarterPacks } from '../../lib/feeds/feedRefresh';
 import type { ReadingProgressEntry } from '../../lib/reader/readerExtras';
 import { STARTER_PACKS } from '../../lib/feeds/catalog';
@@ -70,6 +70,8 @@ interface HomeViewProps {
   hidePaywalled?: boolean;
   onToggleHidePaywalled?: () => void;
   calmMode?: CalmModePreferences;
+  feedDensity?: FeedDensity;
+  onChangeDensity?: (density: FeedDensity) => void;
 }
 
 export const HomeView: React.FC<HomeViewProps> = React.memo(function HomeView({
@@ -122,6 +124,8 @@ export const HomeView: React.FC<HomeViewProps> = React.memo(function HomeView({
   hidePaywalled = false,
   onToggleHidePaywalled,
   calmMode,
+  feedDensity = 'comfortable',
+  onChangeDensity,
 }: HomeViewProps) {
   const { lang, t } = useI18n();
   const [smartModalOpen, setSmartModalOpen] = useState(false);
@@ -201,6 +205,8 @@ export const HomeView: React.FC<HomeViewProps> = React.memo(function HomeView({
             offlinePackProgress={offlinePackProgress}
             onDownloadOfflinePack={onDownloadOfflinePack}
             onCancelOfflinePack={onCancelOfflinePack}
+            feedDensity={feedDensity}
+            onChangeDensity={onChangeDensity}
             onRefresh={onRefresh}
           />
 

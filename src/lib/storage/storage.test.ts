@@ -17,6 +17,7 @@ import { runStorageMigrations } from './storageMigrations.ts';
 import {
   sanitizeAudioPositions,
   sanitizeNumberMap,
+  sanitizePreferences,
   sanitizeReadingProgress,
 } from './stateSanitizers.ts';
 import {
@@ -603,6 +604,20 @@ describe('storage, migrations, and backups', () => {
         updatedAt: 200,
       },
     });
+  });
+
+  it('migrates legacy compactMode to feedDensity and preserves explicit density values', () => {
+    const legacyCompact = sanitizePreferences({ compactMode: true });
+    assert.equal(legacyCompact?.feedDensity, 'compact');
+    assert.equal(legacyCompact?.compactMode, true);
+
+    const defaultComfortable = sanitizePreferences({ compactMode: false });
+    assert.equal(defaultComfortable?.feedDensity, 'comfortable');
+    assert.equal(defaultComfortable?.compactMode, false);
+
+    const magazine = sanitizePreferences({ compactMode: false, feedDensity: 'magazine' });
+    assert.equal(magazine?.feedDensity, 'magazine');
+    assert.equal(magazine?.compactMode, false);
   });
 });
 
