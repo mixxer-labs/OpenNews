@@ -34,4 +34,7 @@ export interface NewsArticle {
   youtubeId?: string;
   keywords: string[];
   isBreaking?: boolean;
+  fromPool?: boolean;
+  poolStoryId?: string;
+  isPaywalled?: boolean;
 }

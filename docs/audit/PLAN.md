@@ -140,7 +140,7 @@ Eine **für alle identische** öffentliche Datei mit Story-Clustern aus dem Kata
   - `.github/workflows/story-pool.yml`, Cron alle 30 Minuten, schreibt nur `pool.json` in den Branch `pool` (ein Commit, überschrieben). Minimale Rechte, gepinnte Actions.
   - `/api/pool` in `functions/api/[[path]].ts` und `server.ts` als Cache-Proxy. Android lädt direkt.
   - Datenschutzdoku ergänzen (Android → GitHub sieht IP). Hinweis in `OFFEN.md`: GitHub-Cron kann sich verzögern und wird bei längerer Repo-Inaktivität deaktiviert.
-- [ ] **S3 Client**
+- [x] **S3 Client**
   - `src/lib/stories/poolClient.ts`: `loadStoryPool(signal?: AbortSignal): Promise<StoryPool | null>`, ETag, letzter Stand offline, Schema-Validierung, `null` → heutiges Verhalten.
   - Eigene Feeds lokal mit Pool-Stories zusammenführen. Teaser und Bilder nur aus dem lokalen Feedabruf.
   - Flag `VITE_STORY_POOL` (Default an in Dev, in Produktion aus bis zur Rechtsprüfung, siehe `OFFEN.md`).
