@@ -18,16 +18,22 @@ import {
   RATE_LIMIT_FEED_FORCE,
   RATE_LIMIT_GENERAL,
   RATE_LIMIT_TTS,
-  type ApiResult,
   type ApiRuntimeDeps,
 } from './src/lib/api/index.ts';
+import { sendApiResult, serveStaticProduction } from './src/lib/api/serverHttp.ts';
+import {
+  isAllowedSyncOrigin,
+  isRfc1918Address,
+  lanSyncConnectSrc,
+  registerSyncRoutes,
+  sortLanAddresses,
+} from './src/lib/api/serverSync.ts';
 import {
   createArticleExtractRunner,
   type ArticleExtractLimits,
 } from './src/lib/reader/articleExtractPool.ts';
 import { hasPaywallMarkup, hasRobotsNoArchiveOrNoAi } from './src/lib/api/publisherPolicy.ts';
 import { SyncHostStore } from './src/lib/api/syncHostStore.ts';
-import { SYNC_MAX_DOCUMENT_BYTES } from './src/lib/storage/deviceSync.ts';
 import { networkInterfaces } from 'node:os';
 import fs from 'node:fs';
 import http from 'node:http';
@@ -35,12 +41,10 @@ import { isIP } from 'node:net';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildVersionPayload, readAppVersion, readGitShortSha } from './scripts/lib/appVersion.mjs';
-import { promisify } from 'node:util';
-import { brotliCompress, constants as zlibConstants, gzip } from 'node:zlib';
 import { createServer as createViteServer } from 'vite';
 
-const gzipAsync = promisify(gzip);
-const brotliAsync = promisify(brotliCompress);
+export { isAllowedSyncOrigin, isRfc1918Address, lanSyncConnectSrc, sortLanAddresses };
+
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT || 3000);
 
@@ -62,121 +66,6 @@ export interface ServerAppOptions {
   syncHostStore?: SyncHostStore;
   /** Test seam: override LAN address discovery (defaults to `os.networkInterfaces`). */
   lanAddressesProvider?: () => string[];
-}
-
-async function sendJson(
-  req: express.Request,
-  res: express.Response,
-  payload: unknown,
-  status = 200,
-  extraHeaders?: Record<string, string>,
-) {
-  res.setHeader('X-Content-Type-Options', 'nosniff');
-  if (extraHeaders) {
-    for (const [k, v] of Object.entries(extraHeaders)) {
-      res.setHeader(k, v);
-    }
-  }
-  const body = JSON.stringify(payload);
-  const acceptEncoding = req.get('accept-encoding') || '';
-  if (status === 200 && body.length >= 1024 && /\bgzip\b/i.test(acceptEncoding)) {
-    const compressed = await gzipAsync(Buffer.from(body, 'utf8'), { level: 5 });
-    res
-      .status(status)
-      .setHeader('Content-Type', 'application/json; charset=utf-8')
-      .setHeader('Content-Encoding', 'gzip')
-      .setHeader('Vary', 'Accept-Encoding')
-      .send(compressed);
-    return;
-  }
-  res.status(status).setHeader('Content-Type', 'application/json; charset=utf-8').send(body);
-}
-
-async function sendApiResult(req: express.Request, res: express.Response, result: ApiResult) {
-  if (result.headers) {
-    for (const [k, v] of Object.entries(result.headers)) {
-      res.setHeader(k, v);
-    }
-  }
-  if (result.kind === 'empty') {
-    res.sendStatus(result.status);
-    return;
-  }
-  if (result.kind === 'text') {
-    res.setHeader('X-Content-Type-Options', 'nosniff');
-    res.status(result.status).type('text/plain').send(String(result.body ?? ''));
-    return;
-  }
-  if (result.kind === 'bytes') {
-    res.setHeader('X-Content-Type-Options', 'nosniff');
-    const bytes = result.body instanceof Uint8Array ? result.body : new Uint8Array(0);
-    res.status(result.status).send(Buffer.from(bytes));
-    return;
-  }
-  await sendJson(req, res, result.body, result.status);
-}
-
-function isRfc1918Host(host: string): boolean {
-  const parts = host.split('.');
-  if (parts.length !== 4 || parts.some(part => !/^\d{1,3}$/.test(part))) return false;
-  const [first, second] = parts.map(Number);
-  if (parts.some(part => Number(part) > 255)) return false;
-  return first === 10 || (first === 172 && second >= 16 && second <= 31) || (first === 192 && second === 168);
-}
-
-/**
- * Origins allowed to call `/api/sync/document` cross-origin: localhost /
- * loopback (incl. the Capacitor `https://localhost` origin) and plain-HTTP
- * RFC1918 LAN peers. HTTPS origins outside the LAN are never allowed.
- */
-export function isAllowedSyncOrigin(origin: string | undefined): boolean {
-  if (!origin) return false;
-  let url: URL;
-  try {
-    url = new URL(origin);
-  } catch {
-    return false;
-  }
-  const host = url.hostname.toLowerCase();
-  if (host === 'localhost' || host === '127.0.0.1' || host === '::1') return true;
-  if (url.protocol !== 'http:') return false;
-  return isRfc1918Host(host);
-}
-
-/** True for RFC1918 IPv4 addresses (10.*, 172.16-31.*, 192.168.*). */
-export function isRfc1918Address(address: string): boolean {
-  return isRfc1918Host(address);
-}
-
-/** RFC1918 addresses first, original order preserved within each group, so
- *  peer devices pick a LAN address before VPN/Docker/CGNAT candidates. */
-export function sortLanAddresses(addresses: string[]): string[] {
-  return [
-    ...addresses.filter(isRfc1918Address),
-    ...addresses.filter(address => !isRfc1918Address(address)),
-  ];
-}
-
-/** `http://<RFC1918-address>:<port>` entries for CSP `connect-src`, so peer
- *  devices on the LAN can reach the sync document. Non-RFC1918 addresses
- *  (public, VPN, CGNAT) are never added. */
-export function lanSyncConnectSrc(addresses: string[], port: number): string[] {
-  const seen = new Set<string>();
-  const entries: string[] = [];
-  for (const address of addresses) {
-    if (!isRfc1918Address(address) || seen.has(address)) continue;
-    seen.add(address);
-    entries.push(`http://${address}:${port}`);
-  }
-  return entries;
-}
-
-function setSyncCorsHeaders(res: express.Response, origin: string): void {
-  res.setHeader('Access-Control-Allow-Origin', origin);
-  res.setHeader('Access-Control-Allow-Methods', 'GET, PUT, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Authorization, Content-Type');
-  res.setHeader('Access-Control-Allow-Private-Network', 'true');
-  res.setHeader('Vary', 'Origin');
 }
 
 export function createApp(options: ServerAppOptions = {}) {
@@ -212,10 +101,6 @@ export function createApp(options: ServerAppOptions = {}) {
   }
 
   const isProd = process.env.NODE_ENV === 'production';
-  // CSP stays disabled in dev so Vite's inline preamble/module scripts can run;
-  // in production strict Helmet CSP is attached before both `/api/*` and static
-  // serving. `connect-src` gains the RFC1918 LAN sync hosts only while sync
-  // hosting is enabled, via a per-request directive function.
   app.use(helmet({
     contentSecurityPolicy: isProd
       ? {
@@ -247,14 +132,11 @@ export function createApp(options: ServerAppOptions = {}) {
     referrerPolicy: { policy: 'no-referrer' },
   }));
   app.use((_req, res, next) => {
-    // camera=(self) erlaubt nur der eigenen Seite das Scannen von Sync-QR-Codes (Issue #273)
     res.setHeader('Permissions-Policy', 'camera=(self), microphone=(), geolocation=(), interest-cohort=()');
     next();
   });
 
   app.use('/api', (req, res, next) => {
-    // Nur /api/sync/document wird per Bearer-Token von einem anderen Gerät im LAN aufgerufen;
-    // /api/sync/enable und /api/sync/disable bleiben durch checkApiOrigin (Same-Origin) geschützt.
     if (req.path === '/sync/document') {
       next();
       return;
@@ -273,9 +155,6 @@ export function createApp(options: ServerAppOptions = {}) {
     next();
   });
 
-  // Use Express's resolved req.ip (direct socket address unless OPENNEWS_TRUST_PROXY is configured)
-  // with ipKeyGenerator for IPv6 subnet normalization, and silence forwarded-header ValidationErrors
-  // when running behind platform reverse proxies that attach X-Forwarded-For and RFC 7239 Forwarded.
   const rateLimitKeyGenerator = (req: express.Request): string =>
     ipKeyGenerator(req.ip || req.socket.remoteAddress || '127.0.0.1');
   const rateLimitValidate = {
@@ -327,91 +206,7 @@ export function createApp(options: ServerAppOptions = {}) {
     }));
   }
 
-  // --- Geräte-Abgleich ohne Cloud (Issue #273) -----------------------------------
-  // Nur aktiv, wenn der Nutzer es einschaltet (Token wird per QR-Code geteilt).
-  // Das Dokument bleibt auf diesem Gerät (nur RAM) und wird nie an Dritte weitergegeben.
-  app.post('/api/sync/enable', express.json({ limit: '16kb' }), (req, res) => {
-    const token = (req.body as { token?: unknown } | undefined)?.token;
-    if (typeof token !== 'string' || !syncHostStore.enable(token)) {
-      res.setHeader('X-Content-Type-Options', 'nosniff');
-      res.status(400).json({ error: 'Ungültiger Sync-Token.' });
-      return;
-    }
-    const lanAddresses = sortLanAddresses(lanAddressesProvider());
-    res.setHeader('Cache-Control', 'no-store');
-    res.json({ ok: true, lanAddresses, port: PORT });
-  });
-
-  app.post('/api/sync/disable', express.json({ limit: '16kb' }), (req, res) => {
-    const token = (req.body as { token?: unknown } | undefined)?.token;
-    if (typeof token !== 'string' || !syncHostStore.disable(token)) {
-      res.setHeader('Cache-Control', 'no-store');
-      res.status(403).json({ error: 'Sync war nicht aktiv oder Token falsch.' });
-      return;
-    }
-    res.setHeader('Cache-Control', 'no-store');
-    res.json({ ok: true });
-  });
-
-  // CORS for the LAN sync document: browsers preflight Authorization-bearing
-  // GET/PUT requests from peer devices, which previously hit the 404
-  // fallback. Only localhost / loopback and RFC1918 HTTP origins pass.
-  app.use('/api/sync/document', (req, res, next) => {
-    const origin = req.headers.origin;
-    if (req.method === 'OPTIONS') {
-      if (!isAllowedSyncOrigin(origin)) {
-        res.status(403).json({ error: 'Origin nicht erlaubt.' });
-        return;
-      }
-      setSyncCorsHeaders(res, origin as string);
-      res.setHeader('Access-Control-Max-Age', '600');
-      res.status(204).end();
-      return;
-    }
-    if (isAllowedSyncOrigin(origin)) setSyncCorsHeaders(res, origin as string);
-    next();
-  });
-
-  app.get('/api/sync/document', (req, res) => {
-    res.setHeader('Cache-Control', 'no-store');
-    res.setHeader('X-Content-Type-Options', 'nosniff');
-    if (!syncHostStore.isEnabled()) {
-      res.status(503).json({ error: 'Sync-Ziel ist auf diesem Gerät nicht eingeschaltet.' });
-      return;
-    }
-    if (!syncHostStore.authorized(req.headers.authorization)) {
-      res.status(401).json({ error: 'Nicht berechtigt.' });
-      return;
-    }
-    res.json(syncHostStore.getDocument() ?? { empty: true });
-  });
-
-  app.put(
-    '/api/sync/document',
-    express.json({ limit: `${SYNC_MAX_DOCUMENT_BYTES}b` }),
-    (req, res) => {
-      res.setHeader('Cache-Control', 'no-store');
-      res.setHeader('X-Content-Type-Options', 'nosniff');
-      if (!syncHostStore.isEnabled()) {
-        res.status(503).json({ error: 'Sync-Ziel ist auf diesem Gerät nicht eingeschaltet.' });
-        return;
-      }
-      if (!syncHostStore.authorized(req.headers.authorization)) {
-        res.status(401).json({ error: 'Nicht berechtigt.' });
-        return;
-      }
-      if (!req.body || typeof req.body !== 'object' || Array.isArray(req.body)) {
-        res.status(400).json({ error: 'Ungültiges Sync-Dokument.' });
-        return;
-      }
-      const ok = syncHostStore.putDocument(JSON.stringify(req.body));
-      if (!ok) {
-        res.status(400).json({ error: 'Ungültiges oder zu großes Sync-Dokument.' });
-        return;
-      }
-      res.json({ ok: true });
-    },
-  );
+  registerSyncRoutes(app, { syncHostStore, lanAddressesProvider, port: PORT });
 
   app.use(express.json({ limit: '128kb' }));
   app.use((err: unknown, _req: express.Request, res: express.Response, next: express.NextFunction) => {
@@ -649,157 +444,7 @@ export async function start() {
     });
     app.use(vite.middlewares);
   } else {
-    const distPath = path.resolve(__dirname, 'dist');
-    const MIME_BY_EXT: Record<string, string> = {
-      '.js': 'application/javascript; charset=utf-8',
-      '.mjs': 'application/javascript; charset=utf-8',
-      '.css': 'text/css; charset=utf-8',
-      '.html': 'text/html; charset=utf-8',
-      '.svg': 'image/svg+xml; charset=utf-8',
-      '.json': 'application/json; charset=utf-8',
-      '.webmanifest': 'application/manifest+json; charset=utf-8',
-      '.txt': 'text/plain; charset=utf-8',
-      '.xml': 'application/xml; charset=utf-8',
-    };
-    const compressedCache = new Map<string, { mtimeMs: number; data: Buffer }>();
-    const MAX_COMPRESSED_CACHE = 120;
-
-    const cacheControlForPath = (urlPath: string): string => {
-      if (urlPath.startsWith('/assets/')) {
-        return 'public, max-age=31536000, immutable';
-      }
-      if (
-        urlPath === '/'
-        || urlPath === '/index.html'
-        || urlPath === '/sw.js'
-        || urlPath === '/manifest.webmanifest'
-        || urlPath === '/version.json'
-      ) {
-        return 'no-cache';
-      }
-      return 'public, max-age=3600';
-    };
-
-    const serveCompressedFile = async (
-      req: express.Request,
-      res: express.Response,
-      resolvedFile: string,
-      urlPath: string,
-    ): Promise<boolean> => {
-      const ext = path.extname(resolvedFile).toLowerCase();
-      const contentType = MIME_BY_EXT[ext];
-      if (!contentType) return false;
-      const acceptEncoding = req.get('accept-encoding') || '';
-      const encoding = /\bbr\b/i.test(acceptEncoding)
-        ? 'br'
-        : /\bgzip\b/i.test(acceptEncoding)
-          ? 'gzip'
-          : null;
-      if (!encoding) return false;
-
-      let stat: fs.Stats;
-      try {
-        stat = await fs.promises.stat(resolvedFile);
-      } catch {
-        return false;
-      }
-      if (!stat.isFile() || stat.size < 512 || stat.size > 2 * 1024 * 1024) return false;
-
-      const cacheKey = `${resolvedFile}|${encoding}`;
-      let entry = compressedCache.get(cacheKey);
-      if (!entry || entry.mtimeMs !== stat.mtimeMs) {
-        const raw = await fs.promises.readFile(resolvedFile);
-        const compressed = encoding === 'br'
-          ? await brotliAsync(raw, {
-              params: { [zlibConstants.BROTLI_PARAM_QUALITY]: 5 },
-            })
-          : await gzipAsync(raw, { level: 6 });
-        if (compressedCache.has(cacheKey)) compressedCache.delete(cacheKey);
-        entry = { mtimeMs: stat.mtimeMs, data: compressed };
-        compressedCache.set(cacheKey, entry);
-        while (compressedCache.size > MAX_COMPRESSED_CACHE) {
-          const oldest = compressedCache.keys().next().value;
-          if (oldest === undefined) break;
-          compressedCache.delete(oldest);
-        }
-      }
-
-      res.setHeader('Content-Type', contentType);
-      res.setHeader('Content-Encoding', encoding);
-      res.setHeader('Vary', 'Accept-Encoding');
-      res.setHeader('X-Content-Type-Options', 'nosniff');
-      res.setHeader('Cache-Control', cacheControlForPath(urlPath));
-      if (req.method === 'HEAD') {
-        res.setHeader('Content-Length', String(entry.data.length));
-        res.status(200).end();
-      } else {
-        res.status(200).send(entry.data);
-      }
-      return true;
-    };
-
-    app.use((req, res, next) => {
-      if (req.method !== 'GET' && req.method !== 'HEAD') {
-        next();
-        return;
-      }
-      if (req.path === '/api' || req.path.startsWith('/api/')) {
-        next();
-        return;
-      }
-      let decodedPath: string;
-      try {
-        decodedPath = decodeURIComponent(req.path);
-      } catch {
-        next();
-        return;
-      }
-      const relative = decodedPath === '/' ? 'index.html' : decodedPath.replace(/^\/+/, '');
-      const candidate = path.resolve(distPath, relative);
-      if (candidate !== distPath && !candidate.startsWith(`${distPath}${path.sep}`)) {
-        next();
-        return;
-      }
-      void serveCompressedFile(req, res, candidate, decodedPath).then(
-        (served) => {
-          if (!served) next();
-        },
-        () => next(),
-      );
-    });
-
-    app.use(express.static(distPath, {
-      setHeaders: (res, filePath) => {
-        const rel = `/${path.relative(distPath, filePath).replaceAll(path.sep, '/')}`;
-        res.setHeader('Cache-Control', cacheControlForPath(rel));
-      },
-    }));
-
-    const indexPath = path.join(distPath, 'index.html');
-    app.use((req, res, next) => {
-      if (req.path === '/api' || req.path.startsWith('/api/')) {
-        res.setHeader('X-Content-Type-Options', 'nosniff');
-        res.setHeader('Cache-Control', 'no-store');
-        res.status(404).json({ error: 'Not found' });
-        return;
-      }
-      if (req.method !== 'GET' && req.method !== 'HEAD') {
-        next();
-        return;
-      }
-      void serveCompressedFile(req, res, indexPath, '/index.html').then(
-        (served) => {
-          if (!served) {
-            res.setHeader('Cache-Control', 'no-cache');
-            res.sendFile(indexPath);
-          }
-        },
-        () => {
-          res.setHeader('Cache-Control', 'no-cache');
-          res.sendFile(indexPath);
-        },
-      );
-    });
+    serveStaticProduction(app, path.resolve(__dirname, 'dist'));
   }
 
   httpServer.listen(PORT, '0.0.0.0', () => {
