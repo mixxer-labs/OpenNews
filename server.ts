@@ -5,12 +5,14 @@ import { fetchPublic, readPublicText } from './src/lib/api/publicHttp.ts';
 import {
   ArticleExtractHttpError,
   checkApiOrigin,
+  createPoolCache,
   handleAiProxy,
   handleArticleExtract,
   handleDiagnosticsPost,
   handleFeedsDiscover,
   handleFeedsFetch,
   handleMediaTranscript,
+  handleStoryPool,
   handleTtsProxy,
   RATE_LIMIT_AI,
   RATE_LIMIT_FEED_FORCE,
@@ -550,6 +552,19 @@ export function createApp(options: ServerAppOptions = {}) {
     } finally {
       res.off('close', onClose);
     }
+  });
+
+  const poolCache = createPoolCache();
+  app.get('/api/pool', async (req, res) => {
+    await sendApiResult(
+      req,
+      res,
+      await handleStoryPool(runtimeDeps, {
+        cache: poolCache,
+        poolUrl: process.env.OPENNEWS_POOL_URL,
+        ifNoneMatch: req.get('if-none-match'),
+      }),
+    );
   });
 
   app.get('/api/feeds/discover', async (req, res) => {

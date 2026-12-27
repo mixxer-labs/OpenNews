@@ -1,0 +1,53 @@
+name: Story Pool
+
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: story-pool
+  cancel-in-progress: false
+
+jobs:
+  build-and-publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Download previous pool.json if present
+        run: |
+          if git ls-remote --exit-code --heads origin pool >/dev/null 2>&1; then
+            git fetch --depth 1 origin pool
+            git show origin/pool:pool.json > /tmp/previous-pool.json || rm -f /tmp/previous-pool.json
+          fi
+      - name: Build Story Pool
+        env:
+          OPENNEWS_OPTOUT_DOMAINS: ${{ vars.OPENNEWS_OPTOUT_DOMAINS }}
+        run: |
+          node --import tsx scripts/build-story-pool.ts \
+            --out /tmp/pool.json \
+            --previous /tmp/previous-pool.json
+      - name: Publish single orphan commit to pool branch
+        run: |
+          set -euo pipefail
+          git checkout --orphan pool-publish
+          git rm -rf . >/dev/null 2>&1 || true
+          cp /tmp/pool.json pool.json
+          git add -f pool.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore(pool): update public story pool"
+          git push --force origin HEAD:refs/heads/pool

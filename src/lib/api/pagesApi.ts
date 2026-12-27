@@ -1,6 +1,7 @@
 import type { NewsArticle, NewsSource } from '../../types/news.ts';
 import {
   checkApiOrigin,
+  createPoolCache,
   createSlidingWindowLimiter,
   fetchPublicWithRedirects,
   handleAiProxy,
@@ -9,6 +10,7 @@ import {
   handleFeedsDiscover,
   handleFeedsFetch,
   handleMediaTranscript,
+  handleStoryPool,
   handleTtsProxy,
   MAX_JSON_BODY_BYTES,
   MAX_RESPONSE_BYTES,
@@ -39,6 +41,7 @@ export interface PagesApiEnv {
   OPENNEWS_DIAGNOSTICS?: string;
   OPENNEWS_ORIGIN?: string;
   OPENNEWS_OPTOUT_DOMAINS?: string;
+  OPENNEWS_POOL_URL?: string;
   OPENNEWS_TRUST_XFF?: string;
   RATE_LIMIT_API?: CloudflareRateLimitBinding;
   RATE_LIMIT_AI?: CloudflareRateLimitBinding;
@@ -74,6 +77,7 @@ let defaultGeneralLimiter = createSlidingWindowLimiter(RATE_LIMIT_FALLBACK_GENER
 let defaultAiLimiter = createSlidingWindowLimiter(RATE_LIMIT_FALLBACK_AI);
 let defaultTtsLimiter = createSlidingWindowLimiter(RATE_LIMIT_FALLBACK_TTS);
 let defaultFeedForceLimiter = createSlidingWindowLimiter(RATE_LIMIT_FALLBACK_FEED_FORCE);
+const pagesPoolCache = createPoolCache();
 let warnedMissingRateLimitBindings = false;
 
 export function getRateLimitBindingStatus(env: PagesApiEnv): {
@@ -433,6 +437,17 @@ export async function handlePagesApiRequest(
             });
           }
         },
+      }),
+      limitHeaders,
+    );
+  }
+
+  if (path === '/api/pool' && method === 'GET') {
+    return toResponse(
+      await handleStoryPool(runtimeDeps, {
+        cache: pagesPoolCache,
+        poolUrl: env.OPENNEWS_POOL_URL,
+        ifNoneMatch: request.headers.get('if-none-match'),
       }),
       limitHeaders,
     );
