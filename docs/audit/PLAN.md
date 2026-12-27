@@ -144,7 +144,7 @@ Eine **für alle identische** öffentliche Datei mit Story-Clustern aus dem Kata
   - `src/lib/stories/poolClient.ts`: `loadStoryPool(signal?: AbortSignal): Promise<StoryPool | null>`, ETag, letzter Stand offline, Schema-Validierung, `null` → heutiges Verhalten.
   - Eigene Feeds lokal mit Pool-Stories zusammenführen. Teaser und Bilder nur aus dem lokalen Feedabruf.
   - Flag `VITE_STORY_POOL` (Default an in Dev, in Produktion aus bis zur Rechtsprüfung, siehe `OFFEN.md`).
-- [ ] **S4 Qualitätsmessung Clustering**
+- [x] **S4 Qualitätsmessung Clustering**
   - `src/lib/search/__fixtures__/clusters-de.json`: ≥ 200 reale Überschriften, von Hand bzw. durch zweiten Agenten geprüft gelabelt.
   - Akzeptanz als CI-Test: Precision ≥ 0,95, Recall ≥ 0,75. Falsches Zusammenlegen wiegt schwerer als ein verpasstes.
 
