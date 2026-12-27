@@ -111,6 +111,10 @@ function countAndroidTests(dir) {
 const unitTestFiles =
   countFilesRecursive(path.join(root, 'src/lib'), f => f.endsWith('.test.ts')) +
   countFilesRecursive(path.join(root, 'src/hooks'), f => f.endsWith('.test.ts'));
+const componentTestFiles = countFilesRecursive(
+  path.join(root, 'src/components/__tests__'),
+  f => f.endsWith('.test.tsx'),
+);
 const e2eFiles = fs.readdirSync(path.join(root, 'e2e')).filter(f => f.endsWith('.spec.ts')).length;
 const androidTests = countAndroidTests(path.join(root, 'native/android/test'));
 
@@ -119,6 +123,7 @@ const expectedMetrics = [
   { label: 'starter packs', pattern: new RegExp(`\\b${counts.packs}\\s+Starterpakete\\b`), expected: `${counts.packs} Starterpakete` },
   { label: 'radio stations', pattern: new RegExp(`\\b${counts.radio}\\s+HTTPS-Radiosender\\b`), expected: `${counts.radio} HTTPS-Radiosender` },
   { label: 'web unit test files', pattern: new RegExp(`Web-Unit-Tests:\\*\\*\\s+\\d+\\s+Tests in ${unitTestFiles} Dateien\\b`), expected: `${unitTestFiles} web unit test files` },
+  { label: 'web component test files', pattern: new RegExp(`Web-Komponenten-Tests:\\*\\*\\s+\\d+\\s+Tests in ${componentTestFiles} Dateien\\b`), expected: `${componentTestFiles} web component test files` },
   { label: 'Android JUnit tests', pattern: new RegExp(`Android-JUnit-Tests:\\*\\*\\s+${androidTests}\\s+Tests in`), expected: `${androidTests} Android JUnit tests` },
   { label: 'Playwright E2E specs', pattern: new RegExp(`Playwright E2E:\\*\\*\\s+\\d+\\s+Browsertests in ${e2eFiles} Dateien\\b`), expected: `${e2eFiles} Playwright specs` },
 ];
@@ -135,5 +140,5 @@ if (mismatches.length > 0) {
 console.log(
   `Docs metrics OK: README ${readmeLines.length} lines (<250), version ${pkg.version}, ` +
     `${counts.sources} catalog sources, ${counts.packs} starter packs, ${counts.radio} radio stations, ` +
-    `${unitTestFiles} web unit test files, ${androidTests} Android JUnit tests, ${e2eFiles} Playwright specs.`,
+    `${unitTestFiles} web unit test files, ${componentTestFiles} web component test files, ${androidTests} Android JUnit tests, ${e2eFiles} Playwright specs.`,
 );
