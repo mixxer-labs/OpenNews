@@ -15,7 +15,7 @@
 }
 
 .motion-dialog[open] {
-  animation: dialog-enter var(--motion-enter) var(--motion-spring) both;
+  animation: dialog-enter var(--motion-enter) var(--motion-spring-standard) both;
 }
 
 .motion-dialog::backdrop { background: var(--scrim); }
@@ -40,7 +40,7 @@
     scale: 1;
     animation: none;
     transition-duration: var(--motion-enter);
-    transition-timing-function: var(--motion-spring);
+    transition-timing-function: var(--motion-spring-standard);
     pointer-events: auto;
   }
 
@@ -64,12 +64,6 @@
 
     .motion-dialog[open]::backdrop { opacity: 0; }
   }
-}
-
-.clips-dialog[open] {
-  --dialog-shift: 0px;
-  --dialog-scale: 1;
-  animation: dialog-enter var(--motion-enter) var(--motion-ease) both;
 }
 
 /* ── Floating Undo Toast ── */

@@ -73,7 +73,7 @@
 .tactile-press,
 .dock-tab > svg {
   transition:
-    transform var(--motion-press) var(--motion-spring),
+    transform var(--motion-press) var(--motion-spring-fast),
     filter var(--motion-fast) var(--motion-ease),
     background-color var(--motion-fast) var(--motion-ease),
     border-color var(--motion-fast) var(--motion-ease),
@@ -196,7 +196,7 @@
   height: 100%;
   width: calc((100% - (var(--tab-count) - 1) * .25rem) / var(--tab-count));
   translate: calc(var(--tab-index) * (100% + .25rem)) 0;
-  transition: translate var(--motion-enter) var(--motion-spring);
+  transition: translate var(--motion-enter) var(--motion-spring-standard);
   border-radius: var(--radius-pill);
   border: 1px solid color-mix(in srgb, var(--ink) 8%, var(--line));
   background: var(--panel);
