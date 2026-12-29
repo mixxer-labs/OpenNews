@@ -348,3 +348,101 @@ test('migrates 0.4.1 v5 storage and strips legacy plaintext API keys to v7', asy
   expect(migrated.aiConfig.apiKey).toBe('');
   expect(pageErrors).toEqual([]);
 });
+
+test('upgrades populated 0.6.0 profile to 0.7.0 without losing user data', async ({ page }) => {
+  const pageErrors: string[] = [];
+  page.on('pageerror', err => pageErrors.push(err.message));
+
+  const savedArticle = {
+    id: 'saved-060-1',
+    sourceId: 'tagesschau',
+    sourceName: 'Tagesschau',
+    sourceShortCode: 'TS',
+    sourceColor: '#0f4c81',
+    title: 'Gespeicherter Artikel aus 0.6.0',
+    summary: 'Wichtige Analyse bleibt nach dem Update erhalten.',
+    paragraphs: ['Wichtige Analyse bleibt nach dem Update erhalten.'],
+    link: 'https://example.org/saved-060-1',
+    category: 'politics',
+    publishedAt: new Date(Date.now() - 3 * 3600_000).toISOString(),
+    readingTimeMin: 3,
+    keywords: ['update'],
+  };
+  const readArticle = {
+    ...savedArticle,
+    id: 'read-060-1',
+    title: 'Gelesener Artikel aus 0.6.0',
+    link: 'https://example.org/read-060-1',
+  };
+  const followedEntry = {
+    storyId: 'story-060-1',
+    title: 'Gefolgte Story aus 0.6.0',
+    followedAt: Date.now() - 2 * 3600_000,
+    lastActivityAt: Date.now() - 3600_000,
+    lastSeenAt: Date.now() - 3600_000,
+    seenUrls: ['https://example.org/story-060-1'],
+    keywords: ['bundeswehr', 'reform'],
+  };
+
+  await mockFeedRoute(page, buildClusterArticles());
+  await page.addInitScript(({ sources, saved, read, followed }) => {
+    localStorage.setItem('opennews_onboarded', 'true');
+    localStorage.setItem('opennews_storage_schema', '7');
+    localStorage.setItem('opennews_sources', JSON.stringify(sources));
+    localStorage.setItem('opennews_preferences', JSON.stringify({
+      language: 'de',
+      preferredFormats: ['text', 'audio', 'video', 'radio'],
+      compactMode: true,
+      feedDensity: 'compact',
+      hideMedia: false,
+      hidePaywalled: true,
+      autoOfflinePreload: true,
+      mutedSourceIds: ['zeit'],
+      textScale: 'large',
+      motion: 'reduced',
+      haptics: false,
+      home: 'today',
+      retention: '30',
+      topics: ['politics', 'science'],
+    }));
+    localStorage.setItem('opennews_saved_articles', JSON.stringify({ [saved.id]: saved }));
+    localStorage.setItem('opennews_read_articles', JSON.stringify([read]));
+    localStorage.setItem('opennews_followed_stories_v1', JSON.stringify([followed]));
+    localStorage.setItem('opennews_ai_config', JSON.stringify({
+      provider: 'device',
+      apiKey: '',
+      model: 'gemini-nano',
+      autoSummarize: false,
+      summaryStyle: 'highlights',
+    }));
+  }, { sources: TEST_SOURCES, saved: savedArticle, read: readArticle, followed: followedEntry });
+
+  await page.goto('/');
+  await expect(page.getByRole('heading', { level: 1, name: 'Startseite' })).toBeVisible();
+
+  const upgraded = await page.evaluate(() => ({
+    schema: localStorage.getItem('opennews_storage_schema'),
+    sources: JSON.parse(localStorage.getItem('opennews_sources') || '[]') as Array<{ id: string }>,
+    prefs: JSON.parse(localStorage.getItem('opennews_preferences') || '{}') as Record<string, unknown>,
+    saved: JSON.parse(localStorage.getItem('opennews_saved_articles') || '{}') as Record<string, { title?: string }>,
+    read: JSON.parse(localStorage.getItem('opennews_read_articles') || '[]') as Array<{ id: string }>,
+    followed: JSON.parse(localStorage.getItem('opennews_followed_stories_v1') || '[]') as Array<{ storyId: string; title?: string }>,
+    aiConfig: JSON.parse(localStorage.getItem('opennews_ai_config') || '{}') as { provider?: string },
+  }));
+
+  expect(upgraded.schema).toBe('7');
+  expect(upgraded.sources.map(s => s.id)).toEqual(TEST_SOURCES.map(s => s.id));
+  expect(upgraded.prefs.compactMode).toBe(true);
+  expect(upgraded.prefs.hidePaywalled).toBe(true);
+  expect(upgraded.prefs.autoOfflinePreload).toBe(true);
+  expect(upgraded.prefs.textScale).toBe('large');
+  expect(upgraded.prefs.motion).toBe('reduced');
+  expect(upgraded.prefs.retention).toBe('30');
+  expect(upgraded.prefs.mutedSourceIds).toEqual(['zeit']);
+  expect(upgraded.prefs.topics).toEqual(['politics', 'science']);
+  expect(upgraded.saved['saved-060-1']?.title).toBe('Gespeicherter Artikel aus 0.6.0');
+  expect(upgraded.read[0]?.id).toBe('read-060-1');
+  expect(upgraded.followed[0]?.storyId).toBe('story-060-1');
+  expect(upgraded.aiConfig.provider).toBe('device');
+  expect(pageErrors).toEqual([]);
+});
