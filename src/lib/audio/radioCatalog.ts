@@ -510,7 +510,7 @@ export const RADIO_STATIONS: readonly RadioStation[] = [
     popularityRank: 63,
     name: 'KEXP 90.3 FM',
     subtitle: 'Independent Music Discovery & Live Sessions aus Seattle',
-    streamUrl: 'https://kexp-mp3-128.streamguys1.com/kexp128.mp3',
+    streamUrl: 'https://kexp.streamguys1.com/kexp160.aac',
     homepageUrl: 'https://www.kexp.org/',
     language: 'en',
     region: 'US',

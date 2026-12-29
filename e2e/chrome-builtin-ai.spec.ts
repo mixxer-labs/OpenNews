@@ -105,10 +105,10 @@ test('reader uses mocked Chrome Built-in AI Summarizer streaming with zero proxy
     g.Summarizer = {
       availability: async () => 'available',
       create: async () => ({
-        summarize: async () => '{"bullets":["Chromebook-Streaming-Kernpunkt aus lokaler KI."]}',
+        summarize: async () => '{"bullets":["Der Großhandelspreis für Strom ist im vierten Quartal spürbar gefallen."]}',
         async *summarizeStreaming() {
-          yield '{"bullets":["Chromebook-Streaming-';
-          yield 'Kernpunkt aus lokaler KI."]}';
+          yield '{"bullets":["Der Großhandelspreis für Strom ';
+          yield 'ist im vierten Quartal spürbar gefallen."]}';
         },
         destroy: () => {},
       }),
@@ -124,7 +124,7 @@ test('reader uses mocked Chrome Built-in AI Summarizer streaming with zero proxy
   // Trigger on-device summary button
   await page.locator('#reader-summary').getByRole('button', { name: /Gerät|KI/i }).first().click();
   await expect(page.getByTestId('summary-ai-provenance')).toContainText('KI-erstellt');
-  await expect(page.locator('#reader-summary')).toContainText('Chromebook-Streaming-Kernpunkt');
+  await expect(page.locator('#reader-summary')).toContainText('Großhandelspreis für Strom');
   expect(proxyCalls).toBe(0);
 });
 

@@ -413,6 +413,7 @@ export function useAudioPlayback({
     navigator.mediaSession.setActionHandler('seekforward', isLive ? null : () => seekByDelta(30));
     navigator.mediaSession.setActionHandler('nexttrack', !isLive && nextTrack && onNextTrack ? () => onNextTrack() : null);
     return () => {
+      navigator.mediaSession.playbackState = 'none';
       navigator.mediaSession.setActionHandler('play', null);
       navigator.mediaSession.setActionHandler('pause', null);
       navigator.mediaSession.setActionHandler('seekbackward', null);
@@ -420,6 +421,22 @@ export function useAudioPlayback({
       navigator.mediaSession.setActionHandler('nexttrack', null);
     };
   }, [track, nextTrack, onNextTrack, isLive, liveBadge, nativeMode]);
+
+  useEffect(() => {
+    if (nativeMode || !('mediaSession' in navigator)) return;
+    navigator.mediaSession.playbackState = playing ? 'playing' : 'paused';
+    if (!isLive && duration > 0 && typeof navigator.mediaSession.setPositionState === 'function') {
+      try {
+        navigator.mediaSession.setPositionState({
+          duration,
+          playbackRate: speed,
+          position: Math.max(0, Math.min(duration, currentTime)),
+        });
+      } catch {
+        // Ignore invalid MediaSession position snapshots during track switches.
+      }
+    }
+  }, [nativeMode, playing, isLive, duration, currentTime, speed]);
 
   useEffect(() => {
     safeStorageSetRaw(AUDIO_SPEED_STORAGE_KEY, String(AUDIO_SPEEDS[speedIndex]));
@@ -469,6 +486,7 @@ export function useAudioPlayback({
   }, [togglePlaySignal]);
 
   const retryLiveStream = useCallback(() => {
+    claimPlaybackChannel();
     if (nativeMode) {
       setAudioError(false);
       setBuffering(true);
