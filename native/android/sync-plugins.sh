@@ -59,6 +59,8 @@ patchFile("android/app/build.gradle", text => {
     ["com.google.mlkit:translate", "    implementation \x27com.google.mlkit:translate:17.0.3\x27"],
     ["com.google.firebase:firebase-messaging", "    implementation \x27com.google.firebase:firebase-messaging:26.0.1\x27"],
     ["com.google.mlkit:genai-summarization", "    implementation \x27com.google.mlkit:genai-summarization:1.0.0-beta1\x27"],
+    ["com.google.mlkit:genai-prompt", "    implementation \x27com.google.mlkit:genai-prompt:1.0.0\x27"],
+    ["com.google.ai.edge.litertlm:litertlm-android:0.19.1", "    implementation \x27com.google.ai.edge.litertlm:litertlm-android:0.19.1\x27"],
     [
       "androidx.media3:media3-session",
       [
@@ -73,6 +75,18 @@ patchFile("android/app/build.gradle", text => {
   for (const [marker, block] of implDeps) {
     next = insertAfterFirst(next, /^dependencies\s*\{/m, block, marker);
   }
+  next = next.replace(
+    /implementation\s+[\x27"]com\.google\.ai\.edge\.litertlm:litertlm-android:[^\x27"]+[\x27"]/g,
+    "implementation \x27com.google.ai.edge.litertlm:litertlm-android:0.19.1\x27"
+  );
+  // Deduplicate if an older pinned line was already present
+  let seenLiteRt = false;
+  next = next.split(/\r?\n/).filter(line => {
+    if (!line.includes("com.google.ai.edge.litertlm:litertlm-android:")) return true;
+    if (seenLiteRt) return false;
+    seenLiteRt = true;
+    return true;
+  }).join("\n");
   return next;
 });
 
