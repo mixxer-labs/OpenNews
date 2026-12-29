@@ -61,7 +61,7 @@ export function ReaderFeedNav({
               >
                 <ArrowLeft size={16} className="shrink-0 text-[var(--muted)] transition-transform group-hover:-translate-x-0.5" aria-hidden="true" />
                 <div className="min-w-0">
-                  <p className="text-[11px] font-semibold text-[var(--muted)]">
+                  <p className="text-[11px] font-semibold text-[var(--ink-soft)]">
                     {copy.prevArticle} · {previousArticle.sourceName}
                   </p>
                   <p className="mt-0.5 line-clamp-2 text-xs font-bold leading-snug text-[var(--ink)] group-hover:text-[var(--accent)]">
@@ -77,7 +77,7 @@ export function ReaderFeedNav({
                 className="group flex min-h-[64px] items-center justify-between gap-3 rounded-2xl border border-[var(--line)] bg-[var(--panel)] p-3.5 text-left transition-colors hover:border-[var(--accent)]/40"
               >
                 <div className="min-w-0">
-                  <p className="text-[11px] font-semibold text-[var(--muted)]">
+                  <p className="text-[11px] font-semibold text-[var(--ink-soft)]">
                     {copy.nextArticle} · {nextArticle.sourceName}
                   </p>
                   <p className="mt-0.5 line-clamp-2 text-xs font-bold leading-snug text-[var(--ink)] group-hover:text-[var(--accent)]">

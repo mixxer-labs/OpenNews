@@ -79,6 +79,13 @@ async function enterMobileApp(page: Page) {
 }
 
 async function expectNoAxeViolations(page: Page) {
+  await page.evaluate(() =>
+    Promise.all(
+      document.getAnimations()
+        .filter(a => a.effect?.getTiming().iterations !== Number.POSITIVE_INFINITY)
+        .map(a => a.finished.catch(() => {})),
+    ),
+  );
   const results = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
     .analyze();

@@ -11,6 +11,7 @@ import {
   migrateAIConfig,
   summarizeMediaTranscript,
 } from './aiClient';
+import { getSummaryStyleLabel } from './summaryStyles';
 
 const SAMPLE_ARTICLE: NewsArticle = {
   id: 'art-1',
@@ -80,4 +81,8 @@ test('local QA, context, transcript summary, and error formatting work offline',
   assert.ok(transcript.length > 0);
 
   assert.match(formatAIError('ai_wifi_required', 'de'), /WLAN/);
+  assert.equal(getSummaryStyleLabel('highlights', 'de'), 'Kernaussagen');
+  assert.equal(getSummaryStyleLabel('highlights', 'en'), 'Key points');
+  assert.equal(getSummaryStyleLabel('five-w', 'fr'), '5 questions');
+  assert.equal(getSummaryStyleLabel('plain', 'es'), 'Lenguaje sencillo');
 });
