@@ -83,4 +83,34 @@ describe('sinceYouLeft', () => {
     assert.equal(Object.keys(next).length, MAX_SEEN_STORY_ENTRIES);
     assert.equal('old-19' in next, false);
   });
+
+  it('deduplicates duplicate stories and tracking-param report URLs instead of emitting duplicate updates', () => {
+    const base = makeStory('dup', [12, 2]);
+    base.reports[1] = {
+      ...base.reports[1],
+      link: 'https://www.tagesschau.de/live-2?utm_source=rss',
+    };
+    const sameUrlDuplicate: NewsArticle = {
+      ...base.reports[1],
+      id: 'dup-copy',
+      link: 'https://tagesschau.de/live-2/',
+    };
+    const storyA: HomeStory = { lead: base.lead, reports: [...base.reports, sameUrlDuplicate] };
+    const storyB: HomeStory = { lead: base.lead, reports: [base.reports[1]] };
+
+    const result = computeSinceYouLeft([storyA, storyB], NOW - 10 * HOUR, {}, NOW);
+    assert.ok(result);
+    assert.equal(result.updates.length, 1, 'same storyId must not appear as duplicate entries');
+    assert.equal(result.updates[0].newReportsCount, 1, 'tracking-param duplicate URL must count once');
+    assert.equal(result.updates[0].isNewStory, false);
+  });
+
+  it('does not resurface reports older than lastVisitAt when seenByStory entry is stale', () => {
+    const staleSeen = makeStory('stale-seen', [18, 11]);
+    const seenMap: Record<string, number> = {
+      [deriveStoryId(staleSeen)]: NOW - 20 * HOUR,
+    };
+    const result = computeSinceYouLeft([staleSeen], NOW - 10 * HOUR, seenMap, NOW);
+    assert.equal(result, null);
+  });
 });

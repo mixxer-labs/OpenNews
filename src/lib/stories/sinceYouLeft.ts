@@ -1,4 +1,5 @@
 import type { HomeStory } from '../feeds/newsFeed.ts';
+import { normalizePoolUrl } from './poolSchema.ts';
 import { deriveStoryId } from './storyIdentity.ts';
 
 export const LAST_VISIT_KEY = 'opennews_last_visit_at';
@@ -28,29 +29,59 @@ export function computeSinceYouLeft(
   const gapMs = nowMs - lastVisitAtMs;
   if (gapMs <= SINCE_YOU_LEFT_THRESHOLD_MS) return null;
 
-  const updates: SinceYouLeftUpdate[] = [];
+  // Merge duplicate HomeStory entries sharing the same storyId so each story appears once
+  const mergedStories = new Map<string, HomeStory>();
   for (const story of stories) {
     const storyId = deriveStoryId(story);
-    const seenAt = seenByStory[storyId] ?? lastVisitAtMs;
-    const timestamps = story.reports
-      .map(report => Date.parse(report.publishedAt))
-      .filter(ts => Number.isFinite(ts));
+    const existing = mergedStories.get(storyId);
+    if (!existing) {
+      mergedStories.set(storyId, story);
+      continue;
+    }
+    const seenUrls = new Set(existing.reports.map(r => (r.link ? normalizePoolUrl(r.link) : r.id)));
+    const extraReports = story.reports.filter(r => {
+      const key = r.link ? normalizePoolUrl(r.link) : r.id;
+      if (seenUrls.has(key)) return false;
+      seenUrls.add(key);
+      return true;
+    });
+    if (extraReports.length > 0) {
+      mergedStories.set(storyId, { ...existing, reports: [...existing.reports, ...extraReports] });
+    }
+  }
+
+  const updates: Array<SinceYouLeftUpdate & { latestAt: number }> = [];
+  for (const [storyId, story] of mergedStories.entries()) {
+    const seenAt = Math.max(seenByStory[storyId] ?? lastVisitAtMs, lastVisitAtMs);
+    const uniqueKeys = new Set<string>();
+    const timestamps: number[] = [];
+    for (const report of story.reports) {
+      const key = report.link ? normalizePoolUrl(report.link) : report.id;
+      if (uniqueKeys.has(key)) continue;
+      uniqueKeys.add(key);
+      const ts = Date.parse(report.publishedAt);
+      if (Number.isFinite(ts)) timestamps.push(ts);
+    }
     if (timestamps.length === 0) continue;
 
     const earliest = Math.min(...timestamps);
+    const latestAt = Math.max(...timestamps);
     const newReportsCount = timestamps.filter(ts => ts > seenAt).length;
     if (newReportsCount === 0) continue;
 
     const isNewStory = earliest > lastVisitAtMs && seenByStory[storyId] === undefined;
-    updates.push({ storyId, story, newReportsCount, isNewStory });
+    updates.push({ storyId, story, newReportsCount, isNewStory, latestAt });
   }
 
   if (updates.length === 0) return null;
   updates.sort((a, b) => {
     if (b.newReportsCount !== a.newReportsCount) return b.newReportsCount - a.newReportsCount;
-    return (Date.parse(b.story.lead.publishedAt) || 0) - (Date.parse(a.story.lead.publishedAt) || 0);
+    return b.latestAt - a.latestAt;
   });
-  return { gapMs, updates };
+  return {
+    gapMs,
+    updates: updates.map(({ latestAt: _latestAt, ...rest }) => rest),
+  };
 }
 
 export function markStoriesSeen(

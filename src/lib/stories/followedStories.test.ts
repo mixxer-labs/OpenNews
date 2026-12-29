@@ -97,4 +97,41 @@ describe('followedStories', () => {
     assert.equal(clean.length, 1);
     assert.deepEqual(clean[0].seenReportUrls, ['https://a.de/1']);
   });
+
+  it('tracks evolving updates when lead changes, deduplicates tracking-param URLs, and retains newest seen URLs', () => {
+    const initialLead = makeStory('evolve', ['https://tagesschau.de/live-1?utm_source=rss']);
+    let entries = followStory([], initialLead, { alertEnabled: true, nowMs: NOW });
+
+    // Same report with different tracking params / trailing slash must NOT count as new
+    const sameWithParams = makeStory('evolve-new-lead', [
+      'https://www.tagesschau.de/live-1/',
+      'https://zeit.de/update-2?fbclid=abc123',
+    ], NOW + 3_600_000);
+    // Lead changed completely (different id/link/title), but shares normalized URL with initialLead
+    sameWithParams.reports[0] = {
+      ...sameWithParams.reports[0],
+      id: 'new-lead-id',
+      title: 'Neuer Titel nach Update',
+      link: 'https://www.tagesschau.de/live-1/',
+    };
+    sameWithParams.lead = sameWithParams.reports[1];
+
+    const updates = computeFollowedUpdates(entries, [sameWithParams]);
+    assert.equal(updates.length, 1);
+    assert.equal(updates[0].storyId, entries[0].storyId);
+    assert.equal(updates[0].newReportCount, 1);
+    assert.equal(updates[0].title, sameWithParams.lead.title, 'headline must stay verbatim from a real report');
+
+    // Marking seen on lead-changed cluster clears unread count
+    entries = markFollowedStorySeen(entries, sameWithParams, NOW + 3_600_000);
+    assert.equal(computeFollowedUpdates(entries, [sameWithParams]).length, 0);
+
+    // Overflow past 80 seen URLs must retain the NEWEST URLs so they do not reappear as unread
+    const manyUrls = Array.from({ length: 95 }, (_, i) => `https://ticker.de/item-${i}`);
+    const tickerStory = makeStory('ticker', manyUrls, NOW + 7_200_000);
+    let tickerEntries = followStory([], tickerStory, { nowMs: NOW + 7_200_000 });
+    const latestOnly = makeStory('ticker-latest', [manyUrls[94]], NOW + 7_300_000);
+    tickerEntries = markFollowedStorySeen(tickerEntries, tickerStory, NOW + 7_200_000);
+    assert.equal(computeFollowedUpdates(tickerEntries, [latestOnly]).length, 0);
+  });
 });
