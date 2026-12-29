@@ -18,9 +18,9 @@ Zusammenfassung nach Lizenz (118 Pakete):
 
 | Paket | Version | Lizenz |
 | --- | --- | --- |
-| `@capacitor/android` | 8.7.1 | MIT |
-| `@capacitor/core` | 8.7.1 | MIT |
-| `@capacitor/ios` | 8.7.1 | MIT |
+| `@capacitor/android` | 8.7.2 | MIT |
+| `@capacitor/core` | 8.7.2 | MIT |
+| `@capacitor/ios` | 8.7.2 | MIT |
 | `@exodus/bytes` | 1.16.0 | MIT |
 | `@mozilla/readability` | 0.6.0 | Apache-2.0 |
 | `@nodable/entities` | 3.1.0 | MIT |
@@ -54,8 +54,8 @@ Zusammenfassung nach Lizenz (118 Pakete):
 | `etag` | 1.8.1 | MIT |
 | `express` | 5.3.0 | MIT |
 | `express-rate-limit` | 8.7.6 | MIT |
-| `fast-xml-builder` | 1.3.2 | MIT |
-| `fast-xml-parser` | 5.12.1 | MIT |
+| `fast-xml-builder` | 1.3.4 | MIT |
+| `fast-xml-parser` | 5.12.2 | MIT |
 | `finalhandler` | 2.1.1 | MIT |
 | `forwarded` | 0.2.0 | MIT |
 | `fresh` | 2.0.0 | MIT |
@@ -78,10 +78,10 @@ Zusammenfassung nach Lizenz (118 Pakete):
 | `is-decimal` | 2.0.1 | MIT |
 | `is-potential-custom-element-name` | 1.0.1 | MIT |
 | `is-promise` | 4.0.0 | MIT |
-| `is-unsafe` | 2.0.3 | MIT |
+| `is-unsafe` | 2.0.4 | MIT |
 | `jsdom` | 31.3.0 | MIT |
 | `lru-cache` | 11.6.0 | BlueOak-1.0.0 |
-| `lucide-react` | 1.94.0 | ISC |
+| `lucide-react` | 1.96.0 | ISC |
 | `math-intrinsics` | 1.1.0 | MIT |
 | `media-typer` | 1.1.1 | MIT |
 | `merge-descriptors` | 2.0.0 | MIT |
@@ -134,7 +134,7 @@ Zusammenfassung nach Lizenz (118 Pakete):
 | `whatwg-url` | 17.3.2 | MIT |
 | `wrappy` | 1.0.2 | ISC |
 | `xml-name-validator` | 5.0.0 | Apache-2.0 |
-| `xml-naming` | 0.3.0 | MIT |
+| `xml-naming` | 0.3.1 | MIT |
 | `xmlchars` | 2.2.0 | MIT |
 
 ## Schriften (Fonts)
