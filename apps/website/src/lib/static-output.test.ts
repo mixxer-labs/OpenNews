@@ -141,6 +141,7 @@ test('live-mode structured data matches visible FAQ questions and omits aggregat
     assert.match(html, /fetchpriority="high"/);
     assert.match(html, /name="twitter:title"/);
     assert.match(html, /name="google-site-verification" content="QgZHgxHP8tPulBF9XU16_nGnNHHR5VRk_p2ofiPTLeg"/);
+    assert.match(html, /name="msvalidate\.01" content="D6DB1F8E88BCF5F6E355309389AE407B"/);
 
     const ld = extractJsonLd(html);
     assert.doesNotMatch(JSON.stringify(ld), /aggregateRating/);
