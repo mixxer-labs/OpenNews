@@ -117,7 +117,7 @@ public class LocalTranslation extends Plugin {
                     .put("state", downloaded ? "available" : "downloadable"));
             });
         } catch (Exception | LinkageError err) {
-            call.reject("translation_unavailable", err);
+            call.reject("translation_unavailable", err instanceof Exception ? (Exception) err : new RuntimeException(err));
         }
     }
 
@@ -157,7 +157,7 @@ public class LocalTranslation extends Plugin {
                 .setTargetLanguage(targetLang)
                 .build());
         } catch (Exception | LinkageError err) {
-            call.reject("translation_unavailable", err);
+            call.reject("translation_unavailable", err instanceof Exception ? (Exception) err : new RuntimeException(err));
             return;
         }
 
@@ -192,7 +192,7 @@ public class LocalTranslation extends Plugin {
             });
         } catch (Exception | LinkageError err) {
             translator.close();
-            call.reject("translation_unavailable", err);
+            call.reject("translation_unavailable", err instanceof Exception ? (Exception) err : new RuntimeException(err));
         }
     }
 }
