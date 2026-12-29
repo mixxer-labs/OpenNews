@@ -1,6 +1,6 @@
 # Datenschutzerklärung für OpenNews
 
-**Stand: 27. Dezember 2026 · Version 1.2.** Diese Fassung ist die einzige gültige: Sie liegt im Projektarchiv (`docs/legal/datenschutz.md`), wird aus der App unter **Profil → Einstellungen → Datenschutz** verlinkt und ist Grundlage der Datenschutz-Angaben im Store-Eintrag. Ändert sich die Datenverarbeitung, wird diese Erklärung mit neuem Stand und neuer Version ersetzt – überall gleichzeitig.
+**Stand: 29. Dezember 2026 · Version 1.2.** Diese Fassung ist die einzige gültige: Sie liegt im Projektarchiv (`docs/legal/datenschutz.md`), wird aus der App unter **Profil → Einstellungen → Datenschutz** verlinkt und ist Grundlage der Datenschutz-Angaben im Store-Eintrag. Ändert sich die Datenverarbeitung, wird diese Erklärung mit neuem Stand und neuer Version ersetzt – überall gleichzeitig.
 
 ## Verantwortlicher und Kontakt
 
