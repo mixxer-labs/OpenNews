@@ -6,6 +6,7 @@ import {
   storeOfflineArticle,
 } from './offlineArticle';
 import { isLikelyPaywalledArticle } from '../api/publisherPolicy';
+import { isQuotaExceededError } from '../storage/storage';
 import { recipientHostOf, recordTransfer } from '../storage/transparencyLog';
 
 export interface OfflinePackProgress {
@@ -23,6 +24,7 @@ export interface OfflinePackResult {
   alreadyOffline: number;
   failed: number;
   aborted: boolean;
+  quotaExceeded?: boolean;
 }
 
 export interface OfflinePackExtractorResult {
@@ -38,6 +40,7 @@ export interface DownloadArticlesForOfflineOptions {
   manual?: boolean;
   readIds?: ReadonlySet<string>;
   fullTextSourceIds?: ReadonlySet<string>;
+  protectedLinks?: ReadonlySet<string>;
   signal?: AbortSignal;
   onProgress?: (progress: OfflinePackProgress) => void;
   extractArticle?: (article: NewsArticle, signal?: AbortSignal) => Promise<OfflinePackExtractorResult | null>;
@@ -132,9 +135,10 @@ export async function downloadArticlesForOffline(
   }
 
   let cursor = 0;
+  let quotaExceeded = false;
   const worker = async () => {
     while (cursor < pending.length) {
-      if (options.signal?.aborted) return;
+      if (options.signal?.aborted || quotaExceeded) return;
       const article = pending[cursor++];
       options.onProgress?.({
         total,
@@ -170,10 +174,12 @@ export async function downloadArticlesForOffline(
         await storeOfflineArticle(article.link, paragraphs, headingIndexes, imageUrl, {
           manual,
           skipCrossOriginImageFetch: true,
+          protectedLinks: options.protectedLinks,
         });
         newlySaved++;
-      } catch {
+      } catch (err) {
         failed++;
+        if (isQuotaExceededError(err)) quotaExceeded = true;
       } finally {
         completed++;
         options.onProgress?.({
@@ -196,5 +202,6 @@ export async function downloadArticlesForOffline(
     alreadyOffline,
     failed,
     aborted: Boolean(options.signal?.aborted),
+    ...(quotaExceeded ? { quotaExceeded: true } : {}),
   };
 }

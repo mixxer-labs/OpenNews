@@ -1,17 +1,24 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
+  getOfflineStorageStats,
+  listOfflineArticleLinks,
   MAX_MANUAL_OFFLINE_ARTICLES,
   MAX_OFFLINE_IMAGE_BYTES,
   MAX_PRELOAD_OFFLINE_ARTICLES,
+  MAX_PRELOAD_OFFLINE_BYTES,
+  pruneOfflinePreloadsForQuota,
+  readAllOfflineArticleTexts,
   readOfflineArticle,
   removeOfflineArticle,
   setNativeImageFetcherForTests,
   setOfflineStoreAdapterForTests,
+  setProtectedOfflineLinks,
   storeOfflineArticle,
   type OfflineArticleRecord,
   type OfflineStoreAdapter,
 } from './offlineArticle.ts';
+import { recoverStorageSpace } from '../storage/storage.ts';
 
 function createMemoryAdapter(): OfflineStoreAdapter & { map: Map<string, OfflineArticleRecord> } {
   const map = new Map<string, OfflineArticleRecord>();
@@ -231,6 +238,237 @@ test('blocks private, loopback, link-local, and local image URLs and routes nati
   } finally {
     globalThis.fetch = originalFetch;
     setNativeImageFetcherForTests(null);
+    setOfflineStoreAdapterForTests(null);
+  }
+});
+
+test('enforces byte budget for preloaded articles via LRU order while preserving protected bookmarks', async () => {
+  const adapter = createMemoryAdapter();
+  setOfflineStoreAdapterForTests(adapter);
+  const originalFetch = globalThis.fetch;
+  // ~1.5 MB valid image blob per article so 15 preloads exceed 20 MB budget
+  const blobBytes = new Uint8Array(Math.floor(MAX_PRELOAD_OFFLINE_BYTES / 12));
+  globalThis.fetch = (async () =>
+    new Response(blobBytes, {
+      status: 200,
+      headers: { 'content-type': 'image/jpeg' },
+    })) as typeof fetch;
+  setNativeImageFetcherForTests(async () => ({
+    data: Buffer.from(blobBytes).toString('base64'),
+    contentType: 'image/jpeg',
+  }));
+
+  try {
+    // Store one preloaded article that is also bookmarked (protected)
+    await storeOfflineArticle('https://example.org/bookmarked', ['Gespeichert'], [], 'https://cdn.example.org/b.jpg', {
+      manual: false,
+      now: 1,
+      protectedLinks: new Set(['https://example.org/bookmarked']),
+    });
+    // Store an older preloaded article, then touch it via readOfflineArticle later
+    await storeOfflineArticle('https://example.org/lru-kept', ['Oft gelesen'], [], 'https://cdn.example.org/k.jpg', {
+      manual: false,
+      now: 10,
+      lastAccessedAt: 10,
+    });
+    await storeOfflineArticle('https://example.org/lru-evicted', ['Nicht gelesen'], [], 'https://cdn.example.org/e.jpg', {
+      manual: false,
+      now: 20,
+      lastAccessedAt: 20,
+    });
+    // Simulate recent access on lru-kept
+    const rec = adapter.map.get('https://example.org/lru-kept');
+    if (rec) rec.lastAccessedAt = 999999;
+
+    for (let i = 0; i < 13; i++) {
+      await storeOfflineArticle(`https://example.org/fill-${i}`, [`Fill ${i}`], [], `https://cdn.example.org/f-${i}.jpg`, {
+        manual: false,
+        now: 100 + i,
+        protectedLinks: new Set(['https://example.org/bookmarked']),
+      });
+    }
+
+    const stats = await getOfflineStorageStats();
+    assert.ok(stats.estimatedBytes <= MAX_PRELOAD_OFFLINE_BYTES + blobBytes.byteLength);
+    assert.ok(await readOfflineArticle('https://example.org/bookmarked'), 'Protected bookmarked link must survive');
+    assert.ok(await readOfflineArticle('https://example.org/lru-kept'), 'Recently accessed preload must survive LRU eviction');
+    assert.equal(await readOfflineArticle('https://example.org/lru-evicted'), undefined, 'Stale preload must be evicted');
+  } finally {
+    globalThis.fetch = originalFetch;
+    setNativeImageFetcherForTests(null);
+    setOfflineStoreAdapterForTests(null);
+  }
+});
+
+test('recovers from QuotaExceededError by pruning preloads and retrying text-only', async () => {
+  const map = new Map<string, OfflineArticleRecord>();
+  let failPutCount = 1;
+  const adapter: OfflineStoreAdapter = {
+    async get(link) { return map.get(link); },
+    async put(record) {
+      if (failPutCount > 0) {
+        failPutCount--;
+        const err = new Error('QuotaExceededError');
+        err.name = 'QuotaExceededError';
+        throw err;
+      }
+      map.set(record.link, record);
+    },
+    async delete(link) { map.delete(link); },
+    async getAll() { return [...map.values()]; },
+  };
+  setOfflineStoreAdapterForTests(adapter);
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = (async () =>
+    new Response(new Uint8Array([1, 2, 3, 4]), {
+      status: 200,
+      headers: { 'content-type': 'image/png' },
+    })) as typeof fetch;
+
+  try {
+    map.set('https://example.org/old-preload', {
+      link: 'https://example.org/old-preload',
+      paragraphs: ['Alt'],
+      headingIndexes: [],
+      manual: false,
+      savedAt: 1,
+    });
+    map.set('https://example.org/manual-keep', {
+      link: 'https://example.org/manual-keep',
+      paragraphs: ['Manuell'],
+      headingIndexes: [],
+      manual: true,
+      savedAt: 2,
+    });
+
+    const hasImage = await storeOfflineArticle(
+      'https://example.org/new-story',
+      ['Wichtiger Text'],
+      [],
+      'https://cdn.example.org/hero.png',
+      { manual: true, now: 100 },
+    );
+    assert.equal(hasImage, true);
+    assert.ok(map.has('https://example.org/new-story'));
+    assert.ok(map.has('https://example.org/manual-keep'));
+    assert.equal(map.has('https://example.org/old-preload'), false);
+
+    // Explicit quota recovery handler prunes preloads while preserving manual saves AND protected preloads
+    map.set('https://example.org/preload-extra', {
+      link: 'https://example.org/preload-extra',
+      paragraphs: ['Extra'],
+      headingIndexes: [],
+      manual: false,
+      savedAt: 50,
+    });
+    map.set('https://example.org/preload-bookmarked', {
+      link: 'https://example.org/preload-bookmarked',
+      paragraphs: ['Lesezeichen'],
+      headingIndexes: [],
+      manual: false,
+      savedAt: 51,
+    });
+    setProtectedOfflineLinks(new Set(['https://example.org/preload-bookmarked']));
+    const origIdb = (globalThis as { indexedDB?: unknown }).indexedDB;
+    (globalThis as { indexedDB?: unknown }).indexedDB = {};
+    try {
+      recoverStorageSpace(null);
+      await new Promise(resolve => setTimeout(resolve, 10));
+    } finally {
+      (globalThis as { indexedDB?: unknown }).indexedDB = origIdb;
+    }
+    assert.ok(map.has('https://example.org/manual-keep'));
+    assert.ok(map.has('https://example.org/preload-bookmarked'), 'Protected auto-preloaded bookmark must survive recoverStorageSpace');
+    assert.equal(map.has('https://example.org/preload-extra'), false);
+
+    // Direct call also respects registered activeProtectedLinks
+    map.set('https://example.org/preload-extra-2', {
+      link: 'https://example.org/preload-extra-2',
+      paragraphs: ['Extra 2'],
+      headingIndexes: [],
+      manual: false,
+      savedAt: 52,
+    });
+    const removed = await pruneOfflinePreloadsForQuota();
+    assert.ok(removed >= 1);
+    assert.ok(map.has('https://example.org/manual-keep'));
+    assert.ok(map.has('https://example.org/preload-bookmarked'));
+    assert.equal(map.has('https://example.org/preload-extra-2'), false);
+
+    // Permanent quota failure with image degrades to text-only retry
+    failPutCount = 1;
+    const quotaTextOnlyAdapter: OfflineStoreAdapter = {
+      ...adapter,
+      async put(record) {
+        if (record.image) {
+          const err = new Error('QuotaExceededError');
+          err.name = 'QuotaExceededError';
+          throw err;
+        }
+        map.set(record.link, record);
+      },
+    };
+    setOfflineStoreAdapterForTests(quotaTextOnlyAdapter);
+    const savedImage = await storeOfflineArticle(
+      'https://example.org/text-fallback',
+      ['Nur Text gespeichert'],
+      [],
+      'https://cdn.example.org/hero.png',
+      { manual: true, now: 200 },
+    );
+    assert.equal(savedImage, false);
+    assert.deepEqual((await readOfflineArticle('https://example.org/text-fallback'))?.paragraphs, ['Nur Text gespeichert']);
+  } finally {
+    globalThis.fetch = originalFetch;
+    setProtectedOfflineLinks(new Set());
+    setOfflineStoreAdapterForTests(null);
+  }
+});
+
+test('handles corrupted offline IndexedDB records gracefully and cleans IMAGE_CACHE on delete', async () => {
+  const deletedCacheKeys: string[] = [];
+  const originalCaches = (globalThis as { caches?: CacheStorage }).caches;
+  (globalThis as { caches?: CacheStorage }).caches = {
+    async open() {
+      return {
+        async delete(req: RequestInfo | URL) {
+          deletedCacheKeys.push(String(req));
+          return true;
+        },
+        async match() { return undefined; },
+        async put() {},
+      } as unknown as Cache;
+    },
+  } as unknown as CacheStorage;
+
+  const adapter = createMemoryAdapter();
+  adapter.map.set('corrupt-1', { link: '', paragraphs: 'not-an-array' } as unknown as OfflineArticleRecord);
+  adapter.map.set('https://example.org/valid', {
+    link: 'https://example.org/valid',
+    paragraphs: ['Gültiger Text'],
+    headingIndexes: [],
+    manual: true,
+    savedAt: 500,
+    imageUrl: 'https://cdn.example.org/valid.jpg',
+  });
+  setOfflineStoreAdapterForTests(adapter);
+
+  try {
+    const links = await listOfflineArticleLinks();
+    assert.deepEqual(links, ['https://example.org/valid']);
+
+    const texts = await readAllOfflineArticleTexts();
+    assert.deepEqual(texts, { 'https://example.org/valid': 'Gültiger Text' });
+
+    const stats = await getOfflineStorageStats();
+    assert.equal(stats.totalCount, 1);
+    assert.equal(stats.manualCount, 1);
+    assert.equal(stats.lastSavedAt, 500);
+
+    await removeOfflineArticle('https://example.org/valid');
+    assert.ok(deletedCacheKeys.includes('https://cdn.example.org/valid.jpg'));
+  } finally {
+    (globalThis as { caches?: CacheStorage }).caches = originalCaches;
     setOfflineStoreAdapterForTests(null);
   }
 });

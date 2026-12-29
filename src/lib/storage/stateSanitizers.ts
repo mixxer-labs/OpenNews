@@ -239,6 +239,7 @@ export function sanitizePreferences(raw: unknown): AppPreferences | undefined {
     hideMedia,
     hidePaywalled,
     autoOfflinePreload,
+    ...(typeof raw.wifiOnlyDownloads === 'boolean' && { wifiOnlyDownloads: raw.wifiOnlyDownloads }),
     mutedSourceIds,
     textScale: textScale.has(String(raw.textScale)) ? (raw.textScale as AppPreferences['textScale']) : DEFAULT_PREFERENCES.textScale,
     motion: motion.has(String(raw.motion)) ? (raw.motion as AppPreferences['motion']) : DEFAULT_PREFERENCES.motion,

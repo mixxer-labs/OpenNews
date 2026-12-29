@@ -1,5 +1,6 @@
 import { Capacitor, registerPlugin } from '@capacitor/core';
 import { isSafeClientHttpUrl as isSafeHttpUrl } from '../api/clientHttpUrl.ts';
+import { isQuotaExceededError, registerStorageRecoveryHandler } from '../storage/storage.ts';
 
 export interface SafeFetchImageResult {
   data: string;
@@ -26,6 +27,7 @@ export interface OfflineArticle {
   imageUrl?: string;
   manual?: boolean;
   savedAt?: number;
+  lastAccessedAt?: number;
 }
 
 export interface OfflineArticleRecord {
@@ -34,8 +36,17 @@ export interface OfflineArticleRecord {
   headingIndexes: number[];
   manual: boolean;
   savedAt: number;
+  lastAccessedAt?: number;
   image?: Blob;
   imageUrl?: string;
+}
+
+export interface OfflineStorageStats {
+  totalCount: number;
+  manualCount: number;
+  preloadCount: number;
+  estimatedBytes: number;
+  lastSavedAt: number | null;
 }
 
 export interface OfflineStoreAdapter {
@@ -53,7 +64,10 @@ const IMAGE_CACHE = 'opennews-offline-images-v1';
 
 export const MAX_MANUAL_OFFLINE_ARTICLES = 120;
 export const MAX_PRELOAD_OFFLINE_ARTICLES = 60;
+export const MAX_MANUAL_OFFLINE_BYTES = 60 * 1024 * 1024;
+export const MAX_PRELOAD_OFFLINE_BYTES = 20 * 1024 * 1024;
 export const MAX_OFFLINE_IMAGE_BYTES = 2 * 1024 * 1024;
+const LRU_TOUCH_INTERVAL_MS = 60_000;
 
 const IMAGE_MIME_RE = /^image\/(jpeg|jpg|png|webp|gif|avif)(;|$)/i;
 
@@ -109,9 +123,18 @@ const indexedDbAdapter: OfflineStoreAdapter = {
 };
 
 let activeAdapter: OfflineStoreAdapter = indexedDbAdapter;
+let activeProtectedLinks: ReadonlySet<string> = new Set();
 
 export function setOfflineStoreAdapterForTests(adapter: OfflineStoreAdapter | null): void {
   activeAdapter = adapter ?? indexedDbAdapter;
+}
+
+/**
+ * Registers links of bookmarked, saved, or queued articles so automatic quota
+ * recovery and LRU pruning never evict them even if originally auto-preloaded.
+ */
+export function setProtectedOfflineLinks(links: ReadonlySet<string>): void {
+  activeProtectedLinks = new Set(links);
 }
 
 export function isOfflineStorageSupported(): boolean {
@@ -206,38 +229,139 @@ async function fetchOfflineImageBlob(imageUrl: string, allowDirectCrossOrigin = 
   return undefined;
 }
 
-async function pruneOfflineBudget(adapter: OfflineStoreAdapter): Promise<void> {
-  const all = await adapter.getAll();
-  const manual = all.filter(item => item.manual).sort((a, b) => a.savedAt - b.savedAt);
-  const preloaded = all.filter(item => !item.manual).sort((a, b) => a.savedAt - b.savedAt);
-
-  const toDelete: string[] = [];
-  if (manual.length > MAX_MANUAL_OFFLINE_ARTICLES) {
-    for (const item of manual.slice(0, manual.length - MAX_MANUAL_OFFLINE_ARTICLES)) {
-      toDelete.push(item.link);
-    }
-  }
-  if (preloaded.length > MAX_PRELOAD_OFFLINE_ARTICLES) {
-    for (const item of preloaded.slice(0, preloaded.length - MAX_PRELOAD_OFFLINE_ARTICLES)) {
-      toDelete.push(item.link);
-    }
-  }
-  await Promise.all(toDelete.map(link => adapter.delete(link)));
+function isValidOfflineRecord(value: unknown): value is OfflineArticleRecord {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+  const r = value as Partial<OfflineArticleRecord>;
+  return typeof r.link === 'string' && r.link.length > 0 && Array.isArray(r.paragraphs);
 }
+
+function estimateRecordBytes(record: OfflineArticleRecord): number {
+  let bytes = record.link.length * 2 + (record.imageUrl?.length ?? 0) * 2;
+  for (const p of record.paragraphs) {
+    if (typeof p === 'string') bytes += p.length * 2;
+  }
+  if (record.image && typeof record.image.size === 'number' && Number.isFinite(record.image.size)) {
+    bytes += record.image.size;
+  }
+  return bytes;
+}
+
+function accessTimestamp(record: OfflineArticleRecord): number {
+  const accessed = record.lastAccessedAt;
+  if (typeof accessed === 'number' && Number.isFinite(accessed) && accessed > 0) return accessed;
+  return Number.isFinite(record.savedAt) ? record.savedAt : 0;
+}
+
+async function deleteCachedImages(urls: readonly string[]): Promise<void> {
+  if (!urls.length || typeof caches === 'undefined') return;
+  try {
+    const cache = await caches.open(IMAGE_CACHE);
+    await Promise.all(urls.map(url => cache.delete(url).catch(() => false)));
+  } catch {
+    // Non-fatal: CacheStorage may be unavailable
+  }
+}
+
+function collectEvictions(
+  items: OfflineArticleRecord[],
+  maxCount: number,
+  maxBytes: number,
+  protectedLinks: ReadonlySet<string>,
+): OfflineArticleRecord[] {
+  const ordered = [...items].sort((a, b) => accessTimestamp(a) - accessTimestamp(b));
+  let totalCount = ordered.length;
+  let totalBytes = ordered.reduce((sum, item) => sum + estimateRecordBytes(item), 0);
+  const evicted: OfflineArticleRecord[] = [];
+  for (const item of ordered) {
+    if (totalCount <= maxCount && totalBytes <= maxBytes) break;
+    if (protectedLinks.has(item.link)) continue;
+    evicted.push(item);
+    totalCount -= 1;
+    totalBytes -= estimateRecordBytes(item);
+  }
+  return evicted;
+}
+
+async function pruneOfflineBudget(
+  adapter: OfflineStoreAdapter,
+  options: {
+    protectedLinks?: ReadonlySet<string>;
+    maxPreloadArticles?: number;
+    maxPreloadBytes?: number;
+    maxManualArticles?: number;
+    maxManualBytes?: number;
+  } = {},
+): Promise<number> {
+  const protectedLinks = new Set<string>(activeProtectedLinks);
+  if (options.protectedLinks) {
+    for (const link of options.protectedLinks) protectedLinks.add(link);
+  }
+  const all = (await adapter.getAll()).filter(isValidOfflineRecord);
+  const manual = all.filter(item => item.manual);
+  const preloaded = all.filter(item => !item.manual);
+
+  const evicted = [
+    ...collectEvictions(
+      preloaded,
+      options.maxPreloadArticles ?? MAX_PRELOAD_OFFLINE_ARTICLES,
+      options.maxPreloadBytes ?? MAX_PRELOAD_OFFLINE_BYTES,
+      protectedLinks,
+    ),
+    ...collectEvictions(
+      manual,
+      options.maxManualArticles ?? MAX_MANUAL_OFFLINE_ARTICLES,
+      options.maxManualBytes ?? MAX_MANUAL_OFFLINE_BYTES,
+      protectedLinks,
+    ),
+  ];
+  if (!evicted.length) return 0;
+  const imageUrls = evicted.map(item => resolveSafeImageUrl(item.imageUrl)).filter((u): u is string => Boolean(u));
+  await Promise.all(evicted.map(item => adapter.delete(item.link)));
+  await deleteCachedImages(imageUrls);
+  return evicted.length;
+}
+
+/**
+ * Aggressively trims auto-preloaded offline articles when storage quota is tight,
+ * preserving manually saved and bookmarked articles.
+ */
+export async function pruneOfflinePreloadsForQuota(
+  protectedLinks?: ReadonlySet<string>,
+): Promise<number> {
+  if (!isOfflineStorageSupported()) return 0;
+  try {
+    return await pruneOfflineBudget(activeAdapter, {
+      protectedLinks,
+      maxPreloadArticles: 0,
+      maxPreloadBytes: 0,
+    });
+  } catch {
+    return 0;
+  }
+}
+
+registerStorageRecoveryHandler(() => {
+  void pruneOfflinePreloadsForQuota();
+});
 
 export async function readOfflineArticle(link: string): Promise<OfflineArticle | undefined> {
   if (isOfflineStorageSupported()) {
     try {
       const record = await activeAdapter.get(link);
-      if (record) {
+      if (isValidOfflineRecord(record)) {
+        const now = Date.now();
+        if (now - (record.lastAccessedAt ?? 0) > LRU_TOUCH_INTERVAL_MS) {
+          void activeAdapter.put({ ...record, lastAccessedAt: now }).catch(() => {});
+        }
         const safeImageUrl = resolveSafeImageUrl(record.imageUrl);
         return {
-          paragraphs: record.paragraphs,
-          headingIndexes: record.headingIndexes,
+          paragraphs: record.paragraphs.filter((p): p is string => typeof p === 'string'),
+          headingIndexes: Array.isArray(record.headingIndexes) ? record.headingIndexes : [],
           image: record.image,
           ...(safeImageUrl ? { imageUrl: safeImageUrl } : {}),
           manual: record.manual,
           savedAt: record.savedAt,
+          ...(record.lastAccessedAt !== undefined ? { lastAccessedAt: record.lastAccessedAt } : {}),
         };
       }
     } catch {
@@ -268,35 +392,66 @@ export async function storeOfflineArticle(
   paragraphs: string[],
   headingIndexes: number[],
   imageUrl?: string,
-  options: { manual?: boolean; now?: number; skipCrossOriginImageFetch?: boolean } = {},
+  options: {
+    manual?: boolean;
+    now?: number;
+    lastAccessedAt?: number;
+    skipCrossOriginImageFetch?: boolean;
+    protectedLinks?: ReadonlySet<string>;
+  } = {},
 ): Promise<boolean> {
   if (!isOfflineStorageSupported()) {
     throw new Error('Offline storage unavailable');
   }
-  const existing = await activeAdapter.get(link).catch(() => undefined);
+  const existingRaw = await activeAdapter.get(link).catch(() => undefined);
+  const existing = isValidOfflineRecord(existingRaw) ? existingRaw : undefined;
   const manual = options.manual ?? existing?.manual ?? true;
   const allowDirectCrossOrigin = manual && !options.skipCrossOriginImageFetch;
   const safeImageUrl = resolveSafeImageUrl(imageUrl);
   const safeExistingImageUrl = resolveSafeImageUrl(existing?.imageUrl);
   const storedImageUrl = safeImageUrl ?? safeExistingImageUrl;
   const image = safeImageUrl ? await fetchOfflineImageBlob(safeImageUrl, allowDirectCrossOrigin) : existing?.image;
-  const record: OfflineArticleRecord = {
+  const now = options.now ?? Date.now();
+  const baseRecord: OfflineArticleRecord = {
     link,
     paragraphs,
     headingIndexes,
     manual: existing?.manual ? true : manual,
-    savedAt: options.now ?? Date.now(),
-    ...(image ? { image } : {}),
+    savedAt: now,
+    lastAccessedAt: options.lastAccessedAt ?? now,
     ...(storedImageUrl ? { imageUrl: storedImageUrl } : {}),
   };
-  await activeAdapter.put(record);
-  await pruneOfflineBudget(activeAdapter);
-  return Boolean(image);
+  let savedWithImage = Boolean(image);
+  const recordWithImage: OfflineArticleRecord = image ? { ...baseRecord, image } : baseRecord;
+  try {
+    await activeAdapter.put(recordWithImage);
+  } catch (err) {
+    if (!isQuotaExceededError(err)) throw err;
+    const keepLinks = new Set(options.protectedLinks ?? []);
+    keepLinks.add(link);
+    await pruneOfflineBudget(activeAdapter, {
+      protectedLinks: keepLinks,
+      maxPreloadArticles: 0,
+      maxPreloadBytes: 0,
+    });
+    try {
+      await activeAdapter.put(recordWithImage);
+    } catch (retryErr) {
+      if (!isQuotaExceededError(retryErr) || !image) throw retryErr;
+      await activeAdapter.put(baseRecord);
+      savedWithImage = false;
+    }
+  }
+  await pruneOfflineBudget(activeAdapter, { protectedLinks: options.protectedLinks });
+  return savedWithImage;
 }
 
 export async function removeOfflineArticle(link: string): Promise<void> {
   if (isOfflineStorageSupported()) {
+    const existing = await activeAdapter.get(link).catch(() => undefined);
+    const imageUrl = isValidOfflineRecord(existing) ? resolveSafeImageUrl(existing.imageUrl) : undefined;
     await activeAdapter.delete(link).catch(() => {});
+    if (imageUrl) await deleteCachedImages([imageUrl]);
   }
   if (typeof caches !== 'undefined') {
     try {
@@ -315,7 +470,7 @@ export async function listOfflineArticleLinks(): Promise<string[]> {
   if (!isOfflineStorageSupported()) return [];
   try {
     const all = await activeAdapter.getAll();
-    return all.map(item => item.link);
+    return all.filter(isValidOfflineRecord).map(item => item.link);
   } catch {
     return [];
   }
@@ -331,12 +486,41 @@ export async function readAllOfflineArticleTexts(): Promise<Record<string, strin
     const all = await activeAdapter.getAll();
     const out: Record<string, string> = {};
     for (const record of all) {
-      if (record.paragraphs.length > 0) {
-        out[record.link] = record.paragraphs.join(' ');
+      if (!isValidOfflineRecord(record)) continue;
+      const cleanParagraphs = record.paragraphs.filter((p): p is string => typeof p === 'string');
+      if (cleanParagraphs.length > 0) {
+        out[record.link] = cleanParagraphs.join(' ');
       }
     }
     return out;
   } catch {
     return {};
+  }
+}
+
+/**
+ * Returns offline storage count, estimated byte footprint, and newest save timestamp.
+ */
+export async function getOfflineStorageStats(): Promise<OfflineStorageStats> {
+  if (!isOfflineStorageSupported()) {
+    return { totalCount: 0, manualCount: 0, preloadCount: 0, estimatedBytes: 0, lastSavedAt: null };
+  }
+  try {
+    const all = (await activeAdapter.getAll()).filter(isValidOfflineRecord);
+    let manualCount = 0;
+    let preloadCount = 0;
+    let estimatedBytes = 0;
+    let lastSavedAt: number | null = null;
+    for (const record of all) {
+      if (record.manual) manualCount += 1;
+      else preloadCount += 1;
+      estimatedBytes += estimateRecordBytes(record);
+      if (typeof record.savedAt === 'number' && Number.isFinite(record.savedAt) && record.savedAt > 0) {
+        if (lastSavedAt === null || record.savedAt > lastSavedAt) lastSavedAt = record.savedAt;
+      }
+    }
+    return { totalCount: all.length, manualCount, preloadCount, estimatedBytes, lastSavedAt };
+  } catch {
+    return { totalCount: 0, manualCount: 0, preloadCount: 0, estimatedBytes: 0, lastSavedAt: null };
   }
 }
