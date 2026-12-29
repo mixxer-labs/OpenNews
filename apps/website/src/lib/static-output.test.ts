@@ -138,13 +138,29 @@ test('live-mode structured data matches visible FAQ questions and omits aggregat
     assert.match(html, /hreflang="de"/);
     assert.match(html, /hreflang="en"/);
     assert.match(html, /hreflang="x-default"/);
+    assert.match(html, /fetchpriority="high"/);
+    assert.match(html, /name="twitter:title"/);
+    assert.match(html, /name="google-site-verification" content="QgZHgxHP8tPulBF9XU16_nGnNHHR5VRk_p2ofiPTLeg"/);
 
     const ld = extractJsonLd(html);
     assert.doesNotMatch(JSON.stringify(ld), /aggregateRating/);
 
-    const app = ld['@graph'].find((n) => n['@type'] === 'MobileApplication');
-    assert.ok(app, `${name}: missing MobileApplication node`);
+    const org = ld['@graph'].find((n) => n['@type'] === 'Organization') as
+      | { logo?: { url?: string }; sameAs?: string[] }
+      | undefined;
+    assert.ok(org, `${name}: missing Organization node`);
+    assert.equal(org.logo?.url, 'https://opennews-app.pages.dev/icon-512.png');
+    assert.ok(org.sameAs?.includes('https://opennews-app.pages.dev/changelog.xml'));
+
+    const app = ld['@graph'].find((n) =>
+      Array.isArray(n['@type'])
+        ? n['@type'].includes('SoftwareApplication') && n['@type'].includes('WebApplication')
+        : n['@type'] === 'SoftwareApplication',
+    ) as { softwareVersion?: string; screenshot?: string[]; license?: string } | undefined;
+    assert.ok(app, `${name}: missing SoftwareApplication/WebApplication node`);
     assert.equal(app.softwareVersion, productData.version);
+    assert.equal(app.license, 'https://www.gnu.org/licenses/agpl-3.0.html');
+    assert.equal(app.screenshot?.length, 7);
 
     const faqNode = ld['@graph'].find((n) => n['@type'] === 'FAQPage') as
       | { mainEntity: Array<{ name: string }> }

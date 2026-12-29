@@ -1,13 +1,39 @@
 # OpenNews
 
-> Datenschutzfreundliche Nachrichten-App für Web und Android: RSS-, Atom-,
-> JSON- und Podcast-Feeds in 6 Sprachen, lokal personalisiert, ohne Konto,
-> ohne Werbung und ohne Tracking.
+> Open-Source-Nachrichten-App und RSS-Reader für Web (PWA) und Android — lokal personalisiert, ohne Algorithmus-Blackbox, ohne Konto, ohne Werbung und ohne Tracking.
 
-- Open Source (AGPL-3.0-or-later): https://github.com/mixxermannipro/OpenNews/blob/main/LICENSE
+Version: `0.6.0` (Build `18`, Lizenz: `AGPL-3.0-or-later`)
+
+## Kernfunktionen
+
+- **Quellen & Sprachen:** 196 kuratierte Feeds (RSS, Atom, JSON, Podcasts) in 6 Sprachen (`de`, `en`, `fr`, `es`, `it`, `pt`), 29 Starterpakete (inkl. aller 16 Bundesländer) sowie OPML-Import und -Export.
+- **Drei klare Startansichten:** *Heute* (Aufmacher mit 2-Minuten-Tagesbriefing), *Für dich* (lokale Themengewichtung mit 21-Tage-Zerfall) und *Neueste* (streng chronologisch).
+- **Zero-API-Perspektivenvergleich:** Dubletten-Clustering bündelt Berichte mehrerer Verlage zu derselben Story — ohne API-Schlüssel und ohne Cloud-Profil.
+- **Live-Radio, Audio & Widget:** 72 kuratierte HTTPS-Live-Radiosender (u. a. Deutschlandfunk, BR24, SWR3, BBC World Service, NDR Info, WDR 5) mit Android-Auto-Synchronisation, kurzen Video-Clips, Offline-Paket (bis zu 25 Artikel) und Android-Homescreen-Widget.
+- **Datenschutz & Verlagsrechte:** 0 Tracker, kein Benutzerkonto, keine Werbung. Einstellungen, Lesezeichen und Verlauf bleiben lokal auf dem Gerät (JSON-Backup, optionaler QR-WLAN-Abgleich ohne Cloud). Auf Android direkter Feed-Abruf; im Web über zustandslose Cloudflare Pages Functions ohne Zugriffslogs. Paywalls werden gekennzeichnet und niemals umgangen.
+- **Plattformen:** Sofort als Progressive Web App (PWA) unter `/app/` auf Desktop, Android, iPhone und iPad; native Android-App im geschlossenen Google-Play-Test (keine native iOS-App / kein iOS-Widget).
+
+## Wichtige URLs
+
+- [Startseite (Deutsch)](https://opennews-app.pages.dev/): Produktüberblick, Tour, Datenschutz und FAQ
+- [English Landing Page](https://opennews-app.pages.dev/en/): Product overview, features, privacy and FAQ in English
+- [Web-App (PWA)](https://opennews-app.pages.dev/app/): Direkt im Browser starten oder auf dem Startbildschirm installieren
+- [Funktionen (DE)](https://opennews-app.pages.dev/features/): Detaillierte Funktionsübersicht
+- [Features (EN)](https://opennews-app.pages.dev/en/features/): Full English feature overview
+- [Privatsphäre & Architektur](https://opennews-app.pages.dev/privatsphaere/): Datenwege im Web und auf Android
+- [FAQ](https://opennews-app.pages.dev/faq/): Antworten zu Kosten, Konto, Feed-Abruf, Sprachen, iOS/Android und Verlagsrechten
+- [Changelog](https://opennews-app.pages.dev/changelog/): Alle Änderungen nach Version
+- [Changelog Atom-Feed](https://opennews-app.pages.dev/changelog.xml): Maschinenlesbarer Release-Feed
+- [Datenschutzerklärung (DE & EN)](https://opennews-app.pages.dev/datenschutz/): Vollständige Datenschutzhinweise
+- [Impressum](https://opennews-app.pages.dev/impressum/): Anbieterkennzeichnung
+- [Kontakt](https://opennews-app.pages.dev/kontakt/): Feedback, Fehler und Datenschutzfragen
+
+## Open Source, Lizenz & Verbreitung
+
 - Quellcode: https://github.com/mixxermannipro/OpenNews
+- Lizenz (AGPL-3.0-or-later): https://www.gnu.org/licenses/agpl-3.0.html
+- Repository-Lizenzdatei: https://github.com/mixxermannipro/OpenNews/blob/main/LICENSE
+- Quellen & Nutzungsrechte: https://github.com/mixxermannipro/OpenNews/blob/main/docs/legal/quellen-rechte.md
 - Drittlizenzen: https://github.com/mixxermannipro/OpenNews/blob/main/THIRD_PARTY_NOTICES.md
-- Lizenzierung im Detail: https://github.com/mixxermannipro/OpenNews/blob/main/docs/licensing.md
-- Name und Logo sind nicht mitlizenziert: https://github.com/mixxermannipro/OpenNews/blob/main/TRADEMARKS.md
-- Produktwebsite: https://opennews-app.pages.dev/
-- Web-App: https://opennews-app.pages.dev/app/
+- Marke und Logo sind nicht mitlizenziert: https://github.com/mixxermannipro/OpenNews/blob/main/TRADEMARKS.md
+- Geschlossener Google-Play-Test: https://play.google.com/apps/testing/io.opennews.app
