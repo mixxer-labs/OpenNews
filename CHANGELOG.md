@@ -4,6 +4,22 @@ Alle wesentlichen Änderungen an **OpenNews** werden in dieser Datei dokumentier
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-29
+
+### Hinzugefügt
+- **Lokale KI-Laufzeit (Android LiteRT-LM):** Neuer App-interner Modell-Manager (`LiteRtLmPlugin.java`, `modelCatalog.ts`, `liteRtLm.ts`) für **Gemma 4 E2B IT** (Standard-Empfehlung, Apache-2.0) und **Gemma 4 E4B IT** (ab 10 GB RAM, Apache-2.0) mit gepinnten Hugging-Face-Commits, WLAN-only-Standard, 512-MB-Speicherprüfung, HTTP-`Range`-Fortsetzung, SHA-256-Prüfung, Hintergrund-Entladen und automatischem GPU→CPU-Laufzeit-Fallback (auf Honor Magic 9 Pro Max / API 37 verifiziert; warm `4,1 s`).
+- **ML Kit Prompt API & Evaluation:** Direkte Anbindung von `com.google.mlkit:genai-prompt:1.0.0` in `LocalAI.java` (`D-013`: `litertlm-android:0.19.1` für JDK-21-Kompatibilität) sowie automatisierte **52/52 DE/EN-Evaluationssuite** (`docs/agent/AI_EVAL.md`) gegen Halluzinationen, erfundene Zahlen, Fake-URLs und Prompt-Injection.
+- **Play-konformer KI-Meldeweg:** Nutzerinitiierter Meldedialog ohne Telemetrie in `ReaderSummaryDialog.tsx` mit Kategorie, Notiz, exakter Export-Vorschau, lokalem Vormerken und GitHub-Issue-Link.
+- **Bewegungssystem & Haptik:** Drei CSS-`linear()`-Feder-Tokens (`--motion-spring-fast`, `--motion-spring-standard`, `--motion-spring-bouncy`) für compositor-freundliche `transform`/`opacity`-Übergänge, sanfte `scaleX`-Download-Fortschrittsanzeige, Haptik-Signale (`OpenNewsHaptics`) und vollständige `prefers-reduced-motion`-Unterstützung (**`0,70 %` Janky frames** auf Honor Magic 9 Pro Max).
+
+### Geändert
+- **Fokus & Verkleinerung (Spur B):** Initiales JS auf **`177,1 KiB` gzip** (`< 180 KiB`) gesenkt; Android-Release-AAB mit `arm64-v8a` (`D-011`) inkl. LiteRT-LM auf **`24,3 MB`** (`-26 %` vs. `33,04 MB`) verkleinert (alle 3 `.so`-Bibliotheken 16-KB-konform); R8-Release-APK **`44,25 MB`** (`-31 %` vs. 64 MB).
+- **Schema v8 (`storageMigrations.ts`):** Entfernt beim Upgrade automatisch veraltete Cloud-Provider, API-Schlüssel, Custom-Endpoints, `opennews_web_secret_*`, `opennews_persist_web_keys` und `opennews_ai_consent_v1`; alle Abos, Lesezeichen, Verläufe, Highlights, Ordner und Einstellungen bleiben vollständig erhalten.
+- **Übersetzung & Barrierefreiheit:** `getSummaryStyleLabel` für alle 6 Sprachen (`de`, `en`, `fr`, `es`, `it`, `pt`), `ReaderFeedNav`-Kontrast (`--ink-soft`), getrennte Opacity-Kurve für `.reader-sheet-enter` und deterministische axe-Prüfung (58/58 E2E, Tablet light/dark 0 axe).
+
+### Entfernt
+- BYOK-Cloud-KI, Cloud-TTS, benutzerdefinierte Endpunkte, KI-/TTS-Server-Proxys (`/api/ai/proxy`, `/api/tts/proxy`), WebCrypto-/Android-Keystore-Schlüsseltresor, das vertikale Clips-Theater (normale Video-Karten, Podcasts, 72 HTTPS-Radiosender und Android Auto bleiben erhalten) sowie veraltete `docs/audit/`-Notizen.
+
 ## [0.7.0] - 2026-12-29
 
 ### Hinzugefügt

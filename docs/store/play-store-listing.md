@@ -21,7 +21,7 @@ HIGHLIGHTS
 • Eigene Quellen & RSS-Feeds hinzufügen sowie Abos per OPML importieren und exportieren
 • Ruhige Artikelansicht mit optionalem Volltext-Abruf pro Quelle, Tracking-freien Links, Bild-Karten und Link zum Original
 • Scrollbarer Nachrichtenfeed als Android-Widget mit eigenen Filtern und Layouts
-• Optionale Vor-Ort-Übersetzung englischer Artikel und frei konfigurierbare KI-Funktionen mit eigenem Schlüssel (belegt & als „KI-generiert“ markiert)
+• Optionale Vor-Ort-Übersetzung englischer Artikel und rein lokale KI-Funktionen auf dem Gerät (ohne Cloud, ohne Konto, ohne API-Schlüssel; belegt & als „KI-generiert“ markiert)
 
 DATENSCHUTZ IM FOKUS
 Deine Quellenauswahl, Lesezeichen, dein Leseverlauf und die Personalisierung bleiben auf deinem Gerät. Für den Einstieg ist kein Konto nötig.
@@ -46,7 +46,7 @@ HIGHLIGHTS
 • Discover topics and publishers, add your own RSS feeds, and import or export OPML lists
 • Clean article reader with optional per-source full-text loading, tracking-free links, image cards, and direct link to the original
 • Scrollable Android home screen news widget with its own filters and layouts
-• Optional on-device translation for English articles and bring-your-own-key AI tools (cited & labelled "AI-generated")
+• Optional on-device translation for English articles and strictly on-device AI tools (no cloud, no account, no API keys; cited & labelled "AI-generated")
 
 PRIVACY FIRST
 Your selected sources, bookmarks, reading history and personalisation stay on your device. No account is required to start reading.
@@ -55,13 +55,13 @@ OpenNews is open source (AGPL-3.0-or-later). Source code and third-party license
 
 ## Datensicherheit (Play Console) – ausgefüllte Angaben (Issue #274)
 
-Stand: 27. Dezember 2026. Grundlage ist die Datenschutzerklärung (Version 1.1, `docs/legal/datenschutz.md`). Nur angeben, was die App/die eingebundenen SDKs wirklich tun:
+Stand: 29. Dezember 2026. Grundlage ist die Datenschutzerklärung (Version 1.2, `docs/legal/datenschutz.md`). Nur angeben, was die App/die eingebundenen SDKs wirklich tun:
 
 | Play-Kategorie | Erfasst? | Details (wahrheitsgemäß ausfüllen) |
 | --- | --- | --- |
 | Persönliche Daten (Name, Adresse, E-Mail, Telefon) | **Nein** | Kein Konto, keine Registrierung. Support läuft nur über vom Nutzer selbst gesendete Nachrichten außerhalb des Formulars. |
 | Standort | **Nein** | Kein GPS/Standortzugriff. Die Region ist eine manuelle Einstellung und bleibt auf dem Gerät. |
-| Finanzielle Daten | **Nein** | Keine Zahlungsdaten. Vom Nutzer hinterlegte KI-Schlüssel sind dessen eigene Anbieter-Schlüssel, werden auf Android im Keystore und im Web nur flüchtig in `sessionStorage` bzw. passphrase-verschlüsselt im WebCrypto-Tresor (`opennews_web_secret_vault_v1`) gespeichert und nie an OpenNews gesendet (im Web nur kurz durch den eigenen Server des Nutzers gereicht, nicht gespeichert). |
+| Finanzielle Daten | **Nein** | Keine Zahlungsdaten, keine API-Schlüssel und keine externen Cloud-KI-/TTS-Konten (seit Version 0.8.0 vollständig entfernt). |
 | Gesundheit, Nachrichten* (Inhalte) | **Nein** (als Erfassung) | Gelesene Artikel, Verlauf und Interessen bleiben auf dem Gerät (lokale Personalisierung). Sie werden nicht an OpenNews übertragen. (*Google-Kategorien „Web browsing"/„App activity" werden dadurch nicht erfasst, solange nichts off-device geht.) |
 | Fotos/Videos/Dateien | **Nein** (außer Nutzer-Aktionen) | Keine Erfassung. Nutzer gewählte Backup-/OPML-Dateien bleiben lokal bzw. gehen nur an den vom Nutzer gewählten Ort. |
 | Audio-Dateien / Sprachdaten | **Nicht erhoben / nicht geteilt** | Vorlesen nutzt ausschließlich die lokale Systemstimme des Geräts. Es erfolgt keine Übertragung an Cloud-TTS-Anbieter. |
@@ -74,6 +74,20 @@ Stand: 27. Dezember 2026. Grundlage ist die Datenschutzerklärung (Version 1.1, 
 | Unabhängige Sicherheitsprüfung | **Nein** | Keine externe Prüfung behauptet. |
 
 Hinweis fürs Formular: „Geteilt" bedeutet hier immer: nur an den vom Nutzer gewählten/vom Nutzer aufgerufenen Empfänger, nie zu Werbung, nie Verkauf, nie Tracking. Die Erklärung „Daten werden nicht zu Tracking-Zwecken gesammelt" ist zutreffend.
+
+## Release Notes `0.8.0` (≤ 500 Zeichen je Sprache)
+
+**de-DE:**
+> • Nur noch lokale KI ohne Cloud, Konto oder API-Schlüssel (alte Keys werden beim Update bereinigt)
+> • Optionaler Modell-Download auf Android: Gemma 4 E2B IT / E4B IT (Apache-2.0, WLAN-Standard, SHA-256)
+> • Meldeweg für KI-Inhalte ohne Telemetrie & lokalisierte Zusammenfassungsstile (6 Sprachen)
+> • Geschmeidigere Feder-Animationen, Haptik & kleineres AAB (~24 MB, 16-KB-konform)
+
+**en-US:**
+> • Strictly on-device AI with no cloud, account, or API keys (legacy keys cleaned on upgrade)
+> • Optional Android model download: Gemma 4 E2B IT / E4B IT (Apache-2.0, Wi-Fi default, SHA-256)
+> • User-initiated AI content report flow with zero telemetry & localized summary styles (6 languages)
+> • Smoother spring motion, haptics & smaller AAB (~24 MB, 16-KB aligned)
 
 ## Grafik und Telefon-Screenshots
 

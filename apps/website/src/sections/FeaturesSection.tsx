@@ -165,7 +165,7 @@ export function FeaturesSection({ locale = 'de' }: { locale?: Locale }) {
                 </li>
                 <li className="p-3 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)]">
                   <span className="font-semibold text-[var(--text-primary)] block">
-                    {isEn ? 'Optional BYOK AI & on-device tools' : 'Optionale KI & lokale Übersetzung'}
+                    {isEn ? 'Optional on-device AI & local translation' : 'Optionale lokale KI & Übersetzung'}
                   </span>
                   {isEn
                     ? 'Summaries, article Q&A or cloud voices run only if you configure your own provider or local on-device model.'

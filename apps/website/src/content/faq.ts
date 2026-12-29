@@ -65,7 +65,7 @@ export const faqEntriesDe: FaqEntry[] = [
   },
   {
     question: 'Kann ich ein Backup erstellen oder Geräte abgleichen?',
-    answer: 'Ja. Alle Abos, Ordner, Lesezeichen und Einstellungen lassen sich lokal als JSON-Datei (optional mit Passphrase verschlüsselt) sichern – API-Schlüssel werden nie exportiert. Im eigenen Heim-WLAN steht zudem ein optionaler Geräte-Abgleich ohne Cloud bereit.',
+    answer: 'Ja. Alle Abos, Ordner, Lesezeichen und Einstellungen lassen sich lokal als JSON-Datei (optional mit Passphrase verschlüsselt) sichern. Im eigenen Heim-WLAN steht zudem ein optionaler Geräte-Abgleich ohne Cloud bereit.',
   },
 ];
 
