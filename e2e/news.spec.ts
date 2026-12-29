@@ -136,29 +136,27 @@ test('imports a feed from OPML', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'OPML Testquelle: Aktiv' })).toBeVisible();
 });
 
-test('opens portrait clips full-screen, keeps the sound choice and closes the player', async ({ page }) => {
+test('media view displays normal video cards and radio without removed portrait clips theater', async ({ page }) => {
   await page.route('https://example.org/clips/*.webm', route =>
     route.fulfill({ path: 'e2e/fixtures/portrait.webm', contentType: 'video/webm' }));
   await page.route('**/api/feeds/fetch', route => {
     const { feeds } = route.request().postDataJSON() as { feeds: NewsSource[] };
     const source = feeds[0];
-    const articles: NewsArticle[] = [1, 2, 3].map(index => ({
-      id: 'clip-' + index,
+    const articles: NewsArticle[] = [1, 2].map(index => ({
+      id: 'video-' + index,
       sourceId: source.id,
       sourceName: source.name,
       sourceShortCode: source.shortCode,
       sourceColor: source.accentColor,
-      title: 'Testclip ' + index,
+      title: 'Testvideo ' + index,
       summary: '',
       paragraphs: [],
-      link: 'https://example.org/clips/' + index,
+      link: 'https://example.org/videos/' + index,
       category: source.category,
       publishedAt: new Date(Date.now() - 60_000 * index).toISOString(),
       readingTimeMin: 1,
       keywords: [],
-      media: [index === 3
-        ? { type: 'youtube', url: 'https://www.youtube-nocookie.com/embed/abcdefghijk', portrait: true }
-        : { type: 'video', url: 'https://example.org/clips/' + index + '.webm', portrait: true }],
+      media: [{ type: 'video', url: 'https://example.org/clips/' + index + '.webm', portrait: false }],
     }));
     return route.fulfill({ json: { articles, feedStatuses: [] } });
   });
@@ -166,38 +164,9 @@ test('opens portrait clips full-screen, keeps the sound choice and closes the pl
   await page.reload();
   await enterApp(page);
   await page.getByRole('button', { name: 'Video & Audio' }).click();
-  const clipsRail = page.getByRole('region', { name: 'Kurze Clips' });
-  await clipsRail.getByRole('button', { name: 'Testclip 1', exact: true }).click();
-  const dialog = page.getByRole('dialog', { name: 'Clips' });
-  await expect(dialog).toBeVisible();
-  expect(await dialog.boundingBox()).toEqual({ x: 0, y: 0, width: 390, height: 844 });
-
-  const player = dialog.locator('video');
-  const playingClip = dialog.getByRole('listitem').filter({ has: page.locator('video') });
-  await expect(player).toHaveAttribute('src', /1\.webm$/);
-  await expect(player).toHaveJSProperty('muted', false);
-  await playingClip.getByRole('button', { name: 'Ton aus' }).and(page.locator('[aria-pressed]')).click();
-  await expect(player).toHaveJSProperty('muted', true);
-  const clips = dialog.getByRole('list', { name: 'Clips' });
-  await clips.evaluate(element => element.scrollTo(0, element.clientHeight));
-  await expect(player).toHaveAttribute('src', /2\.webm$/);
-  await expect(player).toHaveJSProperty('muted', true);
-  await playingClip.getByRole('button', { name: 'Ton an' }).and(page.locator('[aria-pressed]')).click();
-  await clips.evaluate(element => element.scrollTo(0, 2 * element.clientHeight));
-  const youtube = dialog.locator('iframe');
-  await expect(youtube).toHaveAttribute('src', /autoplay=1/);
-  await expect(youtube).toHaveAttribute('src', /mute=1/);
-  await expect(youtube).toHaveAttribute('src', /enablejsapi=1/);
-  expect((await youtube.boundingBox())!.height).toBeGreaterThan(844 * 0.68);
-  await page.setViewportSize({ width: 844, height: 400 });
-  await clips.evaluate(element => element.scrollTo(0, 2 * element.clientHeight));
-  await expect.poll(async () => {
-    const bounds = await youtube.boundingBox();
-    return bounds ? Math.min(bounds.width, bounds.height) : 0;
-  }).toBeGreaterThanOrEqual(200);
-  await dialog.getByRole('button', { name: 'Schließen' }).click();
-  await expect(dialog).toBeHidden();
-  await expect(dialog.locator('video, iframe')).toHaveCount(0);
+  await expect(page.getByText('Testvideo 1')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Clips', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('region', { name: 'Kurze Clips' })).toHaveCount(0);
 });
 
 test('reads a saved article offline', async ({ page, context }) => {
@@ -250,13 +219,6 @@ test('generates an audio briefing on demand and starts speech', async ({ page })
       resume: { value: () => { paused = false; } },
     });
   });
-  let briefingText = '';
-  await page.route('**/api/ai/proxy', route => {
-    const { prompt } = route.request().postDataJSON() as { prompt: string };
-    const data = JSON.parse(prompt.split('\n').find(line => line.startsWith('{'))!) as { articles: Array<{ source: string }> };
-    briefingText = `Guten Morgen. Laut ${data.articles[0].source} erscheint heute eine Testmeldung.`;
-    return route.fulfill({ json: { text: JSON.stringify({ text: briefingText }) } });
-  });
   await page.reload();
   await enterApp(page);
   await page.setViewportSize({ width: 320, height: 640 });
@@ -273,11 +235,8 @@ test('generates an audio briefing on demand and starts speech', async ({ page })
   const briefing = page.getByRole('dialog').filter({ has: page.locator('#briefing-title') });
   await expect(briefing).toBeVisible();
   expect(await tabBar.boundingBox()).toEqual(position);
-  await briefing.getByRole('button', { name: 'Mit KI vertiefen' }).click();
-  await expect.poll(() => briefingText).not.toBe('');
-  await expect(briefing.getByText(briefingText, { exact: true })).toBeVisible();
   await briefing.getByRole('button', { name: 'Tagesüberblick anhören' }).click();
-  await expect(page.locator('html')).toHaveAttribute('data-spoken-briefing', briefingText);
+  await expect(page.locator('html')).toHaveAttribute('data-spoken-briefing', /.+/);
   await briefing.getByRole('button', { name: 'Wiedergabe pausieren' }).click();
   await expect(briefing.getByRole('status')).toHaveText('Wiedergabe pausieren');
   await briefing.getByRole('button', { name: 'Wiedergabe fortsetzen' }).click();
@@ -285,13 +244,13 @@ test('generates an audio briefing on demand and starts speech', async ({ page })
   await briefing.getByRole('button', { name: 'Wiedergabe pausieren' }).click();
   await briefing.getByRole('button', { name: 'Wiedergabe stoppen' }).click();
   await briefing.getByRole('button', { name: 'Tagesüberblick anhören' }).click();
-  await expect(page.locator('html')).toHaveAttribute('data-spoken-briefing', briefingText);
+  await expect(page.locator('html')).toHaveAttribute('data-spoken-briefing', /.+/);
   await page.keyboard.press('Escape');
   await expect(briefing).toBeHidden();
   await expect(trigger).toBeFocused();
   const miniBriefing = page.getByRole('complementary', { name: 'Tagesüberblick' });
   await expect(miniBriefing).toBeVisible();
-  await expect(page.locator('html')).toHaveAttribute('data-spoken-briefing', briefingText);
+  await expect(page.locator('html')).toHaveAttribute('data-spoken-briefing', /.+/);
   await miniBriefing.getByRole('button', { name: 'Wiedergabe stoppen' }).click();
   await expect(page.locator('html')).not.toHaveAttribute('data-spoken-briefing');
   await expect(miniBriefing).toBeHidden();
@@ -399,8 +358,8 @@ test('moves between home sections while respecting both reduced-motion settings'
   await reducedBriefing.getByRole('button', { name: 'Schließen' }).click();
   await expect(reducedBriefing).toBeHidden();
   await dock.getByRole('button', { name: 'Video & Audio' }).click();
-  await page.getByRole('button', { name: 'Clips', exact: true }).click();
-  await expect(page.getByText('Noch keine Kurz-Clips verfügbar')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Radio', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Clips', exact: true })).toHaveCount(0);
 });
 
 test('keeps notification and personalization settings in their own groups on the web', async ({ page }) => {

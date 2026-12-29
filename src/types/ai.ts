@@ -1,4 +1,4 @@
-export type AIProviderId = 'google' | 'openai' | 'anthropic' | 'mistral' | 'custom' | 'device';
+export type AIProviderId = 'device';
 
 export type AICapability =
   | 'summarize'
@@ -14,16 +14,16 @@ export type AICapability =
 
 export type AIAvailability = 'available' | 'downloadable' | 'downloading' | 'unavailable';
 
-export type AIExecutionLocation = 'device' | 'own-endpoint' | 'cloud';
+export type AIExecutionLocation = 'device';
 
-export type AIMode = 'auto-private' | 'best-quality' | 'off';
+export type AIMode = 'auto-private' | 'off';
 
 export interface AIProvenance {
   providerId: string;
   providerLabel: string;
   where: AIExecutionLocation;
   model?: string;
-  path?: 'device' | 'direct' | 'server';
+  path?: 'device';
   generatedAt: string;
 }
 
@@ -31,17 +31,13 @@ export type SummaryStyle = 'highlights' | 'five-w' | 'plain' | 'english';
 
 export interface AIProviderConfig {
   provider: AIProviderId;
-  apiKey: string;
   model: string;
-  customEndpoint?: string;
   autoSummarize: boolean;
   summaryStyle?: SummaryStyle;
   mode?: AIMode;
-  allowLanHttpOnAndroid?: boolean;
-  sessionOnlyKey?: boolean;
 }
 
-export type TTSProviderId = 'system' | 'google' | 'openai' | 'elevenlabs' | 'custom';
+export type TTSProviderId = 'system';
 
 export type TTSScenarioId = 'article' | 'briefing' | 'focus';
 
@@ -54,10 +50,8 @@ export interface TTSScenarioConfig {
 
 export interface TTSProviderConfig {
   provider: TTSProviderId;
-  apiKey: string;
   model: string;
   voice: string;
-  customEndpoint?: string;
   scenarios: Record<TTSScenarioId, TTSScenarioConfig>;
 }
 

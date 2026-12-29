@@ -419,6 +419,50 @@ export function runStorageMigrations(
     }
   }
 
+  // Migration v8: remove retired BYOK cloud AI/TTS keys, custom endpoints, and cloud consents (0.8.0 is local-only)
+  if (currentVersion < 8) {
+    try {
+      const rawAi = local.getItem('opennews_ai_config');
+      if (rawAi) {
+        const parsed = JSON.parse(rawAi) as Record<string, unknown>;
+        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+          local.setItem('opennews_ai_config', JSON.stringify(migrateAIConfig(parsed)));
+        }
+      }
+    } catch {
+      // Keep user data untouched if malformed
+    }
+    try {
+      const rawTts = local.getItem('opennews_tts_config');
+      if (rawTts) {
+        const parsedTts = JSON.parse(rawTts) as Partial<TTSProviderConfig>;
+        if (parsedTts && typeof parsedTts === 'object' && !Array.isArray(parsedTts)) {
+          local.setItem('opennews_tts_config', JSON.stringify(migrateTTSConfig(parsedTts)));
+        }
+      }
+    } catch {
+      // Keep user data untouched if malformed
+    }
+    for (const secretKey of [
+      'opennews_web_secret_ai_api_key',
+      'opennews_web_secret_tts_api_key',
+      'opennews_web_secret_vault_v1',
+      'opennews_persist_web_keys',
+      'opennews_ai_consent_v1',
+    ] as const) {
+      try {
+        local.removeItem(secretKey);
+      } catch {
+        // Ignore storage restrictions
+      }
+      try {
+        session?.removeItem(secretKey);
+      } catch {
+        // Ignore storage restrictions
+      }
+    }
+  }
+
   try {
     local.setItem(STORAGE_SCHEMA_KEY, String(STORAGE_SCHEMA_VERSION));
   } catch {

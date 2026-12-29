@@ -9,10 +9,9 @@ import type {
 } from '../../types/news';
 
 export type AIRouterProviderId =
+  | 'litert-lm'
   | 'android-nano'
   | 'chrome-builtin'
-  | 'own-endpoint'
-  | 'byok-cloud'
   | 'extractive'
   | 'system-tts'
   | 'none';
@@ -20,6 +19,7 @@ export type AIRouterProviderId =
 export type AIRouterPlatform = 'android' | 'web' | 'ios';
 
 export interface ProviderCapabilityMatrix {
+  litertLm?: Partial<Record<AICapability, AIAvailability>>;
   androidNano?: Partial<Record<AICapability, AIAvailability>>;
   chromeBuiltin?: Partial<Record<AICapability, AIAvailability>>;
 }
@@ -31,9 +31,6 @@ export interface RouterInput {
   mode: AIMode;
   config: AIProviderConfig;
   availability?: ProviderCapabilityMatrix;
-  hasCloudConsent?: boolean;
-  /** True when user explicitly confirmed a custom endpoint URL (treated separately from third-party cloud). */
-  hasCustomEndpointConsent?: boolean;
 }
 
 export interface RouterDecision {
@@ -42,7 +39,6 @@ export interface RouterDecision {
   availability: AIAvailability;
   reason: string;
   requiresDownload: boolean;
-  requiresConsent: boolean;
   fallbackChain: AIRouterProviderId[];
 }
 
@@ -53,9 +49,8 @@ const EXTRACTIVE_CAPABILITIES = new Set<AICapability>([
   'embed',
 ]);
 
-const CLOUD_CAPABILITIES = new Set<AICapability>([
+const LITERT_CAPABILITIES = new Set<AICapability>([
   'summarize',
-  'translate',
   'explainTerm',
   'askStory',
   'comparePerspectives',
@@ -84,107 +79,87 @@ const ANDROID_NANO_CAPABILITIES = new Set<AICapability>([
   'embed',
 ]);
 
-export function hasConfiguredOwnEndpoint(config: AIProviderConfig): boolean {
-  return config.provider === 'custom' && Boolean(config.customEndpoint?.trim());
-}
-
-export function hasConfiguredCloudKey(config: AIProviderConfig): boolean {
-  return config.provider !== 'device'
-    && config.provider !== 'custom'
-    && Boolean(config.apiKey.trim());
-}
-
-function whereOf(providerId: AIRouterProviderId): AIExecutionLocation | 'none' {
-  switch (providerId) {
-    case 'android-nano':
-    case 'chrome-builtin':
-    case 'extractive':
-    case 'system-tts':
-      return 'device';
-    case 'own-endpoint':
-      return 'own-endpoint';
-    case 'byok-cloud':
-      return 'cloud';
-    case 'none':
-      return 'none';
-  }
-}
-
 function candidateAvailability(
   id: AIRouterProviderId,
   input: RouterInput,
-): { status: AIAvailability; requiresDownload: boolean; requiresConsent: boolean; reason: string } {
-  const { capability, platform, config, availability, hasCloudConsent, hasCustomEndpointConsent } = input;
+): { status: AIAvailability; requiresDownload: boolean; reason: string } {
+  const { capability, platform, availability } = input;
 
   if (id === 'system-tts') {
     return capability === 'speak'
-      ? { status: 'available', requiresDownload: false, requiresConsent: false, reason: 'System-TTS verfügbar' }
-      : { status: 'unavailable', requiresDownload: false, requiresConsent: false, reason: 'Nur für Vorlesen' };
+      ? { status: 'available', requiresDownload: false, reason: 'System-TTS verfügbar' }
+      : { status: 'unavailable', requiresDownload: false, reason: 'Nur für Vorlesen' };
   }
 
   if (id === 'extractive') {
     return EXTRACTIVE_CAPABILITIES.has(capability)
-      ? { status: 'available', requiresDownload: false, requiresConsent: false, reason: 'Lokaler Fallback ohne KI' }
-      : { status: 'unavailable', requiresDownload: false, requiresConsent: false, reason: 'Kein extraktiver Fallback verfügbar' };
+      ? { status: 'available', requiresDownload: false, reason: 'Lokaler Auszug ohne KI' }
+      : { status: 'unavailable', requiresDownload: false, reason: 'Kein extraktiver Fallback verfügbar' };
+  }
+
+  if (id === 'litert-lm') {
+    if (!LITERT_CAPABILITIES.has(capability)) {
+      return { status: 'unavailable', requiresDownload: false, reason: 'Nicht unterstützt' };
+    }
+    const status = availability?.litertLm?.[capability] ?? 'unavailable';
+    return {
+      status,
+      requiresDownload: status === 'downloadable',
+      reason: status === 'available'
+        ? 'Lokales LiteRT-LM-Modell auf dem Gerät'
+        : status === 'downloadable'
+          ? 'Modell-Download verfügbar'
+          : status === 'downloading'
+            ? 'Modell wird heruntergeladen'
+            : 'Kein LiteRT-LM-Modell geladen',
+    };
   }
 
   if (id === 'android-nano') {
     if (platform !== 'android' || !ANDROID_NANO_CAPABILITIES.has(capability)) {
-      return { status: 'unavailable', requiresDownload: false, requiresConsent: false, reason: 'Nicht auf dieser Plattform' };
+      return { status: 'unavailable', requiresDownload: false, reason: 'Nicht auf dieser Plattform' };
     }
     const status = availability?.androidNano?.[capability] ?? 'unavailable';
     return {
       status,
       requiresDownload: status === 'downloadable',
-      requiresConsent: false,
-      reason: status === 'available' ? 'Gemini Nano auf dem Gerät' : status === 'downloadable' ? 'Modell-Download erforderlich' : status === 'downloading' ? 'Modell wird heruntergeladen' : 'Gemini Nano nicht verfügbar',
+      reason: status === 'available'
+        ? 'Gemini Nano auf dem Gerät'
+        : status === 'downloadable'
+          ? 'Modell-Download erforderlich'
+          : status === 'downloading'
+            ? 'Modell wird heruntergeladen'
+            : 'Gemini Nano nicht verfügbar',
     };
   }
 
   if (id === 'chrome-builtin') {
     if (platform !== 'web' || !CHROME_BUILTIN_CAPABILITIES.has(capability)) {
-      return { status: 'unavailable', requiresDownload: false, requiresConsent: false, reason: 'Nicht in dieser Umgebung' };
+      return { status: 'unavailable', requiresDownload: false, reason: 'Nicht in dieser Umgebung' };
     }
     const status = availability?.chromeBuiltin?.[capability] ?? 'unavailable';
     return {
       status,
       requiresDownload: status === 'downloadable',
-      requiresConsent: false,
-      reason: status === 'available' ? 'Browser-KI auf dem Gerät' : status === 'downloadable' ? 'Browser-Modell-Download erforderlich' : status === 'downloading' ? 'Browser-Modell wird geladen' : 'Browser-KI nicht verfügbar',
+      reason: status === 'available'
+        ? 'Browser-KI auf dem Gerät'
+        : status === 'downloadable'
+          ? 'Browser-Modell-Download erforderlich'
+          : status === 'downloading'
+            ? 'Browser-Modell wird geladen'
+            : 'Browser-KI nicht verfügbar',
     };
   }
 
-  if (id === 'own-endpoint') {
-    if (!hasConfiguredOwnEndpoint(config) || !CLOUD_CAPABILITIES.has(capability)) {
-      return { status: 'unavailable', requiresDownload: false, requiresConsent: false, reason: 'Kein eigener Endpunkt eingerichtet' };
-    }
-    const consentOk = hasCustomEndpointConsent ?? hasCloudConsent ?? false;
-    if (!consentOk) {
-      return { status: 'unavailable', requiresDownload: false, requiresConsent: true, reason: 'Bestätigung für eigenen Endpunkt erforderlich' };
-    }
-    return { status: 'available', requiresDownload: false, requiresConsent: false, reason: 'Eigener KI-Endpunkt' };
-  }
-
-  if (id === 'byok-cloud') {
-    if (!hasConfiguredCloudKey(config) || !CLOUD_CAPABILITIES.has(capability)) {
-      return { status: 'unavailable', requiresDownload: false, requiresConsent: false, reason: 'Kein Cloud-API-Schlüssel eingerichtet' };
-    }
-    if (!hasCloudConsent) {
-      return { status: 'unavailable', requiresDownload: false, requiresConsent: true, reason: 'Zustimmung für Cloud-Übertragung erforderlich' };
-    }
-    return { status: 'available', requiresDownload: false, requiresConsent: false, reason: `Cloud-Anbieter (${config.provider})` };
-  }
-
-  return { status: 'unavailable', requiresDownload: false, requiresConsent: false, reason: 'KI deaktiviert' };
+  return { status: 'unavailable', requiresDownload: false, reason: 'KI deaktiviert' };
 }
 
 /**
- * Resolves the optimal AI provider for a given capability, language, platform, and user privacy mode.
+ * Resolves the optimal local AI provider for a capability. OpenNews 0.8.0+ runs
+ * all AI strictly on-device with zero third-party cloud transfers.
  *
- * Precedence:
- * - `auto-private`: android-nano → chrome-builtin → own-endpoint → byok-cloud (with key + consent) → extractive
- * - `best-quality`: byok-cloud (with key + consent) → own-endpoint → android-nano → chrome-builtin → extractive
- * - `off`: extractive / system-tts only
+ * Precedence (`auto-private`):
+ *   litert-lm → android-nano → chrome-builtin → extractive
  */
 export function resolveProviderForCapability(input: RouterInput): RouterDecision {
   if (input.capability === 'speak') {
@@ -194,7 +169,6 @@ export function resolveProviderForCapability(input: RouterInput): RouterDecision
       availability: 'available',
       reason: 'System-TTS verfügbar',
       requiresDownload: false,
-      requiresConsent: false,
       fallbackChain: ['system-tts'],
     };
   }
@@ -207,18 +181,13 @@ export function resolveProviderForCapability(input: RouterInput): RouterDecision
       availability: canExtract ? 'available' : 'unavailable',
       reason: canExtract ? 'KI aus · lokaler Auszug' : 'KI ist ausgeschaltet',
       requiresDownload: false,
-      requiresConsent: false,
       fallbackChain: canExtract ? ['extractive'] : [],
     };
   }
 
-  const order: AIRouterProviderId[] = input.mode === 'best-quality'
-    ? ['byok-cloud', 'own-endpoint', 'android-nano', 'chrome-builtin', 'extractive']
-    : ['android-nano', 'chrome-builtin', 'own-endpoint', 'byok-cloud', 'extractive'];
-
+  const order: AIRouterProviderId[] = ['litert-lm', 'android-nano', 'chrome-builtin', 'extractive'];
   const fallbackChain: AIRouterProviderId[] = [];
   let downloadableCandidate: RouterDecision | null = null;
-  let consentCandidate: RouterDecision | null = null;
 
   for (const id of order) {
     const info = candidateAvailability(id, input);
@@ -227,21 +196,10 @@ export function resolveProviderForCapability(input: RouterInput): RouterDecision
     } else if (info.requiresDownload && !downloadableCandidate) {
       downloadableCandidate = {
         providerId: id,
-        where: whereOf(id),
+        where: 'device',
         availability: info.status,
         reason: info.reason,
         requiresDownload: true,
-        requiresConsent: false,
-        fallbackChain: [],
-      };
-    } else if (info.requiresConsent && !consentCandidate) {
-      consentCandidate = {
-        providerId: id,
-        where: whereOf(id),
-        availability: 'unavailable',
-        reason: info.reason,
-        requiresDownload: false,
-        requiresConsent: true,
         fallbackChain: [],
       };
     }
@@ -252,11 +210,10 @@ export function resolveProviderForCapability(input: RouterInput): RouterDecision
     const info = candidateAvailability(chosen, input);
     return {
       providerId: chosen,
-      where: whereOf(chosen),
+      where: 'device',
       availability: info.status,
       reason: info.reason,
       requiresDownload: false,
-      requiresConsent: false,
       fallbackChain,
     };
   }
@@ -264,17 +221,13 @@ export function resolveProviderForCapability(input: RouterInput): RouterDecision
   if (downloadableCandidate) {
     return downloadableCandidate;
   }
-  if (consentCandidate) {
-    return consentCandidate;
-  }
 
   return {
     providerId: 'none',
     where: 'none',
     availability: 'unavailable',
-    reason: 'Kein passender Anbieter verfügbar',
+    reason: 'Kein lokales KI-Modell verfügbar',
     requiresDownload: false,
-    requiresConsent: false,
     fallbackChain: [],
   };
 }
@@ -282,16 +235,16 @@ export function resolveProviderForCapability(input: RouterInput): RouterDecision
 export function buildProvenance(params: {
   providerId: string;
   providerLabel: string;
-  where: AIExecutionLocation;
+  where?: AIExecutionLocation;
   model?: string;
-  path?: 'device' | 'direct' | 'server';
+  path?: 'device';
 }): AIProvenance {
   return {
     providerId: params.providerId,
     providerLabel: params.providerLabel,
-    where: params.where,
+    where: 'device',
     ...(params.model ? { model: params.model } : {}),
-    ...(params.path ? { path: params.path } : {}),
+    path: 'device',
     generatedAt: new Date().toISOString(),
   };
 }

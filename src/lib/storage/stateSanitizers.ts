@@ -23,13 +23,11 @@ export interface ReaderBackupSettings {
   newspaperMode: boolean;
 }
 
-export type AiBackupSettings = Omit<AIProviderConfig, 'apiKey'>;
-export type TtsBackupSettings = Omit<TTSProviderConfig, 'apiKey'>;
+export type AiBackupSettings = AIProviderConfig;
+export type TtsBackupSettings = TTSProviderConfig;
 
 const VALID_LANGUAGES = new Set<AppLanguage>(['de', 'en', 'fr', 'es', 'it', 'pt']);
 const VALID_FORMATS = new Set<FeedFormat>(['rss', 'atom', 'json', 'opendata', 'podcast']);
-const VALID_AI_PROVIDERS = new Set(['google', 'openai', 'anthropic', 'mistral', 'custom', 'device']);
-const VALID_TTS_PROVIDERS = new Set(['system', 'google', 'openai', 'elevenlabs', 'custom']);
 const VALID_SUMMARY_STYLES = new Set(['highlights', 'five-w', 'plain', 'english']);
 const VALID_AUDIO_SPEEDS = [0.85, 1, 1.25, 1.5, 1.75, 2];
 
@@ -47,15 +45,6 @@ export function isHttpUrl(value: string): boolean {
   try {
     const url = new URL(value);
     return ['https:', 'http:'].includes(url.protocol) && !url.username && !url.password;
-  } catch {
-    return false;
-  }
-}
-
-export function isHttpsUrl(value: string): boolean {
-  try {
-    const url = new URL(value);
-    return url.protocol === 'https:' && !url.username && !url.password;
   } catch {
     return false;
   }
@@ -425,20 +414,16 @@ export function sanitizeAndroidAuto(raw: unknown): AndroidAutoSettings | undefin
   };
 }
 
-function sanitizeEndpoint(raw: unknown): string | undefined {
-  return typeof raw === 'string' && raw.length <= 300 && isHttpsUrl(raw) ? raw : undefined;
-}
-
-/** API-Schlüssel werden bewusst nicht übernommen – auch nicht aus einer präparierten Datei. */
+/** Cloud-Provider und API-Schlüssel wurden in 0.8.0 entfernt – nur lokale Einstellungen übernehmen. */
 export function sanitizeAiSettings(raw: unknown): AiBackupSettings | undefined {
   if (!isPlainObject(raw)) return undefined;
-  const provider = VALID_AI_PROVIDERS.has(String(raw.provider)) ? (raw.provider as AiBackupSettings['provider']) : 'google';
-  const endpoint = sanitizeEndpoint(raw.customEndpoint);
   return {
-    provider,
-    model: typeof raw.model === 'string' && raw.model.trim() ? raw.model.slice(0, 120) : '',
-    ...(endpoint && { customEndpoint: endpoint }),
+    provider: 'device',
+    model: typeof raw.model === 'string' && raw.provider === 'device' && raw.model.trim()
+      ? raw.model.trim().slice(0, 120)
+      : 'local',
     autoSummarize: raw.autoSummarize !== false,
+    mode: raw.mode === 'off' ? 'off' : 'auto-private',
     ...(typeof raw.summaryStyle === 'string' && VALID_SUMMARY_STYLES.has(raw.summaryStyle)
       ? { summaryStyle: raw.summaryStyle as NonNullable<AiBackupSettings['summaryStyle']> }
       : {}),
@@ -449,23 +434,19 @@ function sanitizeTtsScenario(raw: unknown): TtsBackupSettings['scenarios'][keyof
   if (!isPlainObject(raw)) return {};
   const speed = typeof raw.speed === 'number' && Number.isFinite(raw.speed) ? Math.min(3, Math.max(0.5, raw.speed)) : undefined;
   return {
-    ...(typeof raw.model === 'string' && raw.model ? { model: raw.model.slice(0, 120) } : {}),
-    ...(typeof raw.voice === 'string' && raw.voice ? { voice: raw.voice.slice(0, 80) } : {}),
+    model: 'system',
+    voice: 'default',
     ...(speed !== undefined && { speed }),
-    ...(typeof raw.stylePrompt === 'string' && raw.stylePrompt ? { stylePrompt: raw.stylePrompt.slice(0, 500) } : {}),
   };
 }
 
 export function sanitizeTtsSettings(raw: unknown): TtsBackupSettings | undefined {
   if (!isPlainObject(raw)) return undefined;
-  const provider = VALID_TTS_PROVIDERS.has(String(raw.provider)) ? (raw.provider as TtsBackupSettings['provider']) : 'system';
   const scenarios = isPlainObject(raw.scenarios) ? raw.scenarios : {};
-  const endpoint = sanitizeEndpoint(raw.customEndpoint);
   return {
-    provider,
-    model: typeof raw.model === 'string' && raw.model.trim() ? raw.model.slice(0, 120) : 'system',
-    voice: typeof raw.voice === 'string' && raw.voice ? raw.voice.slice(0, 80) : 'default',
-    ...(endpoint && { customEndpoint: endpoint }),
+    provider: 'system',
+    model: 'system',
+    voice: 'default',
     scenarios: {
       article: sanitizeTtsScenario(scenarios.article),
       briefing: sanitizeTtsScenario(scenarios.briefing),

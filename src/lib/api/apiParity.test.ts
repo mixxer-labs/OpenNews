@@ -110,22 +110,6 @@ for (const adapter of adapters) {
         { headers: { 'sec-fetch-site': 'same-origin' } },
       );
       assert.equal(badExtract.status, 400);
-
-      const badCustomAi = await adapter.call(
-        '/api/ai/proxy',
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'sec-fetch-site': 'same-origin' },
-          body: JSON.stringify({
-            provider: 'custom',
-            model: 'llama-3',
-            apiKey: 'sk-test-1234567890',
-            customEndpoint: 'http://192.168.1.1/v1/chat/completions',
-            prompt: 'Test',
-          }),
-        },
-      );
-      assert.equal(badCustomAi.status, 400);
     });
 
     it('blocks redirects to private IPs on article extraction', async () => {
@@ -171,14 +155,14 @@ for (const adapter of adapters) {
       assert.equal(arrayRes.status, 400);
 
       // Multibyte UTF-8 characters: 45_000 * 3 bytes = 135_000 > 128 KiB even though .length < 128 * 1024
-      const multiBytePrompt = '€'.repeat(45_000);
-      assert.ok(multiBytePrompt.length < MAX_JSON_BODY_BYTES);
+      const multiByteBody = '€'.repeat(45_000);
+      assert.ok(multiByteBody.length < MAX_JSON_BODY_BYTES);
       const tooLargeRes = await adapter.call(
-        '/api/ai/proxy',
+        '/api/feeds/fetch',
         {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'sec-fetch-site': 'same-origin' },
-          body: JSON.stringify({ prompt: multiBytePrompt }),
+          body: JSON.stringify({ url: multiByteBody }),
         },
       );
       assert.equal(tooLargeRes.status, 413);
@@ -241,132 +225,14 @@ for (const adapter of adapters) {
       assert.equal(paywallData.blockedWall, true);
     });
 
-    it('never logs or leaks API keys or article content across AI/TTS proxy error paths', async () => {
-      const secretGoogle = 'AIzaSySECRET_DO_NOT_LOG_1234567890';
-      const secretOpenAi = 'sk-proj-SECRET_DO_NOT_LOG_1234567890';
-      const articleMarker = 'SENSITIVE_ARTICLE_BODY_MARKER_235';
-      const aiCases = [
-        { provider: 'google', model: 'gemini-flash-latest', apiKey: secretGoogle },
-        { provider: 'anthropic', model: 'claude-haiku-5-5', apiKey: 'sk-ant-SECRET_DO_NOT_LOG_123456' },
-        { provider: 'openai', model: 'gpt-6-luna', apiKey: secretOpenAi },
-        { provider: 'mistral', model: 'mistral-small-latest', apiKey: 'mistral-SECRET_DO_NOT_LOG_999' },
-        {
-          provider: 'custom',
-          model: 'meta-llama/llama-3.3-70b',
-          apiKey: 'custom-secret-key-235',
-          customEndpoint: 'https://ai.example.org/v1/chat/completions',
-        },
-      ] as const;
-
-      const capturedLogs: string[] = [];
-      const origInfo = console.info;
-      const origWarn = console.warn;
-      const origError = console.error;
-      const origLog = console.log;
-      const capture = (...args: unknown[]) => capturedLogs.push(args.map(String).join(' '));
-      console.info = capture;
-      console.warn = capture;
-      console.error = capture;
-      console.log = capture;
-
-      try {
-        for (const testCase of aiCases) {
-          const jsonErrRes = await adapter.call(
-            '/api/ai/proxy',
-            {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json', 'sec-fetch-site': 'same-origin' },
-              body: JSON.stringify({
-                ...testCase,
-                prompt: `Fasse zusammen: ${articleMarker}`,
-              }),
-            },
-            async () =>
-              new Response(
-                JSON.stringify({
-                  error: {
-                    message: `Invalid key ${testCase.apiKey} near ${articleMarker} ${'x'.repeat(350)}`,
-                  },
-                }),
-                { status: 401, headers: { 'Content-Type': 'application/json' } },
-              ),
-          );
-          assert.equal(jsonErrRes.status, 401);
-          assert.equal(jsonErrRes.headers.get('cache-control'), 'no-store');
-          const jsonErrBody = JSON.stringify(await jsonErrRes.json());
-          assert.equal(jsonErrBody.includes(testCase.apiKey), false);
-
-          const htmlErrRes = await adapter.call(
-            '/api/ai/proxy',
-            {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json', 'sec-fetch-site': 'same-origin' },
-              body: JSON.stringify({
-                ...testCase,
-                prompt: `Fasse zusammen: ${articleMarker}`,
-              }),
-            },
-            async () =>
-              new Response(`<html><body>Upstream failed for ${testCase.apiKey}</body></html>`, {
-                status: 502,
-                headers: { 'Content-Type': 'text/html' },
-              }),
-          );
-          assert.equal(htmlErrRes.status, 502);
-          assert.equal(htmlErrRes.headers.get('cache-control'), 'no-store');
-          const htmlErrBody = JSON.stringify(await htmlErrRes.json());
-          assert.equal(htmlErrBody.includes(testCase.apiKey), false);
-
-          const thrownErrRes = await adapter.call(
-            '/api/ai/proxy',
-            {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json', 'sec-fetch-site': 'same-origin' },
-              body: JSON.stringify({
-                ...testCase,
-                prompt: `Fasse zusammen: ${articleMarker}`,
-              }),
-            },
-            async () => {
-              throw new Error(`Network failure with ${testCase.apiKey} and ${articleMarker}`);
-            },
-          );
-          assert.equal(thrownErrRes.status, 502);
-          assert.equal(thrownErrRes.headers.get('cache-control'), 'no-store');
-          const thrownErrBody = JSON.stringify(await thrownErrRes.json());
-          assert.equal(thrownErrBody.includes(testCase.apiKey), false);
-          assert.equal(thrownErrBody.includes(articleMarker), false);
-        }
-
-        const ttsRes = await adapter.call(
-          '/api/tts/proxy',
-          {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'sec-fetch-site': 'same-origin' },
-            body: JSON.stringify({
-              provider: 'openai',
-              model: 'gpt-audio-1.5',
-              apiKey: secretOpenAi,
-              text: 'Test audio',
-            }),
-          },
-          async () => new Response('Unauthorized', { status: 401 }),
-        );
-        assert.equal(ttsRes.status, 401);
-        assert.equal(ttsRes.headers.get('cache-control'), 'no-store');
-        const ttsBody = JSON.stringify(await ttsRes.json());
-        assert.equal(ttsBody.includes(secretOpenAi), false);
-
-        const joinedLogs = capturedLogs.join('\n');
-        for (const testCase of aiCases) {
-          assert.equal(joinedLogs.includes(testCase.apiKey), false);
-        }
-        assert.equal(joinedLogs.includes(articleMarker), false);
-      } finally {
-        console.info = origInfo;
-        console.warn = origWarn;
-        console.error = origError;
-        console.log = origLog;
+    it('returns 404 JSON for retired AI/TTS proxy routes', async () => {
+      for (const retiredPath of ['/api/ai/proxy', '/api/tts/proxy']) {
+        const res = await adapter.call(retiredPath, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'sec-fetch-site': 'same-origin' },
+          body: JSON.stringify({}),
+        });
+        assert.equal(res.status, 404);
       }
     });
 

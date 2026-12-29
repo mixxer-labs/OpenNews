@@ -1,6 +1,5 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { useSpeechEngine } from '../../hooks/useSpeechEngine';
-import { hasCloudAI } from '../../lib/ai/aiClient';
 import { synthesizeLocalBriefing } from '../../lib/audio/dailyBriefingSynth';
 import { useI18n } from '../../lib/i18n/i18n';
 import { getReaderCopy } from '../../lib/i18n/readerCopy';
@@ -45,9 +44,6 @@ export function AudioBriefing({
   const { lang, locale, t } = useI18n();
   const copy = getReaderCopy(lang);
   const dialog = useRef<HTMLDialogElement>(null);
-  const [aiBriefing, setAiBriefing] = useState('');
-  const [aiLoading, setAiLoading] = useState(false);
-  const cloud = hasCloudAI(config);
   const previousFocusRef = useRef<HTMLElement | null>(null);
   const restoreFocusRef = useRef(true);
 
@@ -75,9 +71,6 @@ export function AudioBriefing({
   }, [localBriefing]);
 
   const segments = useMemo<BriefingSegment[]>(() => {
-    if (aiBriefing) {
-      return [{ text: aiBriefing.trim().slice(0, 2800), label: copy.briefingAiLabel, bulletIdx: -1 }];
-    }
     return [
       { text: `${localBriefing.greeting}. ${localBriefing.intro}`, label: copy.briefingIntroLabel, bulletIdx: -1 },
       ...localBriefing.bullets.map((b, idx) => ({
@@ -95,7 +88,7 @@ export function AudioBriefing({
           }]
         : []),
     ].filter(seg => seg.text.trim().length > 0);
-  }, [aiBriefing, localBriefing, copy.briefingAiLabel, copy.briefingIntroLabel, copy.briefingQuickNotesLabel, t]);
+  }, [localBriefing, copy.briefingIntroLabel, copy.briefingQuickNotesLabel, t]);
 
   const segmentsRef = useRef(segments);
   segmentsRef.current = segments;
@@ -159,23 +152,6 @@ export function AudioBriefing({
     }
   }, [open]);
 
-  const enhanceWithAI = async () => {
-    if (!cloud || !articles.length) return;
-    setAiLoading(true);
-    speech.setStatus(t('readerAnalyzing'));
-    try {
-      const { createAudioBriefing } = await import('../../lib/ai/aiClient');
-      const text = await createAudioBriefing(config, articles, lang);
-      setAiBriefing(text);
-      speech.setActiveIndex(prev => (prev >= 0 ? 0 : -1));
-      speech.setStatus('');
-    } catch {
-      speech.setStatus(t('retry'));
-    } finally {
-      setAiLoading(false);
-    }
-  };
-
   const handleOpenBulletArticle = (article: NewsArticle) => {
     restoreFocusRef.current = false;
     if (onOpenArticle) onOpenArticle(article, briefingArticles);
@@ -194,9 +170,6 @@ export function AudioBriefing({
         dialogRef={dialog}
         articlesCount={articles.length}
         localBriefing={localBriefing}
-        aiBriefing={aiBriefing}
-        aiLoading={aiLoading}
-        cloud={cloud}
         canSpeak={speech.canSpeak}
         canAdjustSpeed={speech.canAdjustSpeed}
         state={speech.state}
@@ -212,7 +185,6 @@ export function AudioBriefing({
         onTogglePause={() => void speech.togglePause()}
         onStop={speech.stop}
         onCycleSpeed={speech.cycleRate}
-        onEnhanceWithAI={() => void enhanceWithAI()}
         onOpenBulletArticle={handleOpenBulletArticle}
       />
 

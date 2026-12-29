@@ -11,10 +11,7 @@ let generation = 0;
 const pending = new Map<string, Promise<unknown>>();
 
 function requestIdentity(config: AIProviderConfig, kind: string, articleIds: readonly string[], prompt: string) {
-  return JSON.stringify([
-    1, kind, articleIds, config.provider, config.model,
-    config.provider === 'custom' ? config.customEndpoint : undefined, prompt,
-  ]);
+  return JSON.stringify([1, kind, articleIds, config.provider, config.model, prompt]);
 }
 
 export function aiCacheKey(config: AIProviderConfig, kind: string, articleIds: readonly string[], prompt: string) {

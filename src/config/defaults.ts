@@ -145,7 +145,5 @@ export function resolveEditionSize(value: unknown): EditionSize {
 }
 
 export function resolveAIMode(value: unknown): AIMode {
-  return value === 'auto-private' || value === 'best-quality' || value === 'off'
-    ? value
-    : DEFAULT_AI_MODE;
+  return value === 'off' ? 'off' : DEFAULT_AI_MODE;
 }

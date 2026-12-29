@@ -8,7 +8,6 @@ import {
   Tag,
   X,
 } from 'lucide-react';
-import { hasCloudAI } from '../../lib/ai/aiClient';
 import { distinctArticles } from '../../lib/feeds/newsFeed';
 import { useI18n } from '../../lib/i18n/i18n';
 import type { ShareCardInput } from '../../lib/platform/shareCard';
@@ -421,7 +420,6 @@ export const SavedView: React.FC<SavedViewProps> = ({
               config={aiConfig}
               profile={profile}
               week={week}
-              hasCloudAI={hasCloudAI(aiConfig)}
               onOpenArticle={onOpenArticle}
             />
           )}

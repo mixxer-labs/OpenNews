@@ -1,5 +1,5 @@
 import type { RefObject } from 'react';
-import { ArrowUpRight, Loader2, Pause, Play, SkipBack, SkipForward, Sparkles, Square, X } from 'lucide-react';
+import { ArrowUpRight, Loader2, Pause, Play, SkipBack, SkipForward, Square, X } from 'lucide-react';
 import { useI18n } from '../../lib/i18n/i18n';
 import type { ReaderCopy } from '../../lib/i18n/readerCopy';
 import type { LocalDailyBriefing } from '../../lib/audio/dailyBriefingSynth';
@@ -9,9 +9,6 @@ export function BriefingDialog({
   dialogRef,
   articlesCount,
   localBriefing,
-  aiBriefing,
-  aiLoading,
-  cloud,
   canSpeak,
   canAdjustSpeed,
   state,
@@ -27,15 +24,11 @@ export function BriefingDialog({
   onTogglePause,
   onStop,
   onCycleSpeed,
-  onEnhanceWithAI,
   onOpenBulletArticle,
 }: {
   dialogRef: RefObject<HTMLDialogElement | null>;
   articlesCount: number;
   localBriefing: LocalDailyBriefing;
-  aiBriefing: string;
-  aiLoading: boolean;
-  cloud: boolean;
   canSpeak: boolean;
   canAdjustSpeed: boolean;
   state: 'idle' | 'playing' | 'paused';
@@ -51,7 +44,6 @@ export function BriefingDialog({
   onTogglePause: () => void;
   onStop: () => void;
   onCycleSpeed: () => void;
-  onEnhanceWithAI: () => void;
   onOpenBulletArticle: (article: NewsArticle) => void;
 }) {
   const { t, categoryLabel, formatHeaderDate } = useI18n();
@@ -146,35 +138,10 @@ export function BriefingDialog({
                   {speed}×
                 </button>
               )}
-              {cloud && (
-                <button
-                  type="button"
-                  className="choice-pill inline-flex items-center gap-1.5"
-                  disabled={aiLoading}
-                  onClick={onEnhanceWithAI}
-                >
-                  {aiLoading ? (
-                    <Loader2 size={14} className="animate-spin" aria-hidden="true" />
-                  ) : (
-                    <Sparkles size={14} className="text-[var(--accent)]" aria-hidden="true" />
-                  )}
-                  {t('briefingEnhanceAI')}
-                </button>
-              )}
             </div>
             {state !== 'idle' && (
               <p className="text-xs text-[var(--muted)]">{copy.briefingBackgroundHint}</p>
             )}
-          </div>
-        )}
-
-        {aiBriefing && (
-          <div className="rounded-2xl border border-[var(--line)] bg-[var(--panel-2)] p-4 space-y-1.5">
-            <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-[var(--accent)]">
-              <Sparkles size={13} aria-hidden="true" />
-              {copy.briefingAiLabel}
-            </p>
-            <p className="whitespace-pre-line text-sm leading-relaxed text-[var(--ink)]">{aiBriefing}</p>
           </div>
         )}
 

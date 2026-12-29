@@ -1,206 +1,62 @@
-import { Capacitor } from '@capacitor/core';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo } from 'react';
 import { DEFAULT_AI_CONFIG, migrateAIConfig } from '../lib/ai/aiConfig';
+import { clearAllAIConsents } from '../lib/ai/aiConsent';
 import { DEFAULT_TTS_CONFIG, migrateTTSConfig } from '../lib/audio/ttsConfig';
-import { getSecureSecret, removeSecureSecret, setSecureSecret } from '../lib/storage/secureSecrets';
-import {
-  clearWebSecretVault,
-  hasWebSecretVault,
-  isWebVaultSupported,
-  readWebSecret,
-  saveWebSecretVault,
-  unlockWebSecretVault,
-  writeWebSecret,
-} from '../lib/storage/webSecretStorage';
 import type { AIProviderConfig, TTSProviderConfig } from '../types/news';
 import { useLocalStorage } from './useLocalStorage';
 
+const LEGACY_SECRET_KEYS = [
+  'opennews_web_secret_ai_api_key',
+  'opennews_web_secret_tts_api_key',
+  'opennews_web_secret_vault_v1',
+  'opennews_persist_web_keys',
+] as const;
+
 export function useAIConfig() {
   const [storedAIConfig, setAiConfig] = useLocalStorage<AIProviderConfig>('opennews_ai_config', DEFAULT_AI_CONFIG);
-  const [androidAIKey, setAndroidAIKey] = useState('');
-  const [androidTTSKey, setAndroidTTSKey] = useState('');
   const [storedTTSConfig, setStoredTTSConfig] = useLocalStorage<TTSProviderConfig>(
     'opennews_tts_config',
     DEFAULT_TTS_CONFIG,
   );
-  const isAndroidPlatform = Capacitor.getPlatform() === 'android';
-  const androidKeysHydratedRef = useRef(!isAndroidPlatform);
-  const [hasWebVault, setHasWebVault] = useState<boolean>(() => hasWebSecretVault());
-  const webVaultSupported = useMemo(() => !isAndroidPlatform && isWebVaultSupported(), [isAndroidPlatform]);
-  const [secretStorageError, setSecretStorageError] = useState(false);
-  const [webAIKey, setWebAIKey] = useState<string>(() => (isAndroidPlatform ? '' : readWebSecret('ai_api_key')));
-  const [webTTSKey, setWebTTSKey] = useState<string>(() => (isAndroidPlatform ? '' : readWebSecret('tts_api_key')));
 
+  // Purge any leftover pre-0.8.0 BYOK secrets/consents once on mount.
   useEffect(() => {
-    if (!isAndroidPlatform) return;
-    let active = true;
-    void (async () => {
-      const legacyAI = storedAIConfig.apiKey?.trim() || '';
-      const legacyTTS = storedTTSConfig.apiKey?.trim() || '';
-      const storedAI = (await getSecureSecret('ai_api_key')) ?? '';
-      const storedTTS = (await getSecureSecret('tts_api_key')) ?? '';
-
-      let finalAI = storedAI;
-      if (!finalAI && legacyAI) {
-        if (await setSecureSecret('ai_api_key', legacyAI)) {
-          finalAI = legacyAI;
-          setAiConfig(prev => ({ ...prev, apiKey: '' }));
-        } else if (active) {
-          setSecretStorageError(true);
-        }
-      } else if (storedAI && legacyAI) {
-        setAiConfig(prev => ({ ...prev, apiKey: '' }));
+    try {
+      for (const key of LEGACY_SECRET_KEYS) {
+        window.localStorage.removeItem(key);
+        window.sessionStorage.removeItem(key);
       }
-
-      let finalTTS = storedTTS;
-      if (!finalTTS && legacyTTS) {
-        if (await setSecureSecret('tts_api_key', legacyTTS)) {
-          finalTTS = legacyTTS;
-          setStoredTTSConfig(prev => ({ ...prev, apiKey: '' }));
-        } else if (active) {
-          setSecretStorageError(true);
-        }
-      } else if (storedTTS && legacyTTS) {
-        setStoredTTSConfig(prev => ({ ...prev, apiKey: '' }));
-      }
-
-      if (active) {
-        if (finalAI) setAndroidAIKey(finalAI);
-        if (finalTTS) setAndroidTTSKey(finalTTS);
-        androidKeysHydratedRef.current = true;
-      }
-    })().catch(() => {
-      if (active) {
-        setSecretStorageError(true);
-        androidKeysHydratedRef.current = true;
-      }
-    });
-    return () => { active = false; };
-  // Intentionally runs on mount to hydrate/migrate Keystore secrets on Android
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
-
-  const aiConfig = useMemo(() => {
-    const base = migrateAIConfig(storedAIConfig);
-    if (isAndroidPlatform && androidAIKey && !base.apiKey) {
-      return { ...base, apiKey: androidAIKey };
+      clearAllAIConsents();
+    } catch {
+      // Ignore storage access errors in restricted webviews.
     }
-    if (!isAndroidPlatform && webAIKey && !base.apiKey) {
-      return { ...base, apiKey: webAIKey };
-    }
-    return base;
-  }, [storedAIConfig, isAndroidPlatform, androidAIKey, webAIKey]);
+  }, []);
+
+  const aiConfig = useMemo(() => migrateAIConfig(storedAIConfig as unknown as Record<string, unknown>), [storedAIConfig]);
+  const ttsConfig = useMemo(() => migrateTTSConfig(storedTTSConfig), [storedTTSConfig]);
 
   const updateAIConfig = useCallback((next: AIProviderConfig) => {
-    const trimmedKey = next.apiKey.trim();
-    if (isAndroidPlatform) {
-      if (!trimmedKey && !androidKeysHydratedRef.current) {
-        setAiConfig({ ...next, apiKey: '' });
-        return;
-      }
-      setAndroidAIKey(trimmedKey);
-      void (async () => {
-        if (trimmedKey) {
-          const ok = await setSecureSecret('ai_api_key', trimmedKey);
-          setSecretStorageError(!ok);
-        } else {
-          await removeSecureSecret('ai_api_key');
-          setSecretStorageError(false);
-        }
-        setAiConfig({ ...next, apiKey: '' });
-      })().catch(() => {
-        setSecretStorageError(true);
-        setAiConfig({ ...next, apiKey: '' });
-      });
-    } else {
-      setWebAIKey(trimmedKey);
-      writeWebSecret('ai_api_key', trimmedKey);
-      setAiConfig({ ...next, apiKey: '' });
-    }
-  }, [isAndroidPlatform, setAiConfig]);
-
-  const applySyncedAIConfig = useCallback((next: Omit<AIProviderConfig, 'apiKey'>) => {
-    setAiConfig({ ...next, apiKey: '' });
+    setAiConfig(migrateAIConfig(next as unknown as Record<string, unknown>));
   }, [setAiConfig]);
 
-  const ttsConfig = useMemo(() => {
-    const base = migrateTTSConfig(storedTTSConfig);
-    if (isAndroidPlatform && androidTTSKey && !base.apiKey) {
-      return { ...base, apiKey: androidTTSKey };
-    }
-    if (!isAndroidPlatform && webTTSKey && !base.apiKey) {
-      return { ...base, apiKey: webTTSKey };
-    }
-    return base;
-  }, [storedTTSConfig, isAndroidPlatform, androidTTSKey, webTTSKey]);
-
   const updateTTSConfig = useCallback((next: TTSProviderConfig) => {
-    const trimmedKey = next.apiKey.trim();
-    if (isAndroidPlatform) {
-      if (!trimmedKey && !androidKeysHydratedRef.current) {
-        setStoredTTSConfig({ ...next, apiKey: '' });
-        return;
-      }
-      setAndroidTTSKey(trimmedKey);
-      void (async () => {
-        if (trimmedKey) {
-          const ok = await setSecureSecret('tts_api_key', trimmedKey);
-          setSecretStorageError(!ok);
-        } else {
-          await removeSecureSecret('tts_api_key');
-          setSecretStorageError(false);
-        }
-        setStoredTTSConfig({ ...next, apiKey: '' });
-      })().catch(() => {
-        setSecretStorageError(true);
-        setStoredTTSConfig({ ...next, apiKey: '' });
-      });
-    } else {
-      setWebTTSKey(trimmedKey);
-      writeWebSecret('tts_api_key', trimmedKey);
-      setStoredTTSConfig({ ...next, apiKey: '' });
-    }
-  }, [isAndroidPlatform, setStoredTTSConfig]);
-
-  const applySyncedTTSConfig = useCallback((next: Omit<TTSProviderConfig, 'apiKey'>) => {
-    setStoredTTSConfig({ ...next, apiKey: '' });
+    setStoredTTSConfig(migrateTTSConfig(next));
   }, [setStoredTTSConfig]);
 
-  const saveWebVault = useCallback(async (passphrase: string) => {
-    const result = await saveWebSecretVault(passphrase, { aiKey: webAIKey, ttsKey: webTTSKey });
-    if (result.ok) {
-      setHasWebVault(true);
-      setAiConfig(prev => ({ ...prev, apiKey: '' }));
-      setStoredTTSConfig(prev => ({ ...prev, apiKey: '' }));
-    }
-    return result;
-  }, [webAIKey, webTTSKey, setAiConfig, setStoredTTSConfig]);
+  const applySyncedAIConfig = useCallback((next: Partial<AIProviderConfig>) => {
+    setAiConfig(migrateAIConfig(next as unknown as Record<string, unknown>));
+  }, [setAiConfig]);
 
-  const unlockWebVault = useCallback(async (passphrase: string) => {
-    const result = await unlockWebSecretVault(passphrase);
-    if (result.ok && result.secrets) {
-      setWebAIKey(result.secrets.aiKey);
-      setWebTTSKey(result.secrets.ttsKey);
-    }
-    return result;
-  }, []);
-
-  const clearWebVault = useCallback(() => {
-    clearWebSecretVault();
-    setHasWebVault(false);
-  }, []);
+  const applySyncedTTSConfig = useCallback((next: Partial<TTSProviderConfig>) => {
+    setStoredTTSConfig(migrateTTSConfig(next));
+  }, [setStoredTTSConfig]);
 
   return {
     aiConfig,
     ttsConfig,
-    hasWebVault,
-    webVaultSupported,
-    secretStorageError,
     updateAIConfig,
     updateTTSConfig,
     applySyncedAIConfig,
     applySyncedTTSConfig,
-    saveWebVault,
-    unlockWebVault,
-    clearWebVault,
   };
 }

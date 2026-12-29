@@ -6,7 +6,7 @@ import type { MediaTabFilter } from '../../lib/search/clipsEngine';
 
 type MediaCopy = ReturnType<typeof getMediaCopy>;
 
-const FILTER_KEYS: MediaTabFilter[] = ['all', 'video', 'audio', 'radio', 'clips'];
+const FILTER_KEYS: MediaTabFilter[] = ['all', 'video', 'audio', 'radio'];
 
 export function MediaFilterBar({
   filter,

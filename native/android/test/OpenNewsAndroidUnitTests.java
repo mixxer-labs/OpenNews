@@ -212,16 +212,6 @@ public class OpenNewsAndroidUnitTests {
     }
 
     @Test
-    public void secureSecretsValidatesKeyNamesStrictly() {
-        assertTrue(SecureSecrets.isValidKey("ai_provider_key.v1"));
-        assertTrue(SecureSecrets.isValidKey("tts-openai-key"));
-        assertFalse(SecureSecrets.isValidKey(""));
-        assertFalse(SecureSecrets.isValidKey(null));
-        assertFalse(SecureSecrets.isValidKey("../secret"));
-        assertFalse(SecureSecrets.isValidKey("key with spaces"));
-    }
-
-    @Test
     public void autoAudioCacheHashesDeterministicallyAndEvictsOldest() throws Exception {
         String url = "https://example.org/podcast/episode-1.mp3";
         assertEquals(AutoAudioCache.hashUrl(url), AutoAudioCache.hashUrl(url));
@@ -457,39 +447,6 @@ public class OpenNewsAndroidUnitTests {
 
         assertFalse(OpenNewsAutoMediaService.isAllowedController("com.evil.rogueapp", ownPkg, false, false, false, false));
         assertFalse(OpenNewsAutoMediaService.isAllowedController(null, ownPkg, false, false, false, false));
-    }
-
-    @Test
-    public void secureSecretsEncryptDecryptRoundTripAndTamperDetection() throws Exception {
-        assertTrue(SecureSecrets.isValidKey("openai_api_key-1.v2"));
-        assertFalse(SecureSecrets.isValidKey(""));
-        assertFalse(SecureSecrets.isValidKey("../bad"));
-
-        KeyGenerator keyGen = KeyGenerator.getInstance("AES");
-        keyGen.init(256);
-        SecretKey key = keyGen.generateKey();
-        SecretKey wrongKey = keyGen.generateKey();
-
-        String plaintext = "sk-proj-geheimerSchlüssel-üöä-12345";
-        byte[][] first = SecureSecrets.encryptWithKey(key, plaintext);
-        byte[][] second = SecureSecrets.encryptWithKey(key, plaintext);
-        assertFalse(Arrays.equals(first[0], second[0]));
-        assertEquals(plaintext, SecureSecrets.decryptWithKey(key, first[0], first[1]));
-
-        byte[] tampered = Arrays.copyOf(first[1], first[1].length);
-        tampered[0] ^= 0x01;
-        try {
-            SecureSecrets.decryptWithKey(key, first[0], tampered);
-            fail("Expected AEADBadTagException on tampered ciphertext");
-        } catch (Exception expected) {
-            assertNotNull(expected);
-        }
-        try {
-            SecureSecrets.decryptWithKey(wrongKey, first[0], first[1]);
-            fail("Expected AEADBadTagException with wrong key");
-        } catch (Exception expected) {
-            assertNotNull(expected);
-        }
     }
 
     @Test

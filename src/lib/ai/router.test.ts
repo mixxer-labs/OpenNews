@@ -5,175 +5,86 @@ import { resolveProviderForCapability } from './router.ts';
 
 const deviceConfig: AIProviderConfig = {
   provider: 'device',
-  apiKey: '',
-  model: 'gemini-nano',
+  model: 'local',
   autoSummarize: true,
 };
 
-const cloudConfig: AIProviderConfig = {
-  provider: 'google',
-  apiKey: 'test-key-not-real',
-  model: 'gemini-flash-latest',
-  autoSummarize: true,
-};
-
-const customConfig: AIProviderConfig = {
-  provider: 'custom',
-  apiKey: '',
-  model: 'qwen2.5:7b',
-  customEndpoint: 'http://localhost:11434/v1/chat/completions',
-  autoSummarize: true,
-};
-
-describe('AI capability router', () => {
-  it('prefers android-nano over cloud in auto-private mode', () => {
+describe('local AI capability router', () => {
+  it('prefers litert-lm over android-nano and extractive when available', () => {
     const decision = resolveProviderForCapability({
       capability: 'summarize',
       language: 'de',
       platform: 'android',
       mode: 'auto-private',
-      config: cloudConfig,
-      availability: { androidNano: { summarize: 'available' } },
-      hasCloudConsent: true,
+      config: deviceConfig,
+      availability: {
+        litertLm: { summarize: 'available' },
+        androidNano: { summarize: 'available' },
+      },
     });
-    assert.equal(decision.providerId, 'android-nano');
+    assert.equal(decision.providerId, 'litert-lm');
     assert.equal(decision.where, 'device');
-    assert.deepEqual(decision.fallbackChain, ['android-nano', 'byok-cloud', 'extractive']);
+    assert.deepEqual(decision.fallbackChain, ['litert-lm', 'android-nano', 'extractive']);
   });
 
-  it('prefers chrome-builtin over cloud on web in auto-private mode', () => {
+  it('prefers chrome-builtin over extractive on web when litert-lm is unavailable', () => {
     const decision = resolveProviderForCapability({
-      capability: 'askStory',
+      capability: 'summarize',
       language: 'de',
       platform: 'web',
       mode: 'auto-private',
-      config: cloudConfig,
-      availability: { chromeBuiltin: { askStory: 'available' } },
-      hasCloudConsent: true,
+      config: deviceConfig,
+      availability: {
+        litertLm: { summarize: 'unavailable' },
+        chromeBuiltin: { summarize: 'available' },
+      },
     });
     assert.equal(decision.providerId, 'chrome-builtin');
     assert.equal(decision.where, 'device');
-    assert.deepEqual(decision.fallbackChain, ['chrome-builtin', 'byok-cloud']);
+    assert.deepEqual(decision.fallbackChain, ['chrome-builtin', 'extractive']);
   });
 
-  it('uses own-endpoint before byok-cloud in auto-private mode when consented', () => {
+  it('falls back to extractive when no local model is ready', () => {
     const decision = resolveProviderForCapability({
       capability: 'summarize',
       language: 'de',
       platform: 'web',
       mode: 'auto-private',
-      config: customConfig,
-      availability: { chromeBuiltin: { summarize: 'unavailable' } },
-      hasCustomEndpointConsent: true,
+      config: deviceConfig,
     });
-    assert.equal(decision.providerId, 'own-endpoint');
-    assert.equal(decision.where, 'own-endpoint');
+    assert.equal(decision.providerId, 'extractive');
+    assert.equal(decision.where, 'device');
   });
 
-  it('never routes to cloud without explicit consent', () => {
-    const decision = resolveProviderForCapability({
-      capability: 'askStory',
-      language: 'de',
-      platform: 'web',
-      mode: 'auto-private',
-      config: cloudConfig,
-      availability: { chromeBuiltin: { askStory: 'unavailable' } },
-      hasCloudConsent: false,
-    });
-    assert.equal(decision.providerId, 'byok-cloud');
-    assert.equal(decision.availability, 'unavailable');
-    assert.equal(decision.requiresConsent, true);
-
-    const summaryDecision = resolveProviderForCapability({
-      capability: 'summarize',
-      language: 'de',
-      platform: 'web',
-      mode: 'auto-private',
-      config: cloudConfig,
-      hasCloudConsent: false,
-    });
-    assert.equal(summaryDecision.providerId, 'extractive');
-    assert.equal(summaryDecision.where, 'device');
-  });
-
-  it('prefers byok-cloud over device in best-quality opt-in mode when consented', () => {
-    const decision = resolveProviderForCapability({
-      capability: 'summarize',
-      language: 'de',
-      platform: 'android',
-      mode: 'best-quality',
-      config: cloudConfig,
-      availability: { androidNano: { summarize: 'available' } },
-      hasCloudConsent: true,
-    });
-    assert.equal(decision.providerId, 'byok-cloud');
-    assert.equal(decision.where, 'cloud');
-    assert.deepEqual(decision.fallbackChain, ['byok-cloud', 'android-nano', 'extractive']);
-  });
-
-  it('restricts off mode to extractive or system-tts only', () => {
+  it('uses extractive or none when AI mode is off', () => {
     const summary = resolveProviderForCapability({
       capability: 'summarize',
       language: 'de',
-      platform: 'web',
+      platform: 'android',
       mode: 'off',
-      config: cloudConfig,
-      hasCloudConsent: true,
+      config: deviceConfig,
     });
     assert.equal(summary.providerId, 'extractive');
 
     const ask = resolveProviderForCapability({
       capability: 'askStory',
       language: 'de',
-      platform: 'web',
+      platform: 'android',
       mode: 'off',
-      config: cloudConfig,
-      hasCloudConsent: true,
+      config: deviceConfig,
     });
     assert.equal(ask.providerId, 'none');
+  });
 
-    const speak = resolveProviderForCapability({
+  it('routes speak strictly to system-tts', () => {
+    const decision = resolveProviderForCapability({
       capability: 'speak',
       language: 'de',
-      platform: 'web',
-      mode: 'off',
-      config: cloudConfig,
-    });
-    assert.equal(speak.providerId, 'system-tts');
-  });
-
-  it('flags downloadable on-device models when no extractive fallback exists', () => {
-    const decision = resolveProviderForCapability({
-      capability: 'translate',
-      language: 'en',
-      platform: 'web',
-      mode: 'auto-private',
-      config: deviceConfig,
-      availability: { chromeBuiltin: { translate: 'downloadable' } },
-    });
-    assert.equal(decision.providerId, 'chrome-builtin');
-    assert.equal(decision.availability, 'downloadable');
-    assert.equal(decision.requiresDownload, true);
-  });
-
-  it('routes embed to android-nano when available and extractive otherwise', () => {
-    const nano = resolveProviderForCapability({
-      capability: 'embed',
-      language: 'de',
       platform: 'android',
-      mode: 'auto-private',
-      config: deviceConfig,
-      availability: { androidNano: { embed: 'available' } },
-    });
-    assert.equal(nano.providerId, 'android-nano');
-
-    const desktop = resolveProviderForCapability({
-      capability: 'embed',
-      language: 'de',
-      platform: 'web',
-      mode: 'auto-private',
+      mode: 'off',
       config: deviceConfig,
     });
-    assert.equal(desktop.providerId, 'extractive');
+    assert.equal(decision.providerId, 'system-tts');
+    assert.equal(decision.where, 'device');
   });
 });

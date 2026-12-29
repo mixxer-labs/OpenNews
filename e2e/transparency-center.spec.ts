@@ -35,7 +35,7 @@ test('transparency center displays transfer log, exports JSON, clears log, and r
 
   await expect(page.getByTestId('transparency-center')).toBeVisible();
   await expect(page.getByTestId('transparency-log-list')).toContainText('Google Gemini');
-  await expect(page.getByTestId('revoke-consent-google')).toBeVisible();
+  await expect(page.getByTestId('transparency-consents-empty')).toBeVisible();
 
   // Trigger JSON export download
   const [download] = await Promise.all([
@@ -48,10 +48,9 @@ test('transparency center displays transfer log, exports JSON, clears log, and r
   await page.getByTestId('transparency-log-clear').click();
   await expect(page.getByTestId('transparency-log-empty')).toBeVisible();
 
-  // Full reset removes consent & keys
+  // Full reset confirms legacy consent & keys stay purged
   await page.getByTestId('transparency-full-reset').click();
   await expect(page.getByTestId('transparency-center-status')).toBeVisible();
-  await expect(page.getByTestId('transparency-consents-empty')).toBeVisible();
 
   const remaining = await page.evaluate(() => ({
     consents: localStorage.getItem('opennews_ai_consent_v1'),

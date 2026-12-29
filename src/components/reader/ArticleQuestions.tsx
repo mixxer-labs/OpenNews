@@ -15,7 +15,7 @@ const AI_GENERATED_LABELS: Record<AppLanguage, string> = {
   pt: 'Gerado por IA',
 };
 
-export function ArticleQuestions({ article, reports, config, disabled, isLocalFallback = false }: {
+export function ArticleQuestions({ article, reports, config, disabled, isLocalFallback = true }: {
   article: NewsArticle;
   reports?: readonly NewsArticle[];
   config: AIProviderConfig;
@@ -56,7 +56,7 @@ export function ArticleQuestions({ article, reports, config, disabled, isLocalFa
           {badgeLabel}
         </span>
       </div>
-      <p className="text-sm">{copy.questionsHint}</p>
+      <p className="text-sm">{isLocalFallback ? localNoAiLabel(lang) : copy.questionsHint}</p>
       <div className="flex flex-wrap gap-2">
         {copy.questionsSuggestions.map(suggestion => (
           <button key={suggestion} className="choice-pill" type="button" onClick={() => setQuestion(suggestion)}>

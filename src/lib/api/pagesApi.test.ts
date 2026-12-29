@@ -4,7 +4,6 @@ import { parseFeedPayload } from '../feeds/rssParser.ts';
 import type { NewsSource } from '../../types/news.ts';
 import {
   createSlidingWindowLimiter,
-  RATE_LIMIT_FALLBACK_AI,
   RATE_LIMIT_FALLBACK_FEED_FORCE,
 } from './index.ts';
 import {
@@ -31,8 +30,6 @@ describe('handlePagesApiRequest', () => {
         fallbackActive: true,
         missingBindings: [
           'RATE_LIMIT_API',
-          'RATE_LIMIT_AI',
-          'RATE_LIMIT_TTS',
           'RATE_LIMIT_FEED_FORCE',
         ],
       },
@@ -60,11 +57,9 @@ describe('handlePagesApiRequest', () => {
     assert.equal(res.status, 403);
   });
 
-  it('enforces general, AI, and TTS rate limits with 429 responses', async () => {
+  it('enforces general rate limits with 429 responses and returns 404 for retired AI/TTS proxies', async () => {
     const general = createSlidingWindowLimiter({ windowMs: 60_000, limit: 2 });
-    const ai = createSlidingWindowLimiter({ windowMs: 60_000, limit: 1 });
-    const tts = createSlidingWindowLimiter({ windowMs: 60_000, limit: 1 });
-    const limiters = { general, ai, tts };
+    const limiters = { general };
 
     const req1 = new Request('https://opennews-app.pages.dev/api/diagnostics', { headers: SAME_ORIGIN });
     const req2 = new Request('https://opennews-app.pages.dev/api/diagnostics', { headers: SAME_ORIGIN });
@@ -76,23 +71,18 @@ describe('handlePagesApiRequest', () => {
     assert.equal(limited.status, 429);
     assert.ok(limited.headers.get('retry-after'));
 
-    const aiReq1 = new Request('https://opennews-app.pages.dev/api/ai/proxy', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', ...SAME_ORIGIN },
-      body: JSON.stringify({ provider: 'google', model: 'gemini-flash-latest', prompt: '' }),
-    });
-    const aiReq2 = new Request('https://opennews-app.pages.dev/api/ai/proxy', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', ...SAME_ORIGIN },
-      body: JSON.stringify({ provider: 'google', model: 'gemini-flash-latest', prompt: '' }),
-    });
-    const aiLimiters = {
-      general: createSlidingWindowLimiter({ windowMs: 60_000, limit: 65 }),
-      ai: createSlidingWindowLimiter({ windowMs: 60_000, limit: 1 }),
-      tts,
-    };
-    assert.equal((await handlePagesApiRequest(aiReq1, {}, { rateLimiters: aiLimiters })).status, 400);
-    assert.equal((await handlePagesApiRequest(aiReq2, {}, { rateLimiters: aiLimiters })).status, 429);
+    for (const retired of ['/api/ai/proxy', '/api/tts/proxy']) {
+      const res = await handlePagesApiRequest(
+        new Request(`https://opennews-app.pages.dev${retired}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', ...SAME_ORIGIN },
+          body: JSON.stringify({}),
+        }),
+        {},
+        TEST_DEPS,
+      );
+      assert.equal(res.status, 404);
+    }
   });
 
   it('fetches, slims, and parses RSS feeds', async () => {
@@ -194,81 +184,6 @@ describe('handlePagesApiRequest', () => {
     });
   });
 
-  it('validates AI proxy requests', async () => {
-    const res = await handlePagesApiRequest(
-      new Request('https://opennews-app.pages.dev/api/ai/proxy', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', ...SAME_ORIGIN },
-        body: JSON.stringify({ provider: 'google', model: 'gemini-flash-latest', prompt: 'Hi' }),
-      }),
-      {},
-      TEST_DEPS,
-    );
-    assert.equal(res.status, 400);
-  });
-
-  it('rejects oversized prompts and invalid AI model identifiers', async () => {
-    const longPromptRes = await handlePagesApiRequest(
-      new Request('https://opennews-app.pages.dev/api/ai/proxy', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', ...SAME_ORIGIN },
-        body: JSON.stringify({
-          provider: 'google',
-          model: 'gemini-flash-latest',
-          apiKey: 'secret',
-          prompt: 'a'.repeat(60_001),
-        }),
-      }),
-      {},
-      TEST_DEPS,
-    );
-    assert.equal(longPromptRes.status, 400);
-
-    const badModelRes = await handlePagesApiRequest(
-      new Request('https://opennews-app.pages.dev/api/ai/proxy', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', ...SAME_ORIGIN },
-        body: JSON.stringify({
-          provider: 'google',
-          model: '../bad model?',
-          apiKey: 'secret',
-          prompt: 'Hi',
-        }),
-      }),
-      {},
-      TEST_DEPS,
-    );
-    assert.equal(badModelRes.status, 400);
-  });
-
-  it('handles non-JSON upstream error bodies cleanly in AI proxy', async () => {
-    const res = await handlePagesApiRequest(
-      new Request('https://opennews-app.pages.dev/api/ai/proxy', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', ...SAME_ORIGIN },
-        body: JSON.stringify({
-          provider: 'google',
-          model: 'gemini-flash-latest',
-          apiKey: 'secret',
-          prompt: 'Fasse zusammen',
-        }),
-      }),
-      {},
-      {
-        ...TEST_DEPS,
-        fetchImpl: async () =>
-          new Response('<html><body>502 Bad Gateway</body></html>', {
-            status: 502,
-            headers: { 'Content-Type': 'text/html' },
-          }),
-      },
-    );
-    assert.equal(res.status, 502);
-    assert.equal(res.headers.get('cache-control'), 'no-store');
-    const data = (await res.json()) as { error?: string };
-    assert.match(data.error ?? '', /502 Bad Gateway/);
-  });
-
   it('strips sensitive auth headers across cross-origin redirects', async () => {
     const seenHeaders: Array<Record<string, string>> = [];
     let call = 0;
@@ -297,102 +212,6 @@ describe('handlePagesApiRequest', () => {
     assert.equal(seenHeaders.length, 2);
   });
 
-  it('validates TTS proxy requests and rejects empty text or unknown providers', async () => {
-    const emptyRes = await handlePagesApiRequest(
-      new Request('https://opennews-app.pages.dev/api/tts/proxy', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', ...SAME_ORIGIN },
-        body: JSON.stringify({ provider: 'google', apiKey: 'secret', text: '   ' }),
-      }),
-      {},
-      TEST_DEPS,
-    );
-    assert.equal(emptyRes.status, 400);
-    assert.equal(emptyRes.headers.get('cache-control'), 'no-store');
-
-    const badProviderRes = await handlePagesApiRequest(
-      new Request('https://opennews-app.pages.dev/api/tts/proxy', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', ...SAME_ORIGIN },
-        body: JSON.stringify({ provider: 'unknown', apiKey: 'secret', text: 'Hallo OpenNews' }),
-      }),
-      {},
-      TEST_DEPS,
-    );
-    assert.equal(badProviderRes.status, 400);
-  });
-
-  it('converts Google Gemini TTS base64 PCM response into RIFF WAVE audio', async () => {
-    const pcm = new Uint8Array([1, 2, 3, 4, 5, 6, 7, 8]);
-    const base64 = Buffer.from(pcm).toString('base64');
-    const res = await handlePagesApiRequest(
-      new Request('https://opennews-app.pages.dev/api/tts/proxy', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', ...SAME_ORIGIN },
-        body: JSON.stringify({
-          provider: 'google',
-          apiKey: 'secret',
-          model: 'gemini-3.8-flash-lite-tts',
-          voice: 'Kore',
-          text: 'Nachrichten im Überblick.',
-        }),
-      }),
-      {},
-      {
-        ...TEST_DEPS,
-        fetchImpl: async () =>
-          new Response(
-            JSON.stringify({
-              candidates: [{ content: { parts: [{ inlineData: { data: base64 } }] } }],
-            }),
-            { status: 200, headers: { 'Content-Type': 'application/json' } },
-          ),
-      },
-    );
-    assert.equal(res.status, 200);
-    assert.equal(res.headers.get('content-type'), 'audio/wav');
-    assert.equal(res.headers.get('cache-control'), 'no-store');
-    const bytes = new Uint8Array(await res.arrayBuffer());
-    assert.equal(bytes.length, 44 + pcm.length);
-    assert.equal(String.fromCharCode(bytes[0], bytes[1], bytes[2], bytes[3]), 'RIFF');
-    assert.equal(String.fromCharCode(bytes[8], bytes[9], bytes[10], bytes[11]), 'WAVE');
-  });
-
-  it('proxies OpenAI gpt-audio-1.5 MP3 bytes via chat completions with no-store headers', async () => {
-    const mp3Stub = new Uint8Array([0x49, 0x44, 0x33, 0x03, 0x00]);
-    const base64Audio = Buffer.from(mp3Stub).toString('base64');
-    let upstreamUrl = '';
-    const res = await handlePagesApiRequest(
-      new Request('https://opennews-app.pages.dev/api/tts/proxy', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', ...SAME_ORIGIN },
-        body: JSON.stringify({
-          provider: 'openai',
-          apiKey: 'sk-test',
-          model: 'gpt-audio-1.5',
-          voice: 'sage',
-          text: 'Kurzmeldung am Morgen.',
-        }),
-      }),
-      {},
-      {
-        ...TEST_DEPS,
-        fetchImpl: async (url) => {
-          upstreamUrl = String(url);
-          return new Response(
-            JSON.stringify({ choices: [{ message: { audio: { data: base64Audio } } }] }),
-            { status: 200, headers: { 'Content-Type': 'application/json' } },
-          );
-        },
-      },
-    );
-    assert.equal(upstreamUrl, 'https://api.openai.com/v1/chat/completions');
-    assert.equal(res.status, 200);
-    assert.equal(res.headers.get('content-type'), 'audio/mpeg');
-    assert.equal(res.headers.get('cache-control'), 'no-store');
-    assert.deepEqual(new Uint8Array(await res.arrayBuffer()), mp3Stub);
-  });
-
   it('accepts OPENNEWS_ORIGIN configured with a trailing slash', async () => {
     const res = await handlePagesApiRequest(
       new Request('https://opennews-app.pages.dev/api/diagnostics', {
@@ -413,11 +232,7 @@ describe('handlePagesApiRequest', () => {
 
   it('ignores spoofed X-Forwarded-For headers for rate limiting unless OPENNEWS_TRUST_XFF=1', async () => {
     const general = createSlidingWindowLimiter({ windowMs: 60_000, limit: 1 });
-    const limiters = {
-      general,
-      ai: createSlidingWindowLimiter({ windowMs: 60_000, limit: 10 }),
-      tts: createSlidingWindowLimiter({ windowMs: 60_000, limit: 10 }),
-    };
+    const limiters = { general };
 
     const req1 = new Request('https://opennews-app.pages.dev/api/diagnostics', {
       headers: { ...SAME_ORIGIN, 'x-forwarded-for': '203.0.113.1' },
@@ -442,11 +257,7 @@ describe('handlePagesApiRequest', () => {
 
   it('isolates rate-limit buckets by cf-connecting-ip', async () => {
     const general = createSlidingWindowLimiter({ windowMs: 60_000, limit: 1 });
-    const limiters = {
-      general,
-      ai: createSlidingWindowLimiter({ windowMs: 60_000, limit: 10 }),
-      tts: createSlidingWindowLimiter({ windowMs: 60_000, limit: 10 }),
-    };
+    const limiters = { general };
 
     const clientA = new Request('https://opennews-app.pages.dev/api/diagnostics', {
       headers: { ...SAME_ORIGIN, 'cf-connecting-ip': '198.51.100.10' },
@@ -457,43 +268,6 @@ describe('handlePagesApiRequest', () => {
 
     assert.equal((await handlePagesApiRequest(clientA, {}, { rateLimiters: limiters })).status, 200);
     assert.equal((await handlePagesApiRequest(clientB, {}, { rateLimiters: limiters })).status, 200);
-  });
-
-  it('handles Google Gemini TTS responses larger than 4 MB base64 without 502', async () => {
-    // 3.5 MB raw PCM -> ~4.67 MB base64 JSON (previously failed under default 4 MB readPublicText limit)
-    const pcmBytes = new Uint8Array(3_500_000);
-    const base64Audio = Buffer.from(pcmBytes).toString('base64');
-    const jsonPayload = JSON.stringify({
-      candidates: [{ content: { parts: [{ inlineData: { data: base64Audio } }] } }],
-    });
-    assert.ok(jsonPayload.length > 4 * 1024 * 1024);
-
-    const res = await handlePagesApiRequest(
-      new Request('https://opennews-app.pages.dev/api/tts/proxy', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', ...SAME_ORIGIN },
-        body: JSON.stringify({
-          provider: 'google',
-          apiKey: 'AIza-test',
-          model: 'gemini-3.8-flash-tts',
-          voice: 'Kore',
-          text: 'Längeres Audio-Briefing für den Test.',
-        }),
-      }),
-      {},
-      {
-        ...TEST_DEPS,
-        fetchImpl: async () =>
-          new Response(jsonPayload, {
-            status: 200,
-            headers: { 'Content-Type': 'application/json' },
-          }),
-      },
-    );
-    assert.equal(res.status, 200);
-    assert.equal(res.headers.get('content-type'), 'audio/wav');
-    const buf = new Uint8Array(await res.arrayBuffer());
-    assert.equal(buf.byteLength, pcmBytes.byteLength + 44);
   });
 
   it('sends If-None-Match on revalidation, handles HTTP 304 without data loss, and caps concurrency at 5', async () => {
@@ -661,26 +435,6 @@ describe('handlePagesApiRequest', () => {
       );
       assert.equal(normalFetch.status, 200);
 
-      // AI proxy fallback enforces stricter limit (5/min) on separate IP
-      const aiHeaders = { 'Content-Type': 'application/json', 'cf-connecting-ip': '203.0.113.43', ...SAME_ORIGIN };
-      for (let i = 0; i < RATE_LIMIT_FALLBACK_AI.limit; i++) {
-        const res = await handlePagesApiRequest(
-          new Request('https://opennews-app.pages.dev/api/ai/proxy', {
-            method: 'POST',
-            headers: aiHeaders,
-            body: JSON.stringify({ provider: 'google', model: 'gemini-flash-latest', prompt: '' }),
-          }),
-        );
-        assert.equal(res.status, 400);
-      }
-      const aiBlocked = await handlePagesApiRequest(
-        new Request('https://opennews-app.pages.dev/api/ai/proxy', {
-          method: 'POST',
-          headers: aiHeaders,
-          body: JSON.stringify({ provider: 'google', model: 'gemini-flash-latest', prompt: '' }),
-        }),
-      );
-      assert.equal(aiBlocked.status, 429);
       // Still only 1 warning for the isolate
       assert.equal(warnings.length, 1);
     } finally {
@@ -700,8 +454,6 @@ describe('handlePagesApiRequest', () => {
     });
     const env = {
       RATE_LIMIT_API: makeBinding('api', true),
-      RATE_LIMIT_AI: makeBinding('ai', true),
-      RATE_LIMIT_TTS: makeBinding('tts', true),
       RATE_LIMIT_FEED_FORCE: makeBinding('force', false),
     };
 

@@ -194,20 +194,10 @@ test('full end-to-end walkthrough across all views, dialogs, filters, settings, 
   await expect(page.getByText('Forschungsteam präsentiert effizienten Quantenprozessor')).toHaveCount(0);
   await page.getByRole('button', { name: /Quantenprozessor/ }).click();
 
-  // 6. Media & Clips: open clip -> open article from clip -> Reader opens & stays open (regression test!)
+  // 6. Media: verify Video & Audio hub renders without removed Clips theater
   await desktopNav.getByRole('button', { name: 'Video & Audio', exact: true }).click();
-  const clipsRail = page.getByRole('region', { name: 'Kurze Clips' });
-  const compactClip = clipsRail.getByRole('button', { name: 'Kompaktclip zur Verkehrswende' });
-  await expect(compactClip).toBeVisible();
-  await compactClip.click();
-  const clipsDialog = page.getByRole('dialog', { name: 'Clips' });
-  await expect(clipsDialog).toBeVisible();
-  await clipsDialog.getByRole('button', { name: 'Artikel', exact: true }).first().click();
-  await expect(clipsDialog).toBeHidden();
-  await expect(reader).toBeVisible();
-  await expect(reader.getByRole('heading', { level: 1 })).toBeVisible();
-  await page.goBack();
-  await expect(reader).toBeHidden();
+  await expect(page.getByRole('heading', { name: 'Video & Audio' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Clips', exact: true })).toHaveCount(0);
 
   // 7. Profile & Saved (all 6 sub-tabs)
   await desktopNav.getByRole('button', { name: 'Profil', exact: true }).click();
@@ -240,7 +230,7 @@ test('full end-to-end walkthrough across all views, dialogs, filters, settings, 
   expect(errors).toEqual([]);
 });
 
-test('switches UI language from German to English and preserves BYOK keys in sessionStorage by default', async ({ page }) => {
+test('switches UI language from German to English and shows local-only AI settings', async ({ page }) => {
   await setupRoutes(page);
   await page.goto('/');
 
@@ -255,19 +245,11 @@ test('switches UI language from German to English and preserves BYOK keys in ses
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await expect(page.getByRole('navigation', { name: /Main navigation/i })).toBeVisible();
 
-  // Verify BYOK API key stays in sessionStorage (not localStorage) when opt-in is off
+  // Verify AI settings are strictly local-only with no API key input
   await page.getByRole('button', { name: 'Back' }).click();
   await page.getByRole('button', { name: /AI \(optional\)/i }).click();
-  await page.getByRole('button', { name: /Connect AI provider/i }).click();
-  const keyInput = page.locator('#ai-apikey');
-  await expect(keyInput).toBeVisible();
-  await keyInput.fill('AIzaSyTestSessionOnlyKey123');
-  const storageCheck = await page.evaluate(() => ({
-    inLocal: JSON.stringify(localStorage).includes('AIzaSyTestSessionOnlyKey123'),
-    inSession: JSON.stringify(sessionStorage).includes('AIzaSyTestSessionOnlyKey123'),
-  }));
-  expect(storageCheck.inLocal).toBe(false);
-  expect(storageCheck.inSession).toBe(true);
+  await expect(page.getByTestId('settings-local-ai-card')).toBeVisible();
+  await expect(page.locator('#ai-apikey')).toHaveCount(0);
 });
 
 test('handles feed fetch failures gracefully without uncaught errors', async ({ page }) => {

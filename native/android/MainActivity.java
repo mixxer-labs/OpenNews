@@ -91,7 +91,6 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(BriefingSpeech.class);
         registerPlugin(DailyBriefing.class);
         registerPlugin(AndroidAutoSync.class);
-        registerPlugin(SecureSecrets.class);
         registerPlugin(NativeAudioPlayer.class);
         registerPlugin(SafeFetch.class);
         registerPlugin(OpenNewsHaptics.class);
