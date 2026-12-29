@@ -1,72 +1,47 @@
-# OpenNews Basislinie (Phase 0 – Stand 29.12.2026)
+# OpenNews Basislinie (`0.7.0` → `0.8.0` – Stand 29.12.2026)
 
-Ausgangspunkt für den autonomen Verbesserungsauftrag `0.6.0` (versionCode `18`) → `0.7.0` (versionCode `19`).
+Ausgangspunkt für den Abschlussauftrag aus `OPENNEWS_FINAL_PLAN.md` (`v0.7.0`, `versionCode=19`, Commit `20e5f6a`).
 
-## Abhängigkeiten vor der Basislinie
+## Testumgebung (verifiziert)
 
-- **PR #545** (`vite` 8.4.4 → 8.4.6 in `apps/website`): branch aktualisiert, alle Pflichtchecks grün, per Squash-Merge in `main` (`4c29c2f`).
-- **PR #546** (Dependabot-Gruppe, 9 Abhängigkeiten): Web CI schlug wegen veralteter `THIRD_PARTY_NOTICES.md` fehl. Auf `pr-546-fix` auf `main` rebased, `npm run notices:generate` ausgeführt, über **PR #549** mit allen grünen Checks (inkl. `OpenNews Android Test APK`) gemergt (`8a0a0ff`). PR #546 geschlossen.
-- Hinweis zu `Dependabot Auto-Merge`: GitHub meldet `Auto merge is not allowed for this repository (enablePullRequestAutoMerge)`. Owner-Hinweis in `docs/agent/OWNER.md`.
+- **Node.js / npm:** `v26.13.1` / `12.2.3`
+- **JDK 21:** `~/.local/share/jdks/temurin-21` (`21.0.13.1+2-LTS`)
+- **Android SDK:** `~/Android/sdk` (`platform-tools/adb`, `emulator`, `build-tools`, `ndk`, `platforms`)
+- **Echtes Testgerät:** Honor Magic 9 Pro Max (`WKL-AN20`, Android 17 / API 37, `arm64-v8a`, Qualcomm, 15 GB RAM, 381 GB frei auf `/data`, Page Size `4096`, Serial `ANBX026A09000481`, Wireless Debugging via mDNS).
+  - Hinweis: Auf dem Gerät ist OpenNews `0.4.1` (`versionCode=16`) aus dem Play Store (`com.android.vending`) installiert (Signatur `c4a836d7`). Diese Installation wird **nicht** überschrieben oder gelöscht.
+- **AVD-Fallback:** `cleancheck`, `planee-dev-api36`, `satzfink-api36`, `tapwing-local-36` vorhanden.
+- **Lokaler Release-Keystore:** `OPENNEWS_UPLOAD_KEYSTORE` ist lokal nicht gesetzt; Release-AAB wird über `play-store-release.yml` (Track `alpha`) signiert.
 
-## Verifizierte Messwerte (Web & Website)
+## Gemessene Basiswerte (`0.7.0`)
 
-| Metrik | Basiswert (`0.6.0`) | Budget / Ziel | Status |
+| Metrik | Basiswert (`0.7.0`) | Ziel (`0.8.0`) | Status |
 | --- | --- | --- | --- |
-| `npm run verify` (Lint, License, Notices, Unit, Component, Build, Budget, Pages, Docs) | Exit 0 | Exit 0 | OK |
-| Unit-Tests (`npm test`) | 616 / 616 (51 Suites, 106 Dateien) | alle grün | OK |
-| Komponenten-Tests (`npm run test:components`) | 98 / 98 (32 Dateien) | alle grün | OK |
-| Playwright E2E (`npm run test:e2e`) | 56 / 56 (14 Specs, ~1,3 min) | alle grün | OK |
-| Website (`apps/website run verify`) | 10 / 10 Unit, 15 / 15 E2E | alle grün | OK |
-| Initial JS (gzip) | `178.6 KiB` (`570.5 KiB` raw) | ≤ `210 KiB` gzip | OK |
+| `npm run verify` | Exit 0 (11 s) | Exit 0 | OK |
+| `npm --prefix apps/website run verify` | 10/10 Unit, 15/15 E2E (8 s) | Exit 0 | OK |
+| `npm run lint:unused` | 0 dead exports (82 internal-only) | 0 dead exports | OK |
+| `npm run radio:sync-android -- --check` | 72 Sender synchron | synchron | OK |
+| Initial JS (gzip / raw) | `180.1 KiB` / `573.9 KiB` | **`< 180 KiB` gzip** | knapp über Ziel |
 | CSS (gzip) | `21.8 KiB` | — | OK |
-| Home FCP / LCP / CLS / TBT / INP | `1712 ms` / `1840 ms` / `0` / `79 ms` / `66 ms` | `perf-audit --enforce` | OK |
-| Reader Open / Summary / CLS / TBT / INP | `1372 ms` / `106 ms` / `0` / `0 ms` / `106 ms` | `perf-audit --enforce` | OK |
-| Settings Open / Search / CLS / TBT / INP | `1249 ms` / `61 ms` / `0` / `0 ms` / `61 ms` | `perf-audit --enforce` | OK |
-| Katalog / Starter-Packs / Radio-Sender | 196 / 29 / 72 | — | OK |
-| README-Zeilen | 145 | < 250 | OK |
-| Android JUnit-Dateien | 32 | CI (`OpenNews Android Test APK`) | OK (CI) |
+| Home FCP / LCP / CLS / TBT / INP | `1652 ms` / `1748 ms` / `0` / `49 ms` / `76 ms` | CLS 0, kein Long-Task | OK |
+| Reader Open / Summary / CLS / TBT / INP | `860 ms` / `132 ms` / `0` / `0 ms` / `132 ms` | `< 1500 ms` | OK |
+| Settings Open / Search / CLS / TBT / INP | `993 ms` / `49 ms` / `0` / `0 ms` / `49 ms` | `< 1600 ms` | OK |
+| Codezeilen (`src/` + `native/android/`) | `96.236` Zeilen | reduzieren | Ausgangswert |
+| README-Zeilen | `144` Zeilen | `< 250` Zeilen | OK |
+| Android Debug-APK | `70 MB` (`app-debug.apk`) | kleiner | Ausgangswert |
+| Android Release-APK (unsigned, R8) | `64 MB` (`app-release-unsigned.apk`) | kleiner | Ausgangswert |
+| Android Release-AAB (`v0.7.0` GitHub Release) | `33.040.784 B` (33,04 MB) | **`< 33 MB`** | knapp über Ziel |
+| Android Build + JUnit (`./gradlew testDebugUnitTest assembleDebug assembleRelease`) | Exit 0 (28 s) | Exit 0 | OK |
+| Playwright E2E (`npm run test:e2e`) | 55/58 passed | 100 % passed | 2 parallel-build Race (`ENOENT dist/index.html` durch gleichzeitiges `android:sync`), 1 echter `color-contrast`-Fund (`desktop 1440x900` auf `bg-[var(--panel-2)]` + `text-[var(--muted)]`) |
 
-### Route Bundle Sizes (gzip)
+## LiteRT-LM & ML-Kit Vorab-Prüfung (exakte Registry-Stände, 29.12.2026)
 
-- Entry / Shell: `178.6 KiB` (`570.5 KiB` raw)
-- `ArticleReaderModal`: `24.2 KiB`
-- `SettingsView`: `17 KiB`
-- `Preferences`: `16.6 KiB`
-- `MediaView`: `14.9 KiB`
-- `Locale DE`: `12.4 KiB` / `Locale EN`: `11.1 KiB`
-- `DiscoverView`: `10 KiB`
-- `SavedView`: `8.2 KiB`
-- `MiniAudioPlayer`: `6 KiB`
-- `AudioBriefing`: `4.1 KiB`
+| Paket / Modell | Version / Commit | Größe | Lizenz |
+| --- | --- | --- | --- |
+| `@litert-lm/core` (npm) | `0.21.0` | npm | Apache-2.0 |
+| `com.google.ai.edge.litertlm:litertlm-android` (Google Maven) | `0.21.0` | AAR `9.78 MB` (+ `litert-ynnpack`, `litert-gpu` 2.5.0) | Apache-2.0 |
+| `com.google.mlkit:genai-prompt` (Google Maven) | `1.0.0` (GA) | Maven | Google ML Kit |
+| `litert-community/gemma-4-E2B-it-litert-lm` | `c6a1202a829ddd234650c1adaebfa7215c935c8b` | Android `2.48 GB` / GPU `2.39 GB` / Web `2.01 GB` | Apache-2.0 (`gated: false`) |
+| `litert-community/gemma-4-E4B-it-litert-lm` | `b36a48015f01c40eb6f973fc4dd3b7e67d1f734e` | Android `3.49 GB` / GPU `3.36 GB` / Web `2.97 GB` | Apache-2.0 (`gated: false`) |
+| `litert-community/embeddinggemma-2-text-270m-litert-lm` | `9be6e8b90982095dc05c2bd162e4b954ee4dbac7` | `164.6 MB` | Apache-2.0 (`gated: false`) |
 
-## Bekannte Feed- & Stream-Ausfälle (Issue #544)
-
-- `[feed] https://www.espn.com/espn/rss/news` (ESPN): `202 invalid-body` (2× in Folge, meldepflichtig)
-- `[feed] https://dubisthalle.de/feed`: `403` (1/2)
-- `[feed] https://www.politico.eu/feed/`: `403` (1/2)
-- `[feed] https://www.nature.com/nature.rss`: `503` (1/2)
-- `[radio] kexp` (KEXP 90.3 FM, US): `HTTP 502` (`https://kexp-mp3-128.streamguys1.com/kexp128.mp3`)
-
-## Lokale Umgebungslücken (Android)
-
-- Lokal verfügbar: Node `v26.13.1`, npm `12.2.3`, `gh`, OpenJDK `25.0.5.1`, Playwright Chromium (`~/.cache/ms-playwright`).
-- Lokal **nicht** verfügbar: JDK 21, Android SDK (`ANDROID_HOME`/`ANDROID_SDK_ROOT` leer), `adb`, Android-Emulator.
-- Konsequenz: Lokale Android-Builds sowie Emulator-Messungen (Kaltstart, Scroll-Jank, 16-KB-Laufzeit, Flugmodus auf Gerät, AAB-Größe) können nicht lokal ausgeführt werden und sind in `docs/agent/OWNER.md` eingetragen. Android-Kompilierung und JUnit-Tests werden über GitHub Actions (`OpenNews Android Test APK`) geprüft.
-- Hinweis aus `OPENNEWS_AGENT_PLAN.md`: Debug-APK laut Release-Bericht ca. 70 MB; echte Hardware-Tests stehen laut Release-Bericht noch aus.
-
-## Kernwege (Basisprüfung via E2E)
-
-Alle 5 Kernwege laufen automatisiert in Playwright (`core-flow.spec.ts`, `full-walkthrough.spec.ts`, `news.spec.ts`, `offline-and-resilience.spec.ts`, `personalization-onboarding.spec.ts`, `accessibility.spec.ts`) grün:
-1. Onboarding & Quellenwahl
-2. Tagesausgabe lesen (Fortschritt & Ende)
-3. Artikel lesen & Zusammenfassung / Volltext (Opt-in)
-4. Story vergleichen (`StoryDetailModal`)
-5. Offline öffnen & gespeicherte Artikel lesen
-
-Reibungspunkte für die Spuren (Code-Befunde werden von den jeweiligen Workern in Phase 1/2 verifiziert und gezielt behoben):
-- Feed-Ausfallbehandlung und Auto-Pausierung mit klarem Hinweis (Spur A)
-- Offline-Vorladen der gesamten Tagesausgabe inkl. Volltext/Bildern & sichtbarem Stand (Spur B)
-- Klare Trennung Basis/Erweitert in Einstellungen & max. 3 Aktionen je Karte (Spur E)
-- DACH-Clustering-Benchmark & „Neu seit dem letzten Lesen" (Spur C)
-- Quellenbeleg je KI-Aussage & Halluzinations-/Prompt-Injection-Schutz (Spur D)
-- Bundle-/R8-/Lifecycle-Optimierung & Bereinigung toter Exporte (Spur F)
+Hugging-Face-Redirect geprüft: `302` → `https://us.aws.cdn.hf.co/xet-bridge-us/...`, `access-control-allow-origin: *`, `accept-ranges: bytes`.

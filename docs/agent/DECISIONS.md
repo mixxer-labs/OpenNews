@@ -1,26 +1,15 @@
-# OpenNews Architekturentscheidungen (Autonomer Lauf)
+# OpenNews Architekturentscheidungen (`0.7.0` → `0.8.0`)
 
-## D-001: PR #546 über `pr-546-fix` (#549) ersetzt
-- **Kontext:** Dependabot PR #546 hatte grüne Android- und Website-Checks, aber `Web CI` schlug fehl, weil `THIRD_PARTY_NOTICES.md` nach den Paket-Updates nicht neu generiert war.
-- **Entscheidung:** Branch rebased, `npm run notices:generate` ausgeführt, über PR #549 mit allen grünen Checks gemergt und #546 geschlossen.
-- **Grund:** Keine Gates abgeschwächt; kleinste reversible Lösung.
+*(Historische Entscheidungen D-001 bis D-006 aus `0.7.0` bleiben in Git-Historie.)*
 
-## D-002: Keine lokale Installation von JDK 21 / Android SDK
-- **Kontext:** Auf der Arbeitsmaschine sind nur OpenJDK 25 und kein Android SDK/`adb`/Emulator installiert.
-- **Entscheidung:** Keine eigenmächtige Paket-/SDK-Installation (Regel: nichts ohne Freigabe installieren). Android-Kompilierung und JUnit-Tests laufen über den bestehenden GitHub-Actions-Workflow `OpenNews Android Test APK`; Emulator-/Gerätemessungen gehen nach `docs/agent/OWNER.md`.
+## D-007: Echte Hardware + Schutz der installierten Play-Store-App
+- **Kontext:** Das verbundene Honor Magic 9 Pro Max (`WKL-AN20`, Android 17, API 37, Serial `ANBX026A09000481`) hat OpenNews `0.4.1` (`versionCode=16`) aus dem Google Play Store (`com.android.vending`, Signatur `c4a836d7`) installiert. Lokal ist kein Upload-Keystore hinterlegt.
+- **Entscheidung:** Die bestehende Play-Store-Installation und ihre Daten werden **nicht** deinstalliert oder überschrieben. Für Gerätetests (LiteRT-LM-Spike, Render/Jank, Screenshots, Monkey, Offline/Flugmodus) nutzen wir einen separaten Test-Installationspfad (`applicationIdSuffix ".dev"` nur lokal für Test-APKs, nicht in Release-Builds). Für den `0.7.0 → 0.8.0`-Upgrade-Test mit `io.opennews.app` nutzen wir den AVD `cleancheck` (und zusätzlich ein `0.7.0 → 0.8.0`-Upgrade mit `.dev` auf dem echten Gerät).
 
-## D-003: Kein Playwright-Browser-Download nötig
-- **Kontext:** Chromium 1259/1260 ist lokal unter `~/.cache/ms-playwright` bereits vorhanden.
-- **Entscheidung:** Vorhandenen Browser nutzen; alle 56 Basis-E2E-Tests liefen fehlerfrei.
+## D-008: Reihenfolge Phase 1 (Spur B) vor Phase 2 (Spur A)
+- **Kontext:** Initiales JS liegt bei `180.1 KiB` gzip (Ziel: `< 180 KiB`), AAB bei `33.04 MB` (Ziel: `< 33 MB`).
+- **Entscheidung:** Zuerst BYOK-Cloud-KI, Cloud-TTS, Proxys und toten Code entfernen (Spur B), damit eine saubere Basis entsteht und die App kleiner wird, bevor LiteRT-LM (Spur A) sauber und strikt lazy integriert wird.
 
-## D-004: Keine lokalen Embeddings für Story-Clustering (Spur C)
-- **Kontext:** Im erweiterten DACH-Benchmark (268 handgeprüfte Schlagzeilen inkl. `person-fp`, `entity-fp`, `wire-dpa`, `wire-apa`, `wire-sda`, `live-ticker`, `cross-lingual`) erreichte das deterministische lexikalische/Entity-/Transliteration-Clustering nach gezielten Verbesserungen `Precision 1.0000`, `Recall 1.0000` (`tp=200 fp=0 fn=0`) in `15,4 ms`.
-- **Entscheidung:** Keine lokalen Embeddings (0 MB zusätzlicher Download, keine Netzwerkaufrufe, nur `+0,9 KiB` gzip gegenüber Basislinie).
-
-## D-005: Issue #544 Feed-Befunde (Spur A)
-- **Kontext:** `dubisthalle` leitete per `301` auf Trailing-Slash um (`https://dubisthalle.de/feed/`); `politico-eu` liefert Cloudflare-`403`; `espn` liefert lokal `200` (CI `202 invalid-body` vermutlich Datacenter-WAF); `nature` meldete temporär `503`.
-- **Entscheidung:** `dubisthalle` auf kanonische Trailing-Slash-URL mit `legacyCatalogUrls` umgestellt; `politico-eu` auf `recommended: false` gesetzt (Abo/ID bleibt erhalten); `espn` und `nature` nicht gelöscht, Health-Check behandelt `202 invalid-body` nun als transient mit einem Retry.
-
-## D-006: Issue #544 KEXP-Stream (Spur D)
-- **Kontext:** `https://kexp-mp3-128.streamguys1.com/kexp128.mp3` lieferte HTTP `502`.
-- **Entscheidung:** Umstellung auf den offiziellen Stream `https://kexp.streamguys1.com/kexp160.aac` (HTTP `200`, `audio/aac`, `icy-br: 162`, CORS `*`), Abgleich mit `AutoAudioCatalog.java` über `npm run radio:sync-android`.
+## D-009: Basislinien-E2E-Befund (`desktop 1440×900` color-contrast)
+- **Kontext:** Im parallelen Basislinienlauf (`npm run test:e2e` neben `android:sync`) scheiterten 2 Tests wegen `ENOENT dist/index.html` (Race) und 1 Test wegen echter `color-contrast`-Verstöße (`text-[var(--muted)]` in `bg-[var(--panel-2)]` auf Desktop 1440×900).
+- **Entscheidung:** `android:sync` und `test:e2e` werden künftig nie parallel ausgeführt. Die 4 Kontrast-Verstöße werden in Phase 4 (bzw. direkt mit den UI-Änderungen) behoben.
