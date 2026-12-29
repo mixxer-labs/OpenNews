@@ -55,11 +55,22 @@ test('selectArticlesToPreload prioritizes saved items and skips cached, feed-onl
   assert.equal(estimateQueueMinutes([makeArticle('a', 'https://a.de/1', 4), makeArticle('b', 'https://a.de/2', 3)]), 7);
 });
 
-test('shouldPreloadOffline respects online state, saveData, and slow networks', () => {
+test('shouldPreloadOffline respects online state, saveData, slow networks, Wi-Fi-only, and battery', () => {
   assert.equal(shouldPreloadOffline(false), false);
   assert.equal(shouldPreloadOffline(true, { saveData: true }), false);
   assert.equal(shouldPreloadOffline(true, { effectiveType: '2g' }), false);
+  assert.equal(shouldPreloadOffline(true, { effectiveType: 'slow-2g' }), false);
   assert.equal(shouldPreloadOffline(true, { effectiveType: '4g', saveData: false }), true);
+  // Wi-Fi-only by default rejects metered/cellular connection types
+  assert.equal(shouldPreloadOffline(true, { type: 'cellular', effectiveType: '4g' }), false);
+  assert.equal(shouldPreloadOffline(true, { type: 'bluetooth' }), false);
+  assert.equal(shouldPreloadOffline(true, { type: 'wifi', effectiveType: '4g' }), true);
+  assert.equal(shouldPreloadOffline(true, { type: 'ethernet' }), true);
+  assert.equal(shouldPreloadOffline(true, { type: 'cellular', effectiveType: '4g' }, { wifiOnly: false }), true);
+  // Battery-friendly gating skips background preload below 20% when not charging
+  assert.equal(shouldPreloadOffline(true, { type: 'wifi' }, { battery: { level: 0.15, charging: false } }), false);
+  assert.equal(shouldPreloadOffline(true, { type: 'wifi' }, { battery: { level: 0.15, charging: true } }), true);
+  assert.equal(shouldPreloadOffline(true, { type: 'wifi' }, { battery: { level: 0.25, charging: false } }), true);
 });
 
 test('upsertAudioPosition persists playback time and clears completed tracks', () => {

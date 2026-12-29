@@ -4,7 +4,10 @@ import { createDeviceBackup, parseDeviceBackup } from './deviceBackup.ts';
 import { DEFAULT_SOURCES } from '../feeds/catalog.ts';
 import { mergeCatalogSources } from '../feeds/sourceCatalogMerge.ts';
 import {
+  OFFLINE_PACK_UPDATED_KEY,
+  readPersistedTimestamp,
   recoverStorageSpace,
+  registerStorageRecoveryHandler,
   safeStorageGet,
   safeStorageGetRaw,
   safeStorageRemove,
@@ -12,6 +15,7 @@ import {
   safeStorageSetRaw,
   STORAGE_SCHEMA_KEY,
   STORAGE_SCHEMA_VERSION,
+  writePersistedTimestamp,
 } from './storage.ts';
 import { runStorageMigrations } from './storageMigrations.ts';
 import {
@@ -618,6 +622,35 @@ describe('storage, migrations, and backups', () => {
     const magazine = sanitizePreferences({ compactMode: false, feedDensity: 'magazine' });
     assert.equal(magazine?.feedDensity, 'magazine');
     assert.equal(magazine?.compactMode, false);
+  });
+
+  it('preserves wifiOnlyDownloads in sanitizePreferences and persists valid freshness timestamps', () => {
+    assert.equal(sanitizePreferences({ wifiOnlyDownloads: true })?.wifiOnlyDownloads, true);
+    assert.equal(sanitizePreferences({ wifiOnlyDownloads: false })?.wifiOnlyDownloads, false);
+
+    const { storage, data } = createQuotaStorage(0);
+    assert.equal(readPersistedTimestamp(OFFLINE_PACK_UPDATED_KEY, storage), null);
+    assert.equal(writePersistedTimestamp(OFFLINE_PACK_UPDATED_KEY, 1_700_000_000_000, storage), true);
+    assert.equal(readPersistedTimestamp(OFFLINE_PACK_UPDATED_KEY, storage), 1_700_000_000_000);
+
+    // Corrupted/invalid timestamps degrade cleanly to null
+    data.set(OFFLINE_PACK_UPDATED_KEY, 'not-a-timestamp');
+    assert.equal(readPersistedTimestamp(OFFLINE_PACK_UPDATED_KEY, storage), null);
+    data.set(OFFLINE_PACK_UPDATED_KEY, '-100');
+    assert.equal(readPersistedTimestamp(OFFLINE_PACK_UPDATED_KEY, storage), null);
+    assert.equal(writePersistedTimestamp(OFFLINE_PACK_UPDATED_KEY, Number.NaN, storage), false);
+
+    let handlerCalled = 0;
+    const unregister = registerStorageRecoveryHandler(() => { handlerCalled++; });
+    const origIdb = (globalThis as { indexedDB?: unknown }).indexedDB;
+    (globalThis as { indexedDB?: unknown }).indexedDB = {};
+    try {
+      recoverStorageSpace(storage);
+      assert.equal(handlerCalled, 1);
+    } finally {
+      unregister();
+      (globalThis as { indexedDB?: unknown }).indexedDB = origIdb;
+    }
   });
 });
 

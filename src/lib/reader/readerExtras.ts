@@ -35,7 +35,16 @@ export interface ReadingProgressEntry {
 export interface ConnectionLike {
   saveData?: boolean;
   effectiveType?: string;
+  type?: string;
 }
+
+export interface BatteryLike {
+  level?: number;
+  charging?: boolean;
+}
+
+const METERED_CONNECTION_TYPES = new Set(['cellular', 'wimax', 'bluetooth', 'none']);
+const MIN_PRELOAD_BATTERY_LEVEL = 0.2;
 
 /**
  * Builds ordered paragraph blocks for Reader Speech 2.0 synchronized reading.
@@ -97,12 +106,31 @@ export function selectArticlesToPreload(
 }
 
 /**
- * Respects offline status, Data Saver mode, and slow cellular connections.
+ * Respects offline status, Data Saver mode, slow or metered connections (Wi-Fi-only by default),
+ * and low battery state when not charging.
  */
-export function shouldPreloadOffline(isOnline: boolean, connection?: ConnectionLike | null): boolean {
+export function shouldPreloadOffline(
+  isOnline: boolean,
+  connection?: ConnectionLike | null,
+  options: { wifiOnly?: boolean; battery?: BatteryLike | null } = {},
+): boolean {
   if (!isOnline) return false;
   if (connection?.saveData) return false;
   if (connection?.effectiveType === '2g' || connection?.effectiveType === 'slow-2g') return false;
+  const wifiOnly = options.wifiOnly ?? true;
+  if (wifiOnly && connection?.type && METERED_CONNECTION_TYPES.has(connection.type.toLowerCase())) {
+    return false;
+  }
+  const battery = options.battery;
+  if (
+    battery
+    && battery.charging === false
+    && typeof battery.level === 'number'
+    && Number.isFinite(battery.level)
+    && battery.level < MIN_PRELOAD_BATTERY_LEVEL
+  ) {
+    return false;
+  }
   return true;
 }
 

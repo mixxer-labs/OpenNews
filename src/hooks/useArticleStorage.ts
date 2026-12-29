@@ -1,6 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { LEGACY_CATEGORY_MAP, resolveArticleCategoryId } from '../lib/storage/idMigrations';
-import { safeStorageGetRaw, safeStorageRemove } from '../lib/storage/storage';
+import {
+  isQuotaExceededError,
+  notifyStorageQuotaExceeded,
+  recoverStorageSpace,
+  safeStorageGetRaw,
+  safeStorageRemove,
+} from '../lib/storage/storage';
 
 type Update<T> = T | ((previous: T) => T);
 const storeName = 'articles';
@@ -439,7 +445,11 @@ export function useArticleStorage<T>(key: string, initialValue: T) {
       if (!mountedRef.current) return;
       safeStorageRemove(key);
       setFailed(false);
-    }).catch(() => {
+    }).catch((err: unknown) => {
+      if (isQuotaExceededError(err)) {
+        recoverStorageSpace();
+        notifyStorageQuotaExceeded();
+      }
       dirtyRef.current = true;
       if (mountedRef.current) setFailed(true);
     });

@@ -1,11 +1,15 @@
 export const STORAGE_SCHEMA_KEY = 'opennews_storage_schema';
 export const STORAGE_SCHEMA_VERSION = 7;
 export const STORAGE_QUOTA_EVENT = 'opennews:storage-quota';
+export const OFFLINE_PACK_UPDATED_KEY = 'opennews_offline_pack_updated_at';
 
 const recoveryHandlers = new Set<() => void>();
 
-export function registerStorageRecoveryHandler(handler: () => void): void {
+export function registerStorageRecoveryHandler(handler: () => void): () => void {
   recoveryHandlers.add(handler);
+  return () => {
+    recoveryHandlers.delete(handler);
+  };
 }
 
 function getLocal(): Storage | null {
@@ -64,13 +68,29 @@ export function recoverStorageSpace(storage: Storage | null = getLocal()): boole
   return freed;
 }
 
-function notifyQuotaWarning(): void {
+export function notifyStorageQuotaExceeded(): void {
   if (typeof window === 'undefined' || typeof CustomEvent !== 'function') return;
   try {
     window.dispatchEvent(new CustomEvent(STORAGE_QUOTA_EVENT));
   } catch {
     // Ignore in restricted environments
   }
+}
+
+export function readPersistedTimestamp(key: string, storage: Storage | null = getLocal()): number | null {
+  const raw = safeStorageGetRaw(key, null, storage);
+  if (raw === null) return null;
+  const parsed = Number(raw);
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
+}
+
+export function writePersistedTimestamp(
+  key: string,
+  timestamp: number,
+  storage: Storage | null = getLocal(),
+): boolean {
+  if (!Number.isFinite(timestamp) || timestamp <= 0) return false;
+  return safeStorageSetRaw(key, String(Math.floor(timestamp)), storage).ok;
 }
 
 export function safeStorageGet<T>(key: string, fallback: T, storage: Storage | null = getLocal()): T {
@@ -111,7 +131,7 @@ export function safeStorageSetRaw(
       return { ok: false, recovered: false, quotaExceeded: false };
     }
     recoverStorageSpace(storage);
-    notifyQuotaWarning();
+    notifyStorageQuotaExceeded();
     try {
       storage.setItem(key, value);
       return { ok: true, recovered: true, quotaExceeded: true };
