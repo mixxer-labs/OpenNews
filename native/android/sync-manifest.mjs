@@ -89,7 +89,12 @@ export function syncManifestXml(rawXml, fragmentsDir = __dirname) {
   if (!xml.includes('tools:overrideLibrary')) {
     xml = xml.replace(
       /(<manifest[^>]*>)/,
-      '$1\n    <uses-sdk tools:overrideLibrary="com.google.mlkit.genai.summarization,com.google.mlkit.genai.common" />',
+      '$1\n    <uses-sdk tools:overrideLibrary="com.google.mlkit.genai.summarization,com.google.mlkit.genai.common,com.google.mlkit.genai.prompt" />',
+    );
+  } else if (!xml.includes('com.google.mlkit.genai.prompt')) {
+    xml = xml.replace(
+      /tools:overrideLibrary="([^"]+)"/,
+      'tools:overrideLibrary="$1,com.google.mlkit.genai.prompt"',
     );
   }
 

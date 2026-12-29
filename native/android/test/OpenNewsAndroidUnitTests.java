@@ -546,4 +546,45 @@ public class OpenNewsAndroidUnitTests {
         assertFalse(LocalAI.canCancelRequest(active, "req-2"));
         assertFalse(LocalAI.canCancelRequest(active, ""));
     }
+
+    @Test
+    public void liteRtLmPluginValidatesModelsStorageRecommendationsAndSha256() throws Exception {
+        assertTrue(LiteRtLmPlugin.isAllowedModelId("gemma-4-e2b-it"));
+        assertTrue(LiteRtLmPlugin.isAllowedModelId("gemma-4-e4b-it"));
+        assertFalse(LiteRtLmPlugin.isAllowedModelId("embeddinggemma-2-text-270m"));
+        assertFalse(LiteRtLmPlugin.isAllowedModelId("arbitrary-model"));
+        assertFalse(LiteRtLmPlugin.isAllowedModelId(null));
+        assertFalse(LiteRtLmPlugin.isAllowedModelId(""));
+
+        long e2bBytes = LiteRtLmPlugin.ALLOWED_MODELS.get("gemma-4-e2b-it").expectedBytes;
+        assertFalse(LiteRtLmPlugin.hasEnoughStorage(e2bBytes, e2bBytes));
+        assertFalse(LiteRtLmPlugin.hasEnoughStorage(e2bBytes + LiteRtLmPlugin.STORAGE_SAFETY_MARGIN_BYTES - 1L, e2bBytes));
+        assertTrue(LiteRtLmPlugin.hasEnoughStorage(e2bBytes + LiteRtLmPlugin.STORAGE_SAFETY_MARGIN_BYTES, e2bBytes));
+
+        long enoughStorage = e2bBytes + LiteRtLmPlugin.STORAGE_SAFETY_MARGIN_BYTES + 1024L;
+        assertNull(LiteRtLmPlugin.recommendedModelId(4L * 1024L * 1024L * 1024L, enoughStorage));
+        assertNull(LiteRtLmPlugin.recommendedModelId(8L * 1024L * 1024L * 1024L, e2bBytes));
+        assertEquals("gemma-4-e2b-it", LiteRtLmPlugin.recommendedModelId(8L * 1024L * 1024L * 1024L, enoughStorage));
+        assertEquals("gemma-4-e2b-it", LiteRtLmPlugin.recommendedModelId(16L * 1024L * 1024L * 1024L, enoughStorage));
+
+        File temp = Files.createTempFile("litertlm-sha-test", ".bin").toFile();
+        try {
+            Files.write(temp.toPath(), "opennews-litertlm".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            assertEquals(
+                "2ba8f071a6df6c2415f1250e7c56408af0b669f10304d4c6ff43f390b62ef487",
+                LiteRtLmPlugin.computeSha256(temp)
+            );
+        } finally {
+            temp.delete();
+        }
+    }
+
+    @Test
+    public void liteRtLmResolvesBackendOrderWithGpuFallback() {
+        assertArrayEquals(new String[] { "gpu", "cpu" }, LiteRtLmPlugin.resolveBackendOrder("gpu", false));
+        assertArrayEquals(new String[] { "gpu", "cpu" }, LiteRtLmPlugin.resolveBackendOrder(null, false));
+        assertArrayEquals(new String[] { "cpu" }, LiteRtLmPlugin.resolveBackendOrder("gpu", true));
+        assertArrayEquals(new String[] { "cpu" }, LiteRtLmPlugin.resolveBackendOrder("cpu", false));
+        assertArrayEquals(new String[] { "cpu" }, LiteRtLmPlugin.resolveBackendOrder("CPU", true));
+    }
 }

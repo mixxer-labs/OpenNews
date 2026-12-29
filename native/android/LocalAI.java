@@ -11,11 +11,15 @@ import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 import com.google.mlkit.genai.common.FeatureStatus;
+import com.google.mlkit.genai.prompt.Candidate;
+import com.google.mlkit.genai.prompt.GenerateContentResponse;
+import com.google.mlkit.genai.prompt.Generation;
+import com.google.mlkit.genai.prompt.java.GenerativeModelFutures;
 import com.google.mlkit.genai.summarization.Summarization;
 import com.google.mlkit.genai.summarization.SummarizationRequest;
 import com.google.mlkit.genai.summarization.Summarizer;
 import com.google.mlkit.genai.summarization.SummarizerOptions;
-import java.lang.reflect.Method;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -90,66 +94,41 @@ public class LocalAI extends Plugin {
     }
 
     private String checkPromptApiStatus() {
-        // Reflection keeps builds green until genai-prompt Maven coordinates are pinned on an Android SDK host.
+        GenerativeModelFutures client = null;
         try {
-            Class<?> generationClass = Class.forName("com.google.mlkit.genai.prompt.Generation");
-            Method getClient = generationClass.getMethod("getClient");
-            Object client = getClient.invoke(null);
-            if (client == null) return "unavailable";
-            Method checkStatus = client.getClass().getMethod("checkStatus");
-            Object futureOrStatus = checkStatus.invoke(client);
-            int status = resolveStatusValue(futureOrStatus);
-            closeQuietly(client);
-            return mapFeatureStatus(status);
+            client = GenerativeModelFutures.from(Generation.INSTANCE.getClient());
+            Integer status = client.checkStatus().get();
+            return status == null ? "unavailable" : mapFeatureStatus(status);
         } catch (Exception | LinkageError ignored) {
             return "unavailable";
-        }
-    }
-
-    private static int resolveStatusValue(Object raw) throws Exception {
-        if (raw instanceof Integer) return (Integer) raw;
-        if (raw instanceof Future<?>) {
-            Object value = ((Future<?>) raw).get();
-            if (value instanceof Integer) return (Integer) value;
-        }
-        return FeatureStatus.UNAVAILABLE;
-    }
-
-    private static void closeQuietly(Object client) {
-        try {
-            Method close = client.getClass().getMethod("close");
-            close.invoke(client);
-        } catch (Exception ignored) {
-            // Best-effort cleanup
+        } finally {
+            if (client != null) {
+                try {
+                    client.getGenerativeModel().close();
+                } catch (Exception ignored) {
+                    // Best-effort cleanup
+                }
+            }
         }
     }
 
     private String runPromptApi(String prompt) throws Exception {
-        Class<?> generationClass = Class.forName("com.google.mlkit.genai.prompt.Generation");
-        Object client = generationClass.getMethod("getClient").invoke(null);
-        if (client == null) {
-            throw new IllegalStateException("Prompt API unavailable");
-        }
+        GenerativeModelFutures client = GenerativeModelFutures.from(Generation.INSTANCE.getClient());
         try {
-            Method generate = client.getClass().getMethod("generateContent", String.class);
-            Object raw = generate.invoke(client, prompt);
-            Object response = raw instanceof Future<?> ? ((Future<?>) raw).get() : raw;
+            GenerateContentResponse response = client.generateContent(prompt).get();
             if (response == null) return "";
-            try {
-                Method getCandidates = response.getClass().getMethod("getCandidates");
-                Object candidates = getCandidates.invoke(response);
-                if (candidates instanceof java.util.List<?> && !((java.util.List<?>) candidates).isEmpty()) {
-                    Object first = ((java.util.List<?>) candidates).get(0);
-                    Method getText = first.getClass().getMethod("getText");
-                    Object text = getText.invoke(first);
-                    if (text instanceof String) return (String) text;
-                }
-            } catch (Exception ignored) {
-                // Fall back to toString if SDK shape differs
+            List<Candidate> candidates = response.getCandidates();
+            if (candidates != null && !candidates.isEmpty()) {
+                String text = candidates.get(0).getText();
+                return text == null ? "" : text;
             }
             return "";
         } finally {
-            closeQuietly(client);
+            try {
+                client.getGenerativeModel().close();
+            } catch (Exception ignored) {
+                // Best-effort cleanup
+            }
         }
     }
 

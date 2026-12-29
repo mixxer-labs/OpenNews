@@ -5,7 +5,7 @@ import { explainTermExtractive, type TermExplanationResult } from '../../lib/ai/
 import { useI18n } from '../../lib/i18n/i18n';
 import type { ReaderCopy } from '../../lib/i18n/readerCopy';
 import { resolveSummaryStyle, SUMMARY_STYLES } from '../../lib/ai/summaryStyles';
-import { reportAIIssue } from '../../lib/ai/aiFeedback';
+import { buildAIReportExport, reportAIIssue, type AIReportCategory } from '../../lib/ai/aiFeedback';
 import type { AIProviderConfig, AISummaryResult, AppLanguage, NewsArticle, SummaryStyle } from '../../types/news';
 import { ArticlePerspectives } from './ArticlePerspectives';
 import { ArticleQuestions } from './ArticleQuestions';
@@ -144,9 +144,23 @@ export function ReaderSummaryDialog({
   const { lang, t, formatRelative } = useI18n();
   const [activeTab, setActiveTab] = useState<'summary' | 'questions'>('summary');
   const [reported, setReported] = useState(false);
+  const [reportOpen, setReportOpen] = useState(false);
+  const [reportCategory, setReportCategory] = useState<AIReportCategory>('inaccurate');
+  const [reportNote, setReportNote] = useState('');
   const [termQuery, setTermQuery] = useState('');
   const [termResult, setTermResult] = useState<TermExplanationResult | null>(null);
   const badgeCopy = SUMMARY_BADGE_COPY[lang] ?? SUMMARY_BADGE_COPY.de;
+  const reportPreview = aiResult && reportOpen
+    ? buildAIReportExport({
+        articleId: article.id,
+        articleSource: article.sourceName,
+        feature: 'summary',
+        providerLabel: aiResult.providerLabel,
+        category: reportCategory,
+        note: reportNote,
+        bullets: aiResult.bullets,
+      })
+    : null;
   const isPreviewOnly = Boolean(aiResult && aiResult.mode === 'local' && aiResult.isPreviewOnly);
   const dialogHeading = isPreviewOnly ? copy.summaryPreviewTitle : t('readerSummaryTitle');
   const fullTextJoined = originalParagraphs.join('\n\n') || article.summary;
@@ -251,18 +265,95 @@ export function ReaderSummaryDialog({
                     <button
                       type="button"
                       data-testid="ai-report-issue"
-                      onClick={() => {
-                        reportAIIssue({
-                          articleId: article.id,
-                          feature: 'summary',
-                          providerLabel: aiResult.providerLabel,
-                        });
-                        setReported(true);
-                      }}
-                      className="text-[11px] font-medium text-[var(--muted)] underline hover:text-[var(--ink)]"
+                      aria-expanded={reportOpen}
+                      onClick={() => setReportOpen(prev => !prev)}
+                      className="min-h-[36px] text-[11px] font-medium text-[var(--ink-soft)] underline hover:text-[var(--ink)]"
                     >
                       {reported ? badgeCopy.reported : badgeCopy.reportBtn}
                     </button>
+                  </div>
+                )}
+                {reportOpen && reportPreview && (
+                  <div
+                    data-testid="ai-report-panel"
+                    className="space-y-3 rounded-2xl border border-[var(--line)] bg-[var(--panel-2)] p-3.5 text-xs"
+                  >
+                    <p className="font-semibold text-[var(--ink)]">
+                      {lang === 'en'
+                        ? 'Report AI content (nothing is sent automatically)'
+                        : 'KI-Inhalt melden (nichts wird automatisch gesendet)'}
+                    </p>
+                    <label className="flex flex-col gap-1 text-[var(--ink-soft)]">
+                      <span>{lang === 'en' ? 'Reason' : 'Grund'}</span>
+                      <select
+                        data-testid="ai-report-category"
+                        className="preference-input min-h-[40px] text-xs"
+                        value={reportCategory}
+                        onChange={e => setReportCategory(e.target.value as AIReportCategory)}
+                      >
+                        <option value="inaccurate">{lang === 'en' ? 'Inaccurate or misleading' : 'Ungenau oder irreführend'}</option>
+                        <option value="hallucination">{lang === 'en' ? 'Invented fact' : 'Erfundener Fakt'}</option>
+                        <option value="injection">{lang === 'en' ? 'Manipulated / prompt injection' : 'Manipuliert / Prompt-Injection'}</option>
+                        <option value="offensive">{lang === 'en' ? 'Inappropriate content' : 'Unangemessener Inhalt'}</option>
+                        <option value="other">{lang === 'en' ? 'Other' : 'Sonstiges'}</option>
+                      </select>
+                    </label>
+                    <label className="flex flex-col gap-1 text-[var(--ink-soft)]">
+                      <span>{lang === 'en' ? 'Optional note' : 'Optionale Notiz'}</span>
+                      <textarea
+                        data-testid="ai-report-note"
+                        rows={2}
+                        maxLength={400}
+                        className="preference-input text-xs"
+                        value={reportNote}
+                        onChange={e => setReportNote(e.target.value)}
+                      />
+                    </label>
+                    <pre
+                      data-testid="ai-report-preview"
+                      className="max-h-28 overflow-auto whitespace-pre-wrap rounded-xl bg-[var(--panel)] p-2 text-[11px] text-[var(--ink-soft)]"
+                    >
+                      {reportPreview.body}
+                    </pre>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        data-testid="ai-report-save-local"
+                        className="choice-pill min-h-[40px] px-3 text-xs"
+                        onClick={() => {
+                          reportAIIssue({
+                            articleId: article.id,
+                            feature: 'summary',
+                            providerLabel: aiResult.providerLabel,
+                            category: reportCategory,
+                            note: reportNote,
+                          });
+                          setReported(true);
+                          setReportOpen(false);
+                        }}
+                      >
+                        {lang === 'en' ? 'Save locally only' : 'Nur lokal vormerken'}
+                      </button>
+                      <a
+                        href={reportPreview.githubIssueUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        data-testid="ai-report-github-link"
+                        className="primary-action min-h-[40px] inline-flex items-center px-3 text-xs"
+                        onClick={() => {
+                          reportAIIssue({
+                            articleId: article.id,
+                            feature: 'summary',
+                            providerLabel: aiResult.providerLabel,
+                            category: reportCategory,
+                            note: reportNote,
+                          });
+                          setReported(true);
+                        }}
+                      >
+                        {lang === 'en' ? 'Open GitHub report' : 'GitHub-Meldung öffnen'}
+                      </a>
+                    </div>
                   </div>
                 )}
                 <ul className="space-y-2.5 pl-4 list-disc marker:text-[var(--accent)]">

@@ -171,6 +171,46 @@ export async function analyzeArticleLocal(
   if (native) {
     try {
       return await withAIResult(config, 'device-summary', [article.id], prompt, async () => {
+        try {
+          const liteRt = await import('./liteRtLm');
+          const caps = await liteRt.getLiteRtCapabilities();
+          const installedId = liteRt.pickInstalledModelId(caps, config.model);
+          if (installedId) {
+            const gen = await liteRt.generateWithLiteRtLm(installedId, prompt, 'gpu');
+            let rawBullets: string[];
+            try {
+              rawBullets = parseSummaryBullets(gen.text, maxBullets);
+            } catch {
+              rawBullets = gen.text
+                .split(/\n+/)
+                .map(line => line.replace(/^[-*•\d.)\s]+/, '').trim())
+                .filter(Boolean)
+                .slice(0, maxBullets);
+            }
+            const grounded = resolveGroundedBullets(rawBullets, groundingSource, inputLang, outputLang, style);
+            if (grounded.length > 0) {
+              const label = installedId === 'gemma-4-e4b-it'
+                ? 'Gemma 4 E4B IT (auf diesem Gerät)'
+                : 'Gemma 4 E2B IT (auf diesem Gerät)';
+              return {
+                bullets: grounded,
+                mode: 'ai',
+                providerLabel: label,
+                generatedAt: new Date().toISOString(),
+                provenance: buildProvenance({
+                  providerId: 'litert-lm',
+                  providerLabel: label,
+                  where: 'device',
+                  model: installedId,
+                  path: 'device',
+                }),
+              };
+            }
+          }
+        } catch {
+          // Fall through to system Gemini Nano / extractive fallback
+        }
+
         const res = await summarizeOnAndroid(text, inputLang, prompt);
         const rawBullets = res.via === 'android-summarizer'
           ? [res.text.trim()].filter(Boolean)

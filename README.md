@@ -104,11 +104,11 @@ node scripts/verify-android-artifact.mjs --file build/android-release/OpenNews-1
 
 ## Tests & Qualitätssicherung
 
-- **Web-Unit-Tests:** 596 Tests in 102 Dateien (`npm test`, inkl. Coverage in CI)
-- **Web-Komponenten-Tests:** 100 Tests in 30 Dateien (`npm run test:components`, Vitest + Testing Library)
-- **Android-JUnit-Tests:** 30 Tests in `OpenNewsAndroidUnitTests.java` (in CI via `android-test-apk.yml`)
+- **Web-Unit-Tests:** 603 Tests in 105 Dateien (`npm test`, inkl. Coverage in CI)
+- **Web-Komponenten-Tests:** 103 Tests in 31 Dateien (`npm run test:components`, Vitest + Testing Library)
+- **Android-JUnit-Tests:** 32 Tests in `OpenNewsAndroidUnitTests.java` (in CI via `android-test-apk.yml`)
 - **Playwright E2E:** 58 Browsertests in 14 Dateien (`npm run test:e2e`, inkl. WCAG 2.2 AA & Audit-Suite)
-- **Budgets & Sicherheit:** Initial JS `177,1 KiB` gzip (Limit `210 KiB`), Biome 0 Fehler/0 Warnungen, `npm run lint:unused`, `npm audit --omit=dev`, gepinnte GitHub Actions, `docs:check` & `reuse:check`
+- **Budgets & Sicherheit:** Initial JS `177,2 KiB` gzip (Limit `210 KiB`), Biome 0 Fehler/0 Warnungen, `npm run lint:unused`, `npm audit --omit=dev`, gepinnte GitHub Actions, `docs:check` & `reuse:check`
 
 ## Dokumentation
 
@@ -120,7 +120,8 @@ node scripts/verify-android-artifact.mjs --file build/android-release/OpenNews-1
 | [CHANGELOG.md](CHANGELOG.md) | Versionshistorie |
 | [docs/agent/BASELINE.md](docs/agent/BASELINE.md) | Gemessene Basiswerte (`0.7.0` → `0.8.0`) |
 | [docs/agent/TESTMATRIX.md](docs/agent/TESTMATRIX.md) | Vollständige Testmatrix (Web, Android, Live) |
-| [docs/agent/DECISIONS.md](docs/agent/DECISIONS.md) | Architekturentscheidungen (inkl. D-007 bis D-010) |
+| [docs/agent/DECISIONS.md](docs/agent/DECISIONS.md) | Architekturentscheidungen (inkl. D-007 bis D-014) |
+| [docs/agent/AI_EVAL.md](docs/agent/AI_EVAL.md) | DE/EN-KI-Evaluation (52 Fälle) & Geräte-Inference |
 | [docs/legal/datenschutz.md](docs/legal/datenschutz.md) | Datenschutzerklärung (Version 1.1, Web & Android) |
 | [docs/operations/api-limits.md](docs/operations/api-limits.md) | API-Rate-Limits, Fehlerklassen & Cloudflare-Bindings |
 | [docs/features/radio-catalog.md](docs/features/radio-catalog.md) | Radio-Katalog & Android-Auto-Sync |
