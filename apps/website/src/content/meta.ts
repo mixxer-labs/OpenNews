@@ -8,16 +8,16 @@ const { sourcesCount, languageCount, radioCount } = productData;
    the prerender build, the canonical links and the sitemap follow. */
 export const routes = {
   '/': {
-    title: 'OpenNews – Private Nachrichten-App ohne Tracking & Werbung',
-    description: `OpenNews bündelt ${sourcesCount} Feeds in ${languageCount} Sprachen, ${radioCount} Radiosender, Clips und einen ruhigen Reader für Web & Android – kostenlos, Open Source, ohne Konto & Werbung.`,
+    title: 'OpenNews – Open-Source News-App & RSS-Reader ohne Tracking',
+    description: `${sourcesCount} Feeds in ${languageCount} Sprachen, ${radioCount} Live-Radiosender & Reader: Open-Source-Nachrichten-App & RSS-Reader ohne Tracking, Werbung, Algorithmus oder Konto als PWA.`,
   },
   '/features/': {
     title: 'OpenNews Funktionen – Quellen, Bündelung, Radio & Widget',
-    description: `${sourcesCount} Feeds in ${languageCount} Sprachen, Perspektivenvergleich, ${radioCount} Live-Radiosender, Clips, OPML-Import/Export, Offline-Paket, Android Auto und Android-Widget im Überblick.`,
+    description: `${sourcesCount} Feeds in ${languageCount} Sprachen, Perspektivenvergleich, ${radioCount} Live-Radiosender, Clips, OPML-Import/Export, Offline-Paket, Android Auto & Android-Widget im Überblick.`,
   },
   '/privatsphaere/': {
     title: 'Privatsphäre bei OpenNews – kein Tracking, offener Code',
-    description: 'OpenNews läuft ohne Konto, Werbung und Tracking. Quellen, Verlauf und Einstellungen bleiben lokal; wie Feeds im Web und auf Android laden, zeigen wir offen.',
+    description: 'OpenNews läuft ohne Konto, Werbung & Tracking. Quellen, Verlauf und Einstellungen bleiben lokal; wie Feeds im Web und auf Android laden, zeigen wir offen.',
   },
   '/faq/': {
     title: 'OpenNews FAQ – Antworten zu Kosten, Konto & iPhone',
@@ -25,15 +25,15 @@ export const routes = {
   },
   '/changelog/': {
     title: 'OpenNews Changelog – alle Neuerungen & Versionen im Blick',
-    description: 'Alle wesentlichen Änderungen an OpenNews direkt aus den Release-Notizen: neue Funktionen, Korrekturen und Verbesserungen jeder Version – auch als Atom-Feed.',
+    description: 'Alle wesentlichen Änderungen an OpenNews direkt aus den Release-Notizen: neue Funktionen, Korrekturen & Verbesserungen jeder Version – auch als Atom-Feed.',
   },
   '/en/': {
-    title: 'OpenNews – Private News App Without Tracking & Ads',
-    description: `OpenNews bundles ${sourcesCount} curated feeds in ${languageCount} languages, ${radioCount} live radio stations, video clips and a calm reader for Web & Android – free, open source, no tracking.`,
+    title: 'OpenNews – Open-Source News App & RSS Reader, No Ads',
+    description: `OpenNews bundles ${sourcesCount} feeds in ${languageCount} languages, ${radioCount} live radio stations, clips & a calm reader for Web (PWA) & Android – free, open source, no tracking or ads.`,
   },
   '/en/features/': {
     title: 'OpenNews Features – Sources, Bundling, Radio & Widget',
-    description: `Explore ${sourcesCount} curated feeds in ${languageCount} languages, perspective bundling, ${radioCount} live radio stations, video clips, OPML import, offline reading pack, Android Auto & widget.`,
+    description: `Explore ${sourcesCount} curated feeds in ${languageCount} languages, perspective bundling, ${radioCount} live radio stations, clips, OPML import, offline reading pack, Android Auto & widget.`,
   },
   '/datenschutz/': {
     title: 'Datenschutz bei OpenNews – lokal lesen, ohne Tracking',
