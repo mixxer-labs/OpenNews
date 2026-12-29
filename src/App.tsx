@@ -210,6 +210,7 @@ function AppContent({ prefs }: { prefs: ReturnType<typeof usePreferences> }) {
     todayStories: feeds.homeSections.today, allArticles: feeds.allArticles, savedArticles: feeds.savedArticles,
     readingQueueIds: reader.readingQueueIds, readIds: personalization.normalizedProfile.readIds,
     fullTextSourceIds: prefs.preferences.fullTextSourceIds, autoOfflinePreload: Boolean(prefs.preferences.autoOfflinePreload),
+    wifiOnlyDownloads: prefs.preferences.wifiOnlyDownloads ?? true,
   });
 
   const handleOpenArticle = useCallback((article: NewsArticle, contextList?: readonly NewsArticle[]) => {

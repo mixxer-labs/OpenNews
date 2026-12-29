@@ -105,6 +105,7 @@ export const DEFAULT_PREFERENCES: AppPreferences = {
   hideMedia: false,
   hidePaywalled: false,
   autoOfflinePreload: false,
+  wifiOnlyDownloads: true,
   mutedSourceIds: [],
   textScale: 'normal',
   motion: 'system',
