@@ -209,3 +209,112 @@ test('discoverNativeFeeds detects direct RSS/Atom/JSON feeds, HTML alternates, a
     globalThis.DOMParser = prevDOMParser;
   }
 });
+
+test('fetchNativeFeeds emits invalid errorKind for unsafe URLs', async () => {
+  const results: Array<{ sourceId: string; ok: boolean; errorKind?: string }> = [];
+  await fetchNativeFeeds(
+    [{ ...DEFAULT_SOURCES[0], id: 'local', url: 'http://127.0.0.1/rss' }],
+    () => {},
+    new AbortController().signal,
+    async () => '',
+    result => results.push(result),
+  );
+  assert.deepEqual(results, [{ sourceId: 'local', ok: false, count: 0, errorKind: 'invalid' }]);
+});
+
+test('native conditional GET does not poison cache with invalid HTML and clears stale validators', async () => {
+  const { resetNativeFeedValidators, fetchNativeFeedText } = await import('./nativeFeed');
+  const { JSDOM } = await import('jsdom');
+  resetNativeFeedValidators();
+
+  const originalFetch = globalThis.fetch;
+  const prevDOMParser = globalThis.DOMParser;
+  globalThis.DOMParser = new JSDOM('').window.DOMParser;
+
+  const seenIfNoneMatch: Array<string | null> = [];
+  let mode: 'invalid-html' | 'valid-etag' | 'valid-no-etag' | 'unexpected-304' = 'invalid-html';
+  let hits = 0;
+
+  globalThis.fetch = (async (_input, init) => {
+    hits++;
+    const headers = new Headers(init?.headers);
+    seenIfNoneMatch.push(headers.get('if-none-match'));
+    if (mode === 'invalid-html') {
+      return new Response('<html><title>Just a moment...</title></html>', {
+        status: 200,
+        headers: { ETag: '"bad-html"', 'Content-Type': 'text/html' },
+      });
+    }
+    if (mode === 'valid-etag') {
+      return new Response('<rss version="2.0"><channel><item><title>OK</title></item></channel></rss>', {
+        status: 200,
+        headers: { ETag: '"good-v1"', 'Content-Type': 'application/rss+xml' },
+      });
+    }
+    if (mode === 'valid-no-etag') {
+      return new Response('<rss version="2.0"><channel><item><title>Fresh</title></item></channel></rss>', {
+        status: 200,
+        headers: { 'Content-Type': 'application/rss+xml' },
+      });
+    }
+    // unexpected-304 on first hit with header, valid 200 on unconditional retry
+    if (headers.get('if-none-match')) {
+      return new Response(null, { status: 304 });
+    }
+    return new Response('<rss version="2.0"><channel><item><title>Recovered</title></item></channel></rss>', {
+      status: 200,
+      headers: { ETag: '"v2"', 'Content-Type': 'application/rss+xml' },
+    });
+  }) as typeof fetch;
+
+  try {
+    const url = 'https://cache-guard.example.org/rss.xml';
+    // 1. Invalid HTML with ETag must NOT be cached
+    await fetchNativeFeedText(url);
+    mode = 'valid-etag';
+    await fetchNativeFeedText(url);
+    assert.equal(seenIfNoneMatch[1], null);
+
+    // 2. Valid response without ETag must clear previous ETag
+    mode = 'valid-no-etag';
+    await fetchNativeFeedText(url);
+    assert.equal(seenIfNoneMatch[2], '"good-v1"');
+    await fetchNativeFeedText(url);
+    assert.equal(seenIfNoneMatch[3], null);
+
+    // 3. Verify unexpected 304 without cached body retries unconditionally instead of returning empty
+    mode = 'unexpected-304';
+    const recoveredText = await fetchNativeFeedText('https://unexpected-304.example.org/rss.xml');
+    assert.ok(recoveredText.includes('<title>Recovered</title>'));
+
+    // 4. Verify retry behavior via shouldRetryNativeError and fetchNativeFeeds single retry on 503
+    const { shouldRetryNativeError, NativeHttpError } = await import('./nativeFeed');
+    assert.equal(shouldRetryNativeError(new NativeHttpError(503)), true);
+    assert.equal(shouldRetryNativeError(new NativeHttpError(503, 1)), true);
+    assert.equal(shouldRetryNativeError(new NativeHttpError(503, 60)), false);
+    assert.equal(shouldRetryNativeError(new NativeHttpError(429, 1)), false);
+    assert.equal(shouldRetryNativeError(new NativeHttpError(403)), false);
+    assert.equal(shouldRetryNativeError(new NativeHttpError(404)), false);
+    let attempts = 0;
+    const retryResults: Array<{ ok: boolean; count: number }> = [];
+    await fetchNativeFeeds(
+      [DEFAULT_SOURCES[0]],
+      () => {},
+      new AbortController().signal,
+      async () => {
+        attempts++;
+        if (attempts === 1) throw new NativeHttpError(503, 0);
+        return '<rss version="2.0"><channel><item><title>Back</title></item></channel></rss>';
+      },
+      result => retryResults.push(result),
+    );
+    assert.equal(attempts, 2);
+    assert.equal(retryResults[0]?.ok, true);
+    assert.equal(retryResults[0]?.count, 1);
+    assert.ok(hits >= 5);
+  } finally {
+    resetNativeFeedValidators();
+    globalThis.fetch = originalFetch;
+    globalThis.DOMParser = prevDOMParser;
+  }
+});

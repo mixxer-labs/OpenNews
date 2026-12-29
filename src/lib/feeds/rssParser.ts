@@ -75,10 +75,17 @@ function joinAuthors(entries: unknown[]): string | undefined {
   return names.length ? [...new Set(names)].join(', ') : undefined;
 }
 
+const MAX_PARSE_CHARS = 2_000_000;
+
+function parseFiniteMs(value: string): number {
+  const ms = Date.parse(value);
+  return Number.isFinite(ms) ? ms : 0;
+}
+
 function sortAndLimitArticles(articles: NewsArticle[]): NewsArticle[] {
   return articles
     .filter((a) => a.title.length > 0)
-    .sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt))
+    .sort((a, b) => parseFiniteMs(b.publishedAt) - parseFiniteMs(a.publishedAt))
     .slice(0, 25);
 }
 
@@ -103,9 +110,10 @@ function buildNormalizedArticle(params: {
   rawCategory: unknown;
   rawDate: unknown;
   fallbackNowIso: string;
+  fallbackNowMs: number;
   media: Partial<NewsArticle>;
 }): NewsArticle {
-  const { source, rawId, title, summary, paragraphs, link, author, rawCategory, rawDate, fallbackNowIso, media } = params;
+  const { source, rawId, title, summary, paragraphs, link, author, rawCategory, rawDate, fallbackNowIso, fallbackNowMs, media } = params;
   return {
     id: makeStableId(source.id, rawId || link, title),
     sourceId: source.id,
@@ -120,7 +128,7 @@ function buildNormalizedArticle(params: {
     author,
     category: inferCategory(rawCategory, title, summary, source.category),
     isBreaking: detectBreaking(rawCategory, title),
-    publishedAt: safeIsoDate(rawDate, fallbackNowIso),
+    publishedAt: safeIsoDate(rawDate, fallbackNowIso, fallbackNowMs),
     readingTimeMin: estimateReadingTime(`${title} ${paragraphs.join(' ')}`),
     ...media,
     keywords: extractKeywords(title, summary),
@@ -128,9 +136,15 @@ function buildNormalizedArticle(params: {
 }
 
 export function parseFeedPayload(rawText: string, source: NewsSource): NewsArticle[] {
-  const trimmed = rawText.trim();
-  if (!trimmed) return [];
-  const fallbackNowIso = new Date().toISOString();
+  const withoutBom = rawText.replace(/^\uFEFF/, '').trim();
+  if (!withoutBom) return [];
+  const trimmed = withoutBom.length > MAX_PARSE_CHARS
+    ? repairTruncatedFeedXml(withoutBom.slice(0, MAX_PARSE_CHARS))
+    : withoutBom.startsWith('{')
+      ? withoutBom
+      : repairTruncatedFeedXml(withoutBom);
+  const fallbackNowMs = Date.now();
+  const fallbackNowIso = new Date(fallbackNowMs).toISOString();
 
   // JSON Feed 1.0 / 1.1
   if (trimmed.startsWith('{')) {
@@ -165,6 +179,7 @@ export function parseFeedPayload(rawText: string, source: NewsSource): NewsArtic
           rawCategory: item.tags,
           rawDate: item.date_published || item.date_modified,
           fallbackNowIso,
+          fallbackNowMs,
           media,
         });
       });
@@ -178,7 +193,13 @@ export function parseFeedPayload(rawText: string, source: NewsSource): NewsArtic
   try {
     parsed = xmlParser.parse(trimmed) as Record<string, unknown>;
   } catch {
-    return [];
+    const repaired = repairTruncatedFeedXml(trimmed);
+    if (repaired === trimmed) return [];
+    try {
+      parsed = xmlParser.parse(repaired) as Record<string, unknown>;
+    } catch {
+      return [];
+    }
   }
 
   // RSS 2.0 / RDF
@@ -217,6 +238,7 @@ export function parseFeedPayload(rawText: string, source: NewsSource): NewsArtic
         rawCategory: item.category,
         rawDate: item.pubDate || item['dc:date'],
         fallbackNowIso,
+        fallbackNowMs,
         media,
       });
     });
@@ -253,6 +275,7 @@ export function parseFeedPayload(rawText: string, source: NewsSource): NewsArtic
       rawCategory: entry.category,
       rawDate: entry.published || entry.updated,
       fallbackNowIso,
+      fallbackNowMs,
       media,
     });
   });

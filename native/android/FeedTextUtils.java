@@ -1,6 +1,7 @@
 package io.opennews.app;
 
 import java.io.File;
+import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.text.ParseException;
@@ -20,6 +21,13 @@ final class FeedTextUtils {
     private static final Pattern HTML_TAG = Pattern.compile("<[^>]*>");
     private static final Pattern WHITESPACE = Pattern.compile("\\s+");
     private static final Pattern NUMERIC_ENTITY = Pattern.compile("&#(x?[0-9a-fA-F]+);");
+    private static final Pattern HEADER_CHARSET = Pattern.compile("charset\\s*=\\s*[\"']?([^\"'\\s;]+)", Pattern.CASE_INSENSITIVE);
+    private static final Pattern XML_ENCODING = Pattern.compile("<\\?xml[^>]+encoding\\s*=\\s*[\"']([^\"']+)[\"']", Pattern.CASE_INSENSITIVE);
+    private static final Pattern ITEM_END_TAG = Pattern.compile("</item>", Pattern.CASE_INSENSITIVE);
+    private static final Pattern ENTRY_END_TAG = Pattern.compile("</entry>", Pattern.CASE_INSENSITIVE);
+    private static final Pattern RSS_END = Pattern.compile("</(rss|rdf:RDF)>\\s*$", Pattern.CASE_INSENSITIVE);
+    private static final Pattern FEED_END = Pattern.compile("</feed>\\s*$", Pattern.CASE_INSENSITIVE);
+    private static final Pattern RDF_OPEN = Pattern.compile("<rdf:RDF\\b", Pattern.CASE_INSENSITIVE);
 
     private static final String[] DATE_FORMATS = {
         "EEE, dd MMM yyyy HH:mm:ss Z",
@@ -34,6 +42,64 @@ final class FeedTextUtils {
     };
 
     private FeedTextUtils() {}
+
+    static String decodeFeedBytes(byte[] bytes, String contentType) {
+        if (bytes == null || bytes.length == 0) return "";
+        String charsetName = null;
+        if (contentType != null && !contentType.isEmpty()) {
+            Matcher headerMatcher = HEADER_CHARSET.matcher(contentType);
+            if (headerMatcher.find()) {
+                charsetName = headerMatcher.group(1);
+            }
+        }
+        if (charsetName == null || charsetName.isEmpty()) {
+            int headLen = Math.min(bytes.length, 1024);
+            String head = new String(bytes, 0, headLen, StandardCharsets.ISO_8859_1);
+            Matcher xmlMatcher = XML_ENCODING.matcher(head);
+            if (xmlMatcher.find()) {
+                charsetName = xmlMatcher.group(1);
+            }
+        }
+        Charset charset = StandardCharsets.UTF_8;
+        if (charsetName != null && !charsetName.trim().isEmpty()) {
+            try {
+                charset = Charset.forName(charsetName.trim());
+            } catch (Exception ignored) {
+                charset = StandardCharsets.UTF_8;
+            }
+        }
+        String decoded = new String(bytes, charset);
+        if (decoded.startsWith("\uFEFF")) {
+            return decoded.substring(1);
+        }
+        return decoded;
+    }
+
+    private static int findLastMatchEnd(Pattern pattern, String text) {
+        Matcher matcher = pattern.matcher(text);
+        int lastEnd = -1;
+        while (matcher.find()) {
+            lastEnd = matcher.end();
+        }
+        return lastEnd;
+    }
+
+    static String repairTruncatedXml(String raw) {
+        if (raw == null) return "";
+        String trimmed = raw.trim();
+        if (trimmed.isEmpty() || trimmed.startsWith("{")) return raw;
+        int lastItemEnd = findLastMatchEnd(ITEM_END_TAG, trimmed);
+        if (lastItemEnd != -1 && !RSS_END.matcher(trimmed).find()) {
+            String head = trimmed.substring(0, lastItemEnd);
+            if (RDF_OPEN.matcher(head).find()) return head + "\n</rdf:RDF>";
+            return head + "\n</channel>\n</rss>";
+        }
+        int lastEntryEnd = findLastMatchEnd(ENTRY_END_TAG, trimmed);
+        if (lastEntryEnd != -1 && !FEED_END.matcher(trimmed).find()) {
+            return trimmed.substring(0, lastEntryEnd) + "\n</feed>";
+        }
+        return raw;
+    }
 
     static String cleanText(String raw) {
         if (raw == null || raw.isEmpty()) return "";

@@ -4,7 +4,10 @@ import {
   assessFeedBody,
   buildHealthTargets,
   classifyFeedKind,
+  decodeFeedResponseBytes,
+  formatBelowThresholdLine,
   formatFailureLine,
+  isTransientFailure,
   updateFailureCounts,
 } from './feedHealthCheck.mjs';
 
@@ -75,4 +78,37 @@ test('formatFailureLine carries kind, names, status and consecutive count for th
   assert.ok(line.includes('esa-clips'), line);
   assert.ok(line.includes('503'), line);
   assert.ok(line.includes('3×'), line);
+});
+
+test('isTransientFailure retries HTTP 202 invalid-body, 429, 5xx and network errors, not 403/404/200', () => {
+  assert.equal(isTransientFailure({ ok: false, status: 202, detail: 'invalid-body' }), true);
+  assert.equal(isTransientFailure({ ok: false, status: 429 }), true);
+  assert.equal(isTransientFailure({ ok: false, status: 503 }), true);
+  assert.equal(isTransientFailure({ ok: false, status: 'AbortError' }), true);
+  assert.equal(isTransientFailure({ ok: false, status: 403 }), false);
+  assert.equal(isTransientFailure({ ok: false, status: 404 }), false);
+  assert.equal(isTransientFailure({ ok: false, status: 200, detail: 'invalid-body' }), false);
+  assert.equal(isTransientFailure({ ok: true, status: 200 }), false);
+});
+
+test('decodeFeedResponseBytes handles UTF-8 BOM, ISO-8859-1 header, and Windows-1252 XML prolog', () => {
+  const bomBytes = new Uint8Array([0xef, 0xbb, 0xbf, ...Buffer.from('<rss>Öffentlich</rss>', 'utf8')]);
+  assert.equal(decodeFeedResponseBytes(bomBytes, 'application/rss+xml'), '<rss>Öffentlich</rss>');
+
+  const latin1Bytes = new Uint8Array(Buffer.from('<rss><title>M\xfcnchen & \xd6sterreich</title></rss>', 'latin1'));
+  assert.equal(decodeFeedResponseBytes(latin1Bytes, 'application/rss+xml; charset=iso-8859-1'), '<rss><title>München & Österreich</title></rss>');
+
+  const prologBytes = new Uint8Array(Buffer.from('<?xml version="1.0" encoding="ISO-8859-1"?><rss><title>Caf\xe9</title></rss>', 'latin1'));
+  assert.equal(decodeFeedResponseBytes(prologBytes, 'text/xml'), '<?xml version="1.0" encoding="ISO-8859-1"?><rss><title>Café</title></rss>');
+});
+
+test('formatBelowThresholdLine includes detail such as invalid-body', () => {
+  const line = formatBelowThresholdLine({
+    kind: 'feed',
+    url: 'https://www.espn.com/espn/rss/news',
+    status: 202,
+    detail: 'invalid-body',
+    consecutiveFailures: 1,
+  }, 2);
+  assert.equal(line, 'note: - [feed] https://www.espn.com/espn/rss/news (202 invalid-body, 1/2)');
 });

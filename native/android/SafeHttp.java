@@ -10,8 +10,10 @@ import java.net.Inet6Address;
 import java.net.InetAddress;
 import java.net.URI;
 import java.net.URL;
+import java.util.HashSet;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Centralized SSRF-safe HTTP validation and bounded fetch helpers for native Android components.
@@ -256,9 +258,13 @@ final class SafeHttp {
         } catch (Exception err) {
             throw new IOException("Invalid URL: " + current, err);
         }
+        Set<String> visited = new HashSet<>();
         for (int hop = 0; hop <= maxRedirects; hop++) {
             if (!isSafeWebUrl(current)) {
                 throw new IOException("Unsafe URL blocked: " + current);
+            }
+            if (!visited.add(current)) {
+                throw new IOException("Redirect loop detected");
             }
             URL url = new URL(current);
             URI currentUri;

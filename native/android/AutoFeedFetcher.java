@@ -20,9 +20,11 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.TimeZone;
 import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutorService;
@@ -177,13 +179,13 @@ final class AutoFeedFetcher {
     }
 
     static List<AutoAudioStore.EpisodeEntry> fetchFeed(AutoAudioStore.FeedEntry feed) {
-        if (feed == null || !feed.url.startsWith("https://")) return new ArrayList<>();
+        if (feed == null || !SafeHttp.isSafeHttpsUrl(feed.url)) return new ArrayList<>();
         FetchOutcome outcome = downloadAndParse(null, feed);
         return outcome.episodes;
     }
 
     private static FetchOutcome fetchFeedWithCache(Context context, AutoAudioStore.FeedEntry feed) {
-        if (feed == null || !feed.url.startsWith("https://")) {
+        if (feed == null || !SafeHttp.isSafeHttpsUrl(feed.url)) {
             return new FetchOutcome(new ArrayList<>(), false);
         }
         return downloadAndParse(context, feed);
@@ -204,16 +206,14 @@ final class AutoFeedFetcher {
         }
 
         String current = feed.url;
+        Set<String> visited = new HashSet<>();
         for (int redirect = 0; redirect <= MAX_REDIRECTS; redirect++) {
-            if (current == null || !current.startsWith("https://")) {
+            if (current == null || !SafeHttp.isSafeHttpsUrl(current) || !visited.add(current)) {
                 return new FetchOutcome(new ArrayList<>(), false);
             }
             HttpURLConnection conn = null;
             try {
                 URL url = new URL(current);
-                if (!isPublicHost(url.getHost())) {
-                    return new FetchOutcome(new ArrayList<>(), false);
-                }
                 conn = (HttpURLConnection) url.openConnection();
                 conn.setInstanceFollowRedirects(false);
                 conn.setConnectTimeout(CONNECT_TIMEOUT_MS);
@@ -251,12 +251,24 @@ final class AutoFeedFetcher {
                     byte[] buf = new byte[8192];
                     int total = 0;
                     int read;
+                    boolean truncated = false;
                     while ((read = in.read(buf)) != -1) {
-                        total += read;
-                        if (total > MAX_BODY_BYTES) break;
+                        if (total + read > MAX_BODY_BYTES) {
+                            int remaining = MAX_BODY_BYTES - total;
+                            if (remaining > 0) {
+                                out.write(buf, 0, remaining);
+                                total += remaining;
+                            }
+                            truncated = true;
+                            break;
+                        }
                         out.write(buf, 0, read);
+                        total += read;
                     }
-                    String xml = out.toString(StandardCharsets.UTF_8.name());
+                    String xml = FeedTextUtils.decodeFeedBytes(out.toByteArray(), conn.getContentType());
+                    if (truncated) {
+                        xml = FeedTextUtils.repairTruncatedXml(xml);
+                    }
                     List<AutoAudioStore.EpisodeEntry> parsed = parsePodcastXml(feed, xml);
                     if (httpCache != null && !parsed.isEmpty() && ((nextEtag != null && !nextEtag.isEmpty()) || (nextLastModified != null && !nextLastModified.isEmpty()))) {
                         saveHttpCacheEntry(httpCache, feed.url, nextEtag, nextLastModified);
@@ -274,13 +286,32 @@ final class AutoFeedFetcher {
 
     private static synchronized void saveHttpCacheEntry(SharedPreferences cache, String url, String etag, String lastModified) {
         try {
-            if (cache.getAll().size() >= MAX_HTTP_CACHE_ENTRIES && !cache.contains(url)) {
-                cache.edit().clear().apply();
+            SharedPreferences.Editor editor = cache.edit();
+            Map<String, ?> all = cache.getAll();
+            if (all.size() >= MAX_HTTP_CACHE_ENTRIES && !all.containsKey(url)) {
+                String oldestKey = null;
+                long oldestSavedAt = Long.MAX_VALUE;
+                for (Map.Entry<String, ?> entry : all.entrySet()) {
+                    long savedAt = 0L;
+                    if (entry.getValue() instanceof String) {
+                        try {
+                            savedAt = new JSONObject((String) entry.getValue()).optLong("savedAt", 0L);
+                        } catch (JSONException ignored) {}
+                    }
+                    if (savedAt < oldestSavedAt) {
+                        oldestSavedAt = savedAt;
+                        oldestKey = entry.getKey();
+                    }
+                }
+                if (oldestKey != null) {
+                    editor.remove(oldestKey);
+                }
             }
             JSONObject obj = new JSONObject();
             if (etag != null && !etag.isEmpty()) obj.put("etag", etag);
             if (lastModified != null && !lastModified.isEmpty()) obj.put("lastModified", lastModified);
-            cache.edit().putString(url, obj.toString()).apply();
+            obj.put("savedAt", System.currentTimeMillis());
+            editor.putString(url, obj.toString()).apply();
         } catch (JSONException ignored) {}
     }
 

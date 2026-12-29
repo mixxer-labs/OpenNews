@@ -232,8 +232,13 @@ function rankStories(
   return ordered;
 }
 
+function parseFiniteMs(value: string): number {
+  const ms = Date.parse(value);
+  return Number.isFinite(ms) ? ms : 0;
+}
+
 function newestFirst(a: NewsArticle, b: NewsArticle): number {
-  return Date.parse(b.publishedAt) - Date.parse(a.publishedAt) || a.id.localeCompare(b.id);
+  return parseFiniteMs(b.publishedAt) - parseFiniteMs(a.publishedAt) || a.id.localeCompare(b.id);
 }
 
 function byScore(a: ScoredArticle, b: ScoredArticle): number {

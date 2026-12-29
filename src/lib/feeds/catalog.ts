@@ -150,7 +150,7 @@ const CATALOG_ENTRIES: readonly SourceTuple[] = [
   ['mdr-sachsen', 'MDR Sachsen', 'https://www.mdr.de/nachrichten/sachsen/sachsen-nachrichtenfeed-100-rss.xml', 'rss', 'society', 'Regionalnachrichten aus Sachsen (MDR/ARD).', 'de', 'DE', 'MDR', '#1D4ED8', false, ['regional', 'sachsen', 'sn']],
   ['lvz', 'Leipziger Volkszeitung', 'https://www.lvz.de/arc/outboundfeeds/rss/', 'rss', 'society', 'Nachrichten aus Leipzig und Sachsen.', 'de', 'DE', 'LVZ', '#0284C7', false, ['regional', 'sachsen', 'sn']],
   ['mdr-sachsen-anhalt', 'MDR Sachsen-Anhalt', 'https://www.mdr.de/nachrichten/sachsen-anhalt/sachsen-anhalt-nachrichtenfeed-100-rss.xml', 'rss', 'society', 'Regionalnachrichten aus Sachsen-Anhalt (MDR/ARD).', 'de', 'DE', 'MDR', '#1D4ED8', false, ['regional', 'sachsen-anhalt', 'st']],
-  ['dubisthalle', 'Du bist Halle', 'https://dubisthalle.de/feed', 'rss', 'society', 'Lokale Nachrichten aus Halle und Sachsen-Anhalt.', 'de', 'DE', 'DBH', '#0F766E', false, ['regional', 'sachsen-anhalt', 'st']],
+  ['dubisthalle', 'Du bist Halle', 'https://dubisthalle.de/feed/', 'rss', 'society', 'Lokale Nachrichten aus Halle und Sachsen-Anhalt.', 'de', 'DE', 'DBH', '#0F766E', false, ['regional', 'sachsen-anhalt', 'st']],
   ['ndr-sh', 'NDR Schleswig-Holstein', 'https://www.ndr.de/nachrichten/schleswig-holstein/index-rss.xml', 'rss', 'society', 'Regionalnachrichten aus Schleswig-Holstein (NDR/ARD).', 'de', 'DE', 'NDR', '#1D4ED8', false, ['regional', 'schleswig-holstein', 'sh']],
   ['kn-online', 'Kieler Nachrichten', 'https://www.kn-online.de/arc/outboundfeeds/rss/', 'rss', 'society', 'Nachrichten aus Kiel und Schleswig-Holstein.', 'de', 'DE', 'KN', '#0369A1', false, ['regional', 'schleswig-holstein', 'sh']],
   ['mdr-thueringen', 'MDR Thüringen', 'https://www.mdr.de/nachrichten/thueringen/thueringen-nachrichtenfeed-100-rss.xml', 'rss', 'society', 'Regionalnachrichten aus Thüringen (MDR/ARD).', 'de', 'DE', 'MDR', '#1D4ED8', false, ['regional', 'thüringen', 'th']],
@@ -163,7 +163,7 @@ const CATALOG_ENTRIES: readonly SourceTuple[] = [
   ['nytimes-world', 'The New York Times', 'https://rss.nytimes.com/services/xml/rss/nyt/World.xml', 'rss', 'politics', 'Global affairs, investigations, and international coverage.', 'en', 'US', 'NYT', '#1E293B', true, ['usa', 'world']],
   ['aljazeera', 'Al Jazeera English', 'https://www.aljazeera.com/xml/rss/all.xml', 'rss', 'politics', 'International news, Middle East, Africa, Asia, and world affairs.', 'en', 'INT', 'AJE', '#D97706', true, ['global', 'world']],
   ['euronews-en', 'Euronews', 'https://www.euronews.com/rss?format=mrss&level=theme&name=news', 'rss', 'europe', 'Pan-European news, EU politics, and international headlines.', 'en', 'EU', 'EUR', '#0EA5E9', true, ['europe', 'eu']],
-  ['politico-eu', 'POLITICO Europe', 'https://www.politico.eu/feed/', 'rss', 'europe', 'European Union politics, Brussels policy, and elections.', 'en', 'EU', 'POL', '#B91C1C', true, ['eu', 'brussels']],
+  ['politico-eu', 'POLITICO Europe', 'https://www.politico.eu/feed/', 'rss', 'europe', 'European Union politics, Brussels policy, and elections.', 'en', 'EU', 'POL', '#B91C1C', false, ['eu', 'brussels']],
   ['france24-en', 'France 24 English', 'https://www.france24.com/en/rss', 'rss', 'europe', 'International news from a European perspective.', 'en', 'INT', 'F24', '#0284C7', false, ['world', 'europe']],
   ['dw-en', 'DW News (English)', 'https://rss.dw.com/rdf/rss-en-all', 'rss', 'europe', 'Germany, Europe, and global news from Deutsche Welle.', 'en', 'INT', 'DW', '#2563EB', false, ['germany', 'europe']],
   ['cnbc', 'CNBC World', 'https://www.cnbc.com/id/100727362/device/rss/rss.html', 'rss', 'economy', 'Global business, markets, finance, and economy.', 'en', 'US', 'CNB', '#0369A1', true, ['markets', 'finance', 'stocks']],
@@ -488,6 +488,7 @@ export const legacyCatalogUrls: Partial<Record<string, string>> = {
   'rts-info': 'https://www.rts.ch/info/rss/',
   ilpost: 'https://www.ilpost.it/feed/',
   skytg24: 'https://tg24.sky.it/rss/tg24_hp.xml',
+  dubisthalle: 'https://dubisthalle.de/feed',
 };
 
 const PUSH_SOURCE_IDS = new Set([
