@@ -1,11 +1,11 @@
 import { generateOnAndroidPrompt, localAIAvailable, promptWithChromeAI, summarizeOnAndroid, summarizeWithChromeAI } from './localAI';
-import { extractiveSummaryLabel, summarizeExtractive } from './extractiveSummary';
+import { extractiveSummaryLabel, splitOriginalSentences, summarizeExtractive } from './extractiveSummary';
 import { answerArticleQuestionLocal, extractArticleContextLocal } from './localFallback';
 import { AI_OUTPUT_LANGUAGE_NAMES, getSummaryInstruction, resolveSummaryStyle, SUMMARY_STYLES } from './summaryStyles';
 import { withAIResult } from './aiCache';
 import { filterCitedStatements } from './storyCitations';
 import { Capacitor } from '@capacitor/core';
-import { buildGroundedPrompt, parseArticleAnswer, parseBriefingText, parseSourcedReport, parseSummaryBullets } from './aiResponse';
+import { buildGroundedPrompt, groundSummaryBullets, isPromptInjectionOutput, parseArticleAnswer, parseBriefingText, parseSourcedReport, parseSummaryBullets } from './aiResponse';
 import { isReasoningModel } from './aiConfig';
 import { estimatePromptWords, getAIConsent, grantAIConsent, hasAIConsent, revokeAIConsent } from './aiConsent';
 import { validateCustomAIEndpoint } from './customEndpoint';
@@ -297,6 +297,45 @@ export function buildSummaryPrompt(
   );
 }
 
+function extractiveSummaryResult(
+  text: string,
+  inputLang: AppLanguage,
+  outputLang: AppLanguage,
+  maxBullets: number,
+  isPreviewOnly: boolean,
+): AISummaryResult {
+  const providerLabel = extractiveSummaryLabel(outputLang);
+  const cleanText = splitOriginalSentences(text, inputLang)
+    .filter(sentence => !isPromptInjectionOutput(sentence))
+    .join(' ');
+  return {
+    bullets: summarizeExtractive(cleanText || text, inputLang, maxBullets).filter(b => !isPromptInjectionOutput(b)),
+    mode: 'local' as const,
+    isPreviewOnly,
+    providerLabel,
+    generatedAt: new Date().toISOString(),
+    provenance: buildProvenance({
+      providerId: 'extractive',
+      providerLabel,
+      where: 'device',
+      path: 'device',
+    }),
+  };
+}
+
+function resolveGroundedBullets(
+  rawBullets: readonly string[],
+  sourceText: string,
+  inputLang: AppLanguage,
+  outputLang: AppLanguage,
+  style: SummaryStyle,
+): string[] {
+  const requireSentenceMatch =
+    inputLang.split(/[-_]/)[0].toLowerCase() === outputLang.split(/[-_]/)[0].toLowerCase()
+    && style !== 'english';
+  return groundSummaryBullets(rawBullets, sourceText, { requireSentenceMatch }).bullets;
+}
+
 async function analyzeOnDevice(
   article: NewsArticle,
   config: AIProviderConfig,
@@ -310,22 +349,11 @@ async function analyzeOnDevice(
   const native = Capacitor.getPlatform() === 'android';
   const maxBullets = SUMMARY_STYLES[style].max;
   const inputLang = language ?? outputLang;
+  const groundingSource = `${article.title}\n${text}`;
 
   // Short texts (< 400 chars) stay extractive and are clearly flagged as too short for AI.
   if (text.length <= 400) {
-    return {
-      bullets: summarizeExtractive(text, inputLang, maxBullets),
-      mode: 'local' as const,
-      isPreviewOnly: true,
-      providerLabel: extractiveSummaryLabel(outputLang),
-      generatedAt: new Date().toISOString(),
-      provenance: buildProvenance({
-        providerId: 'extractive',
-        providerLabel: extractiveSummaryLabel(outputLang),
-        where: 'device',
-        path: 'device',
-      }),
-    };
+    return extractiveSummaryResult(text, inputLang, outputLang, maxBullets, true);
   }
 
   const prompt = buildSummaryPrompt(article, style, outputLang);
@@ -333,11 +361,15 @@ async function analyzeOnDevice(
     try {
       return await withAIResult(config, 'device-summary', [article.id], prompt, async () => {
         const res = await summarizeOnAndroid(text, inputLang, prompt);
-        const bullets = res.via === 'android-summarizer'
+        const rawBullets = res.via === 'android-summarizer'
           ? [res.text.trim()].filter(Boolean)
           : parseSummaryBullets(res.text, maxBullets);
+        const grounded = resolveGroundedBullets(rawBullets, groundingSource, inputLang, outputLang, style);
+        if (!grounded.length) {
+          return extractiveSummaryResult(text, inputLang, outputLang, maxBullets, false);
+        }
         return {
-          bullets: bullets.length ? bullets : summarizeExtractive(text, inputLang, maxBullets),
+          bullets: grounded,
           mode: 'ai' as const,
           providerLabel: 'Gemini Nano (auf diesem Gerät)',
           generatedAt: new Date().toISOString(),
@@ -351,13 +383,7 @@ async function analyzeOnDevice(
         };
       });
     } catch {
-      return {
-        bullets: summarizeExtractive(text, inputLang, maxBullets),
-        mode: 'local' as const,
-        isPreviewOnly: false,
-        providerLabel: extractiveSummaryLabel(outputLang),
-        generatedAt: new Date().toISOString(),
-      };
+      return extractiveSummaryResult(text, inputLang, outputLang, maxBullets, false);
     }
   }
 
@@ -373,26 +399,24 @@ async function analyzeOnDevice(
         signal,
       });
       if (!builtin) {
-        return {
-          bullets: summarizeExtractive(text, inputLang, maxBullets),
-          mode: 'local' as const,
-          isPreviewOnly: false,
-          providerLabel: extractiveSummaryLabel(outputLang),
-          generatedAt: new Date().toISOString(),
-        };
+        return extractiveSummaryResult(text, inputLang, outputLang, maxBullets, false);
       }
-      let bullets: string[];
+      let rawBullets: string[];
       try {
-        bullets = parseSummaryBullets(builtin.text, maxBullets);
+        rawBullets = parseSummaryBullets(builtin.text, maxBullets);
       } catch {
-        bullets = builtin.text
+        rawBullets = builtin.text
           .split(/\n+/)
           .map(line => line.replace(/^[-*•\d.)\s]+/, '').trim())
           .filter(Boolean)
           .slice(0, maxBullets);
       }
+      const grounded = resolveGroundedBullets(rawBullets, groundingSource, inputLang, outputLang, style);
+      if (!grounded.length) {
+        return extractiveSummaryResult(text, inputLang, outputLang, maxBullets, false);
+      }
       return {
-        bullets: bullets.length ? bullets : summarizeExtractive(text, inputLang, maxBullets),
+        bullets: grounded,
         mode: 'ai' as const,
         providerLabel: 'Browser-KI (auf diesem Gerät)',
         generatedAt: new Date().toISOString(),
@@ -405,13 +429,7 @@ async function analyzeOnDevice(
       };
     });
   } catch {
-    return {
-      bullets: summarizeExtractive(text, inputLang, maxBullets),
-      mode: 'local' as const,
-      isPreviewOnly: false,
-      providerLabel: extractiveSummaryLabel(outputLang),
-      generatedAt: new Date().toISOString(),
-    };
+    return extractiveSummaryResult(text, inputLang, outputLang, maxBullets, false);
   }
 }
 
@@ -443,17 +461,43 @@ export async function analyzeArticleWithBYOK(
   outputLang: AppLanguage = 'de',
   onChunk?: (partial: string) => void,
 ): Promise<AISummaryResult> {
-  if (config.provider === 'device' || config.mode === 'off') {
+  if (config.provider === 'device' || config.mode === 'off' || !hasCloudAI(config)) {
     return analyzeOnDevice(article, config, language, outputLang, signal, onChunk);
+  }
+  if (config.mode === 'auto-private') {
+    const localResult = await analyzeOnDevice(article, config, language, outputLang, signal, onChunk);
+    if (localResult.mode === 'ai' || !hasAIConsent(config.provider)) {
+      return localResult;
+    }
   }
   const providerMeta = AI_PROVIDERS.find((p) => p.id === config.provider);
   const providerLabel = `${providerMeta?.name || config.provider} · ${config.model}`;
   const style = resolveSummaryStyle(config.summaryStyle);
+  const inputLang = language ?? outputLang;
+  const maxBullets = SUMMARY_STYLES[style].max;
+  const body = (article.paragraphs.join('\n\n') || article.summary).slice(0, 6000);
+  const groundingSource = `${article.title}\n${body}`;
   const prompt = buildSummaryPrompt(article, style, outputLang);
-  return withAIResult(config, 'summary', [article.id], prompt, async () => ({
-    bullets: parseSummaryBullets(await requestAI(config, prompt, true, signal, onChunk), SUMMARY_STYLES[style].max),
-    mode: 'ai', providerLabel, generatedAt: new Date().toISOString(),
-  }));
+  return withAIResult(config, 'summary', [article.id], prompt, async () => {
+    const rawBullets = parseSummaryBullets(await requestAI(config, prompt, true, signal, onChunk), maxBullets);
+    const grounded = resolveGroundedBullets(rawBullets, groundingSource, inputLang, outputLang, style);
+    if (!grounded.length) {
+      return extractiveSummaryResult(body, inputLang, outputLang, maxBullets, false);
+    }
+    return {
+      bullets: grounded,
+      mode: 'ai',
+      providerLabel,
+      generatedAt: new Date().toISOString(),
+      provenance: buildProvenance({
+        providerId: config.provider,
+        providerLabel,
+        where: config.provider === 'custom' ? 'own-endpoint' : 'cloud',
+        model: config.model,
+        path: !Capacitor.isNativePlatform() && !CORS_READY_BYOK_PROVIDERS.has(config.provider) ? 'server' : 'direct',
+      }),
+    };
+  });
 }
 
 const CORS_READY_BYOK_PROVIDERS = new Set<AIProviderId>(['google', 'mistral', 'anthropic', 'custom']);
@@ -735,19 +779,23 @@ export async function createAudioBriefing(
   articles: NewsArticle[],
   lang: AppLanguage = 'de',
 ): Promise<string> {
+  if (config.mode === 'off' || !hasCloudAI(config)) {
+    throw new AIError('ai_provider_required');
+  }
   const targetLang = AI_OUTPUT_LANGUAGE_NAMES[lang] ?? 'Deutsch';
   const text = articles.slice(0, 8).map(article => ({
     title: article.title.slice(0, 240),
     source: article.sourceName.slice(0, 160),
     summary: (article.summary || article.paragraphs[0] || '').slice(0, 600),
   }));
+  const sourceText = text.map(item => `${item.source} ${item.title} ${item.summary}`).join('\n');
   const prompt = buildGroundedPrompt([
     `Create a neutral, spoken news briefing in ${targetLang} with at most 320 words.`,
     'Mention the source names in the text exactly as provided. Do not use Markdown or personal recommendations.',
     'Return JSON only: {"text":"News briefing"}.',
   ].join(' '), { articles: text });
   return withAIResult(config, 'briefing', articles.slice(0, 8).map(article => article.id), prompt,
-    async () => parseBriefingText(await requestAI(config, prompt, true), text.map(article => article.source)));
+    async () => parseBriefingText(await requestAI(config, prompt, true), text.map(article => article.source), sourceText));
 }
 
 export function buildArticleQuestionPrompt(article: NewsArticle, question: string) {
@@ -772,7 +820,7 @@ export function askArticleQuestion(
   const clusterReports = reports && new Set(reports.map(r => r.sourceId)).size >= 2
     ? [article, ...reports.filter(r => r.id !== article.id)]
     : null;
-  if (!hasCloudAI(config) && config.provider !== 'device') {
+  if (config.mode === 'off' || (!hasCloudAI(config) && config.provider !== 'device')) {
     return Promise.resolve(answerArticleQuestionLocal(article, question, clusterReports ?? undefined, lang));
   }
   if (clusterReports) {
@@ -832,6 +880,9 @@ export function comparePerspectives(
   config: AIProviderConfig,
   lang: AppLanguage = 'de',
 ) {
+  if (config.mode === 'off' || !hasCloudAI(config)) {
+    return Promise.reject(new AIError('ai_provider_required'));
+  }
   const targetLang = AI_OUTPUT_LANGUAGE_NAMES[lang] ?? 'Deutsch';
   const input = articles.map((article, index) => ({
     id: index + 1,
@@ -839,6 +890,7 @@ export function comparePerspectives(
     title: article.title.slice(0, 240),
     text: (article.summary || article.paragraphs[0] || '').slice(0, 650),
   }));
+  const sourceText = input.map(item => `${item.source} ${item.title} ${item.text}`).join('\n');
   const prompt = buildGroundedPrompt(
     `Neutrally compare the focus, regional perspectives, and wording of the provided excerpts in ${targetLang} (even if sources are multilingual). ` +
     'Clearly separate shared facts from differing emphases. Refer to missing details only relative to the provided excerpts. ' +
@@ -847,7 +899,7 @@ export function comparePerspectives(
     { articles: input },
   );
   return withAIResult(config, 'perspectives', articles.map(article => article.id), prompt,
-    async () => parseSourcedReport(await requestAI(config, prompt, true), input.length));
+    async () => parseSourcedReport(await requestAI(config, prompt, true), input.length, sourceText));
 }
 
 export function createArticleContext(
@@ -855,7 +907,7 @@ export function createArticleContext(
   config: AIProviderConfig,
   lang: AppLanguage = 'de',
 ): Promise<string[]> {
-  if (!hasCloudAI(config) || config.provider === 'device') {
+  if (config.mode === 'off' || !hasCloudAI(config) || config.provider === 'device') {
     return Promise.resolve(extractArticleContextLocal(article, lang, 4));
   }
   const targetLang = AI_OUTPUT_LANGUAGE_NAMES[lang] ?? 'Deutsch';
@@ -866,8 +918,11 @@ export function createArticleContext(
     'Do not invent facts outside the text. Return JSON only: {"bullets":["Context point"]}.',
     { source: article.sourceName.slice(0, 160), title: article.title.slice(0, 240), text: body },
   );
-  return withAIResult(config, 'context', [article.id], prompt,
-    async () => parseSummaryBullets(await requestAI(config, prompt, true), 4));
+  return withAIResult(config, 'context', [article.id], prompt, async () => {
+    const raw = parseSummaryBullets(await requestAI(config, prompt, true), 4);
+    const grounded = groundSummaryBullets(raw, `${article.title}\n${body}`, { requireSentenceMatch: false }).bullets;
+    return grounded.length ? grounded : extractArticleContextLocal(article, lang, 4);
+  });
 }
 
 export function createWeeklyReview(
@@ -876,11 +931,15 @@ export function createWeeklyReview(
   week: string,
   lang: AppLanguage = 'de',
 ) {
+  if (config.mode === 'off' || !hasCloudAI(config)) {
+    return Promise.reject(new AIError('ai_provider_required'));
+  }
   const targetLang = AI_OUTPUT_LANGUAGE_NAMES[lang] ?? 'Deutsch';
   const input = articles.map((article, index) => ({
     id: index + 1, title: article.title.slice(0, 240), source: article.sourceName.slice(0, 160),
     text: (article.summary || article.paragraphs[0] || '').slice(0, 450),
   }));
+  const sourceText = input.map(item => `${item.source} ${item.title} ${item.text}`).join('\n');
   const prompt = buildGroundedPrompt(
     `Create a neutral weekly review in ${targetLang}. Group the reports by topic and describe recognizable developments. ` +
     'Write two to three short sections and reference the matching article IDs in each section. ' +
@@ -888,7 +947,7 @@ export function createWeeklyReview(
     { week, articles: input },
   );
   return withAIResult(config, 'weekly', articles.map(article => article.id), prompt,
-    async () => parseSourcedReport(await requestAI(config, prompt, true), input.length));
+    async () => parseSourcedReport(await requestAI(config, prompt, true), input.length, sourceText));
 }
 
 export function summarizeMediaTranscript(
@@ -897,7 +956,7 @@ export function summarizeMediaTranscript(
   config: AIProviderConfig,
   lang: AppLanguage = 'de',
 ) {
-  if (!hasCloudAI(config) || config.provider === 'device') {
+  if (config.mode === 'off' || !hasCloudAI(config) || config.provider === 'device') {
     return Promise.resolve(summarizeExtractive(text, lang, 4));
   }
   const targetLang = AI_OUTPUT_LANGUAGE_NAMES[lang] ?? 'Deutsch';
@@ -906,6 +965,9 @@ export function summarizeMediaTranscript(
     'Return JSON only: {"bullets":["Key point"]}.',
     { title: article.title.slice(0, 240), text },
   );
-  return withAIResult(config, 'transcript', [article.id], prompt,
-    async () => parseSummaryBullets(await requestAI(config, prompt, true)));
+  return withAIResult(config, 'transcript', [article.id], prompt, async () => {
+    const raw = parseSummaryBullets(await requestAI(config, prompt, true));
+    const grounded = groundSummaryBullets(raw, `${article.title}\n${text}`, { requireSentenceMatch: false }).bullets;
+    return grounded.length ? grounded : summarizeExtractive(text, lang, 4);
+  });
 }

@@ -215,6 +215,8 @@ export function useSpeechEngine({
           () => {
             if (runId === runRef.current) {
               setState('idle');
+              setActiveIndex(-1);
+              setError(true);
               setStatus(messagesRef.current.retry);
             }
           },
@@ -374,6 +376,43 @@ export function useSpeechEngine({
 
   const canSpeak = cloudTTSEnabled || androidNative || (typeof window !== 'undefined' && 'speechSynthesis' in window);
   const canAdjustSpeed = !androidNative || cloudTTSEnabled;
+
+  useEffect(() => {
+    if (channel !== 'briefing' || androidNative || typeof navigator === 'undefined' || !('mediaSession' in navigator)) {
+      return;
+    }
+    const ms = navigator.mediaSession;
+    if (state === 'idle') {
+      ms.playbackState = 'none';
+      return;
+    }
+    ms.playbackState = state === 'playing' ? 'playing' : 'paused';
+    const pauseOrResume = () => {
+      void togglePause();
+    };
+    try {
+      ms.setActionHandler('play', () => {
+        if (state === 'paused') pauseOrResume();
+      });
+      ms.setActionHandler('pause', () => {
+        if (state === 'playing') pauseOrResume();
+      });
+      ms.setActionHandler('stop', () => {
+        stop();
+      });
+    } catch {
+      // Some browsers omit specific MediaSession actions.
+    }
+    return () => {
+      try {
+        ms.setActionHandler('play', null);
+        ms.setActionHandler('pause', null);
+        ms.setActionHandler('stop', null);
+      } catch {
+        // Ignore teardown failures on unsupported browsers.
+      }
+    };
+  }, [channel, androidNative, state, togglePause, stop]);
 
   return {
     state,
