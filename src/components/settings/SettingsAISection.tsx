@@ -494,7 +494,7 @@ export const SettingsAISection: React.FC<SettingsAISectionProps> = ({
                     {t('aiApiKeyLabel')}
                   </label>
                   <div className="relative flex items-center">
-                    <KeyRound className="pointer-events-none absolute left-3.5 z-10 h-4 w-4 text-[var(--muted)]" />
+                    <KeyRound className="pointer-events-none absolute left-3.5 z-10 h-4 w-4 text-[var(--muted)]" aria-hidden="true" />
                     <input
                       id="ai-apikey"
                       type={showAIKey ? 'text' : 'password'}
@@ -509,7 +509,7 @@ export const SettingsAISection: React.FC<SettingsAISectionProps> = ({
                       aria-label={showAIKey ? t('aiHideKey') : t('aiShowKey')}
                       className="absolute right-0.5 flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl text-[var(--muted)] hover:text-[var(--ink)]"
                     >
-                      {showAIKey ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                      {showAIKey ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}
                     </button>
                   </div>
                   {!isAndroid && (

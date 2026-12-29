@@ -10,7 +10,7 @@ export function AlertBanner({ alertBanner }: { alertBanner: { title: string; sou
       style={{ top: 'max(1rem, env(safe-area-inset-top))' }}
     >
       <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--accent)] text-[var(--accent-ink)]">
-        <Bell className="h-4 w-4" />
+        <Bell className="h-4 w-4" aria-hidden="true" />
       </div>
       <div className="min-w-0 flex-1">
         <p className="text-[11px] font-semibold text-[var(--accent)]">{alertBanner.source}</p>

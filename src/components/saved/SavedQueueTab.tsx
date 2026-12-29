@@ -14,6 +14,8 @@ export function SavedQueueTab({
   readSet,
   readingProgress,
   canReorder,
+  hasActiveFilters = false,
+  onResetFilters,
   onOpenArticle,
   onToggleBookmark,
   onToggleLike,
@@ -28,6 +30,8 @@ export function SavedQueueTab({
   readSet: ReadonlySet<string>;
   readingProgress: Record<string, ReadingProgressEntry>;
   canReorder: boolean;
+  hasActiveFilters?: boolean;
+  onResetFilters?: () => void;
   onOpenArticle: (article: NewsArticle, contextList?: readonly NewsArticle[]) => void;
   onToggleBookmark: (article: NewsArticle) => void;
   onToggleLike: (article: NewsArticle) => void;
@@ -41,6 +45,21 @@ export function SavedQueueTab({
     return (
       <ViewStatus title={t('savedQueueEmpty')}>
         {t('savedQueueEmptyHint')}
+      </ViewStatus>
+    );
+  }
+
+  if (filteredQueue.length === 0 && hasActiveFilters) {
+    return (
+      <ViewStatus
+        title={t('savedQueueEmpty')}
+        action={onResetFilters && (
+          <button type="button" data-testid="saved-queue-reset-filters-btn" className="choice-pill" onClick={onResetFilters}>
+            {t('sourcesResetFilters')}
+          </button>
+        )}
+      >
+        {t('discoverNoResultsHint')}
       </ViewStatus>
     );
   }

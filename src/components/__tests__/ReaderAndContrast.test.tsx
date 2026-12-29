@@ -4,16 +4,28 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { I18nProvider } from '../../lib/i18n/i18n';
 import { DEFAULT_AI_CONFIG } from '../../lib/ai/aiClient';
 import { DEFAULT_TTS_CONFIG } from '../../lib/audio/ttsClient';
+import type { HomeStory } from '../../lib/feeds/newsFeed';
 import { notifyUpdateAvailable, dismissPwaUpdate } from '../../lib/platform/pwaUpdates';
 import { getReaderCopy } from '../../lib/i18n/readerCopy';
+import { getSettingsCopy } from '../../lib/i18n/settingsCopy';
+import { createDefaultProfile } from '../../lib/search/personalization';
+import { DEFAULT_PREFERENCES } from '../../lib/storage/preferences';
+import { followStory, writeFollowedStories } from '../../lib/stories/followedStories';
+import { DailyEditionPanel } from '../home/DailyEditionPanel';
+import { HomeHeader } from '../home/HomeHeader';
 import { ArticlePerspectives } from '../reader/ArticlePerspectives';
 import { ArticleQuestions } from '../reader/ArticleQuestions';
 import { ArticleReaderModal } from '../reader/ArticleReaderModal';
 import { ReaderHeader } from '../reader/ReaderHeader';
+import { SavedView } from '../saved/SavedView';
+import { ProfileView } from '../settings/Preferences';
+import { PrivacyPage } from '../settings/PrivacyPage';
 import { PWAUpdateBanner } from '../settings/PWAInstallButton';
 import { SettingsAISection } from '../settings/SettingsAISection';
 import { SettingsTTSSection } from '../settings/SettingsTTSSection';
-import type { NewsArticle } from '../../types/news';
+import { SourceCard } from '../sources/SourceCard';
+import { StoryDetailModal } from '../story/StoryDetailModal';
+import type { NewsArticle, NewsSource } from '../../types/news';
 
 vi.mock('../../lib/ai/aiClient', async () => {
   const actual = await vi.importActual<typeof import('../../lib/ai/aiClient')>('../../lib/ai/aiClient');
@@ -256,5 +268,222 @@ describe('Issues #357/#358/#359 Reader Escape & contrast', () => {
       expect(text).toContain(copy.questionsTitle);
       unmount();
     }
+  });
+});
+
+function makeSource(id: string, name: string): NewsSource {
+  return {
+    id,
+    name,
+    url: `https://example.org/${id}.xml`,
+    format: 'rss',
+    category: 'politics',
+    description: `${name} feed`,
+    language: 'de',
+    region: 'DE',
+    accentColor: '#1D4ED8',
+    shortCode: 'TS',
+    isCustom: true,
+    subscribed: true,
+  };
+}
+
+describe('Track E UI polish, contrast & empty-state actions', () => {
+  afterEach(() => {
+    localStorage.clear();
+  });
+
+  it('uses --accent-ink instead of text-white on active density, calm-mode topic, and story alert controls', () => {
+    const story: HomeStory = { lead: sampleArticle, reports: [sampleArticle] };
+    writeFollowedStories(followStory([], story, { nowMs: Date.parse('2026-12-27T09:00:00Z') }));
+
+    const { container } = render(
+      <I18nProvider lang="de">
+        <HomeHeader
+          hasActiveSources={true}
+          isLoading={false}
+          selectedCategory="today"
+          onSelectCategory={vi.fn()}
+          onResetTopicFilter={vi.fn()}
+          briefingPlaying={false}
+          smartFeeds={[]}
+          activeSmartFeed={null}
+          offlinePackProgress={null}
+          feedDensity="comfortable"
+          onChangeDensity={vi.fn()}
+          onRefresh={async () => {}}
+        />
+        <PrivacyPage
+          supportEmail=""
+          sourceUrl="https://github.com/mixxermannipro/OpenNews"
+          privacyUrl="https://opennews-app.pages.dev/datenschutz/"
+          imprintUrl="https://opennews-app.pages.dev/impressum/"
+          allowDirectFetch={false}
+          backupControls={<div />}
+          preferences={{
+            ...DEFAULT_PREFERENCES,
+            calmMode: { enabled: true, stressKeywords: [], dampenedTopics: ['politics'] },
+          }}
+          onPreferences={vi.fn()}
+          onTheme={vi.fn()}
+          onFontFamily={vi.fn()}
+          recommendedStatus=""
+          onSetRecommendedStatus={vi.fn()}
+          copy={getSettingsCopy('de')}
+        />
+        <StoryDetailModal story={story} onOpenReport={vi.fn()} onClose={vi.fn()} />
+      </I18nProvider>,
+    );
+
+    fireEvent.click(screen.getByTestId('home-more-menu-btn'));
+    const activeDensity = screen.getByTestId('density-option-comfortable');
+    expect(activeDensity.className).toContain('text-[var(--accent-ink)]');
+    expect(activeDensity.className).not.toContain('text-white');
+
+    const calmTopic = screen.getByTestId('calm-mode-topic-politics');
+    expect(calmTopic.className).toContain('text-[var(--accent-ink)]');
+    expect(calmTopic.className).not.toContain('text-white');
+
+    const alertBtn = screen.getByTestId('story-follow-alert-button');
+    fireEvent.click(alertBtn);
+    expect(alertBtn.className).toContain('text-[var(--accent-ink)]');
+    expect(alertBtn.className).not.toContain('text-white');
+
+    expect(container.querySelectorAll('.bg-\\[var\\(--accent\\)\\].text-white')).toHaveLength(0);
+  });
+
+  it('uses WCAG AA rose-700/rose-400 for failing source health and edit errors', () => {
+    const src = makeSource('custom-1', 'Testquelle');
+    render(
+      <I18nProvider lang="de">
+        <SourceCard
+          source={src}
+          isEditing={true}
+          editDraft={{ name: '', url: 'invalid', category: 'politics' }}
+          editError="Ungültige URL"
+          healthText="Nicht erreichbar"
+          isFailing={true}
+          isRetrying={false}
+          fullTextEnabled={false}
+          onToggleSource={vi.fn()}
+          onRetrySource={vi.fn()}
+          onToggleEdit={vi.fn()}
+          onChangeDraft={vi.fn()}
+          onSaveEdit={vi.fn()}
+          onCancelEdit={vi.fn()}
+          onRemoveCustomSource={vi.fn()}
+        />
+      </I18nProvider>,
+    );
+
+    const health = screen.getByText('Nicht erreichbar');
+    expect(health.className).toContain('text-rose-700');
+    expect(health.className).toContain('dark:text-rose-400');
+
+    const alert = screen.getByRole('alert');
+    expect(alert.className).toContain('text-rose-700');
+    expect(alert.className).toContain('dark:text-rose-400');
+  });
+
+  it('exposes reset-filters action for filtered-to-empty states in SavedView', () => {
+    const article: NewsArticle = { ...sampleArticle, id: 'bm-1', title: 'Haushaltsbericht' };
+    render(
+      <I18nProvider lang="de">
+        <SavedView
+          aiConfig={DEFAULT_AI_CONFIG}
+          initialPage="bookmarks"
+          history={[]}
+          articles={[article]}
+          queueArticles={[article]}
+          highlights={[{
+            id: 'hl-1',
+            articleId: 'bm-1',
+            articleTitle: 'Haushaltsbericht',
+            articleLink: 'https://example.org/bm-1',
+            sourceName: 'tagesschau.de',
+            quote: 'Ein wichtiges Zitat.',
+            createdAt: '2026-12-27T08:00:00.000Z',
+          }]}
+          sources={[makeSource('tagesschau', 'tagesschau.de')]}
+          profile={{ ...createDefaultProfile(), bookmarkedIds: ['bm-1'] }}
+          onOpenArticle={vi.fn()}
+          onToggleBookmark={vi.fn()}
+          onToggleLike={vi.fn()}
+          onRemoveFromQueue={vi.fn()}
+          onRemoveHighlight={vi.fn()}
+          onClearHistory={async () => {}}
+        />
+      </I18nProvider>,
+    );
+
+    const searchInput = screen.getByRole('searchbox');
+    fireEvent.change(searchInput, { target: { value: 'zzzz-no-match' } });
+    fireEvent.click(screen.getByTestId('saved-reset-filters-btn'));
+    expect(searchInput).toHaveValue('');
+    expect(screen.getAllByText('Haushaltsbericht').length).toBeGreaterThan(0);
+
+    fireEvent.change(searchInput, { target: { value: 'zzzz-no-match' } });
+    fireEvent.click(screen.getByRole('button', { name: /Warteschlange/ }));
+    expect(screen.getByTestId('saved-queue-reset-filters-btn')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /Zitate/ }));
+    expect(screen.getByTestId('saved-quotes-reset-filters-btn')).toBeInTheDocument();
+  });
+
+  it('offers clear-search action when settings search yields zero hits', () => {
+    render(
+      <I18nProvider lang="de">
+        <ProfileView
+          page="preferences"
+          onPage={vi.fn()}
+          onBack={vi.fn()}
+          onSaved={vi.fn()}
+          onHistory={vi.fn()}
+          onSources={vi.fn()}
+          onAudio={vi.fn()}
+          onAI={vi.fn()}
+          onNotifications={vi.fn()}
+          backupControls={<div />}
+          autoTranslate={false}
+          onAutoTranslate={vi.fn()}
+          theme="light"
+          onTheme={vi.fn()}
+          preferences={DEFAULT_PREFERENCES}
+          onPreferences={vi.fn()}
+          fontFamily="sans"
+          onFontFamily={vi.fn()}
+          aiConfig={DEFAULT_AI_CONFIG}
+          onUpdateAIConfig={vi.fn()}
+          ttsConfig={DEFAULT_TTS_CONFIG}
+          onUpdateTTSConfig={vi.fn()}
+        />
+      </I18nProvider>,
+    );
+
+    const input = screen.getByTestId('settings-search-input');
+    fireEvent.change(input, { target: { value: 'zzzz-unknown-setting' } });
+    const clearBtn = screen.getByTestId('settings-search-clear-btn');
+    fireEvent.click(clearBtn);
+    expect(input).toHaveValue('');
+    expect(screen.getByTestId('settings-developer-drawer')).toBeInTheDocument();
+  });
+
+  it('exposes ARIA progressbar semantics on DailyEditionPanel', () => {
+    const stories: HomeStory[] = [1, 2, 3].map(i => {
+      const a: NewsArticle = { ...sampleArticle, id: `e-${i}`, title: `Edition Story ${i}` };
+      return { lead: a, reports: [a] };
+    });
+
+    render(
+      <I18nProvider lang="de">
+        <DailyEditionPanel stories={stories} profile={createDefaultProfile()} onOpenArticle={vi.fn()} />
+      </I18nProvider>,
+    );
+
+    const progressbar = screen.getByRole('progressbar');
+    expect(progressbar).toHaveAttribute('aria-valuemin', '0');
+    expect(progressbar).toHaveAttribute('aria-valuemax', '100');
+    expect(progressbar).toHaveAttribute('aria-valuenow', '0');
+    expect(progressbar).toHaveAttribute('aria-label', '0 von 3 gelesen');
   });
 });
