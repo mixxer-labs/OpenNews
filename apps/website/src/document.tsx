@@ -21,6 +21,7 @@ const SCREENSHOT_FILES = [
 const GNU_AGPL_URL = 'https://www.gnu.org/licenses/agpl-3.0.html';
 
 const DEFAULT_GOOGLE_SITE_VERIFICATION = 'QgZHgxHP8tPulBF9XU16_nGnNHHR5VRk_p2ofiPTLeg';
+const DEFAULT_BING_SITE_VERIFICATION = 'D6DB1F8E88BCF5F6E355309389AE407B';
 
 function organizationData(baseUrl: string) {
   return {
@@ -126,7 +127,7 @@ export function renderDocument(template: string, path: Route) {
   const isLanding = path === '/' || path === '/en/';
   const isEnglish = path === '/en/' || path === '/en/features/';
   const googleVerification = (process.env.VITE_GOOGLE_SITE_VERIFICATION ?? '').trim() || DEFAULT_GOOGLE_SITE_VERIFICATION;
-  const bingVerification = (process.env.VITE_BING_SITE_VERIFICATION ?? '').trim();
+  const bingVerification = (process.env.VITE_BING_SITE_VERIFICATION ?? '').trim() || DEFAULT_BING_SITE_VERIFICATION;
   const graph: Array<Record<string, unknown>> = [];
 
   if (canonical && baseUrl && !isPreview && path === '/') {
