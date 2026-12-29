@@ -4,7 +4,7 @@ import { ChevronDown, History, Loader2, Sparkles, X } from 'lucide-react';
 import { explainTermExtractive, type TermExplanationResult } from '../../lib/ai/explainTerm';
 import { useI18n } from '../../lib/i18n/i18n';
 import type { ReaderCopy } from '../../lib/i18n/readerCopy';
-import { resolveSummaryStyle, SUMMARY_STYLES } from '../../lib/ai/summaryStyles';
+import { getSummaryStyleLabel, resolveSummaryStyle, SUMMARY_STYLES } from '../../lib/ai/summaryStyles';
 import { buildAIReportExport, reportAIIssue, type AIReportCategory } from '../../lib/ai/aiFeedback';
 import type { AIProviderConfig, AISummaryResult, AppLanguage, NewsArticle, SummaryStyle } from '../../types/news';
 import { ArticlePerspectives } from './ArticlePerspectives';
@@ -405,7 +405,9 @@ export function ReaderSummaryDialog({
                     disabled={aiLoading}
                     onChange={event => onChangeStyle(resolveSummaryStyle(event.target.value))}
                   >
-                    {Object.entries(SUMMARY_STYLES).map(([id, preset]) => <option key={id} value={id}>{preset.label}</option>)}
+                    {Object.keys(SUMMARY_STYLES).map(id => (
+                      <option key={id} value={id}>{getSummaryStyleLabel(resolveSummaryStyle(id), lang)}</option>
+                    ))}
                   </select>
                 </label>
               )}

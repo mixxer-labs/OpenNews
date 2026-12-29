@@ -14,7 +14,7 @@ import {
 } from '../../lib/ai/liteRtLm';
 import { formatModelBytes, hasEnoughStorage, type LiteRtModelId } from '../../lib/ai/modelCatalog';
 import { triggerHaptic } from '../../lib/platform/haptics';
-import { resolveSummaryStyle, SUMMARY_STYLES } from '../../lib/ai/summaryStyles';
+import { getSummaryStyleLabel, resolveSummaryStyle, SUMMARY_STYLES } from '../../lib/ai/summaryStyles';
 
 interface SettingsAISectionProps {
   aiConfig: AIProviderConfig;
@@ -345,8 +345,8 @@ export const SettingsAISection: React.FC<SettingsAISectionProps> = ({
             value={resolveSummaryStyle(aiConfig.summaryStyle)}
             onChange={event => onUpdateAIConfig({ ...aiConfig, summaryStyle: resolveSummaryStyle(event.target.value) })}
           >
-            {Object.entries(SUMMARY_STYLES).map(([id, preset]) => (
-              <option key={id} value={id}>{preset.label}</option>
+            {Object.keys(SUMMARY_STYLES).map(id => (
+              <option key={id} value={id}>{getSummaryStyleLabel(resolveSummaryStyle(id), lang)}</option>
             ))}
           </select>
         </label>

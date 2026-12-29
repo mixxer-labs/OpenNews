@@ -112,6 +112,11 @@
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
+@keyframes opennews-sheet-slide {
+  from { transform: translateY(22px) scale(0.99); }
+  to { transform: translateY(0) scale(1); }
+}
+
 @keyframes opennews-sheet-out {
   from { opacity: 1; transform: translateY(0) scale(1); }
   to { opacity: 0; transform: translateY(18px) scale(0.99); }
@@ -141,7 +146,9 @@
 }
 
 .reader-sheet-enter {
-  animation: opennews-sheet-in var(--motion-enter) var(--motion-spring-standard) both;
+  animation:
+    opennews-fade-in 140ms var(--motion-ease) both,
+    opennews-sheet-slide var(--motion-enter) var(--motion-spring-standard) both;
 }
 
 .reader-sheet-exit {
