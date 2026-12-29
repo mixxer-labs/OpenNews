@@ -157,9 +157,13 @@
 
   .image-shimmer::after,
   .feed-progress-bar,
-  .clips-heart-burst,
+  .motion-success-pop,
   .media-eq span {
     animation: none !important;
+  }
+
+  .download-progress-fill {
+    transition: none !important;
   }
 
   :is(.settings-group, .reader-menu)::details-content {
@@ -221,9 +225,13 @@
 
 [data-motion="reduced"] .image-shimmer::after,
 [data-motion="reduced"] .feed-progress-bar,
-[data-motion="reduced"] .clips-heart-burst,
+[data-motion="reduced"] .motion-success-pop,
 [data-motion="reduced"] .media-eq span {
   animation: none !important;
+}
+
+[data-motion="reduced"] .download-progress-fill {
+  transition: none !important;
 }
 
 [data-motion="reduced"] :is(.settings-group, .reader-menu)::details-content {

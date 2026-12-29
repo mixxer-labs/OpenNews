@@ -18,7 +18,7 @@
 }
 
 .tab-transition-enter {
-  animation: tab-content-in var(--tab-enter-duration, 280ms) var(--motion-ease) both;
+  animation: tab-content-in var(--tab-enter-duration, 280ms) var(--motion-spring-standard) both;
   will-change: transform, opacity;
 }
 
@@ -141,7 +141,7 @@
 }
 
 .reader-sheet-enter {
-  animation: opennews-sheet-in var(--motion-enter) var(--motion-ease) both;
+  animation: opennews-sheet-in var(--motion-enter) var(--motion-spring-standard) both;
 }
 
 .reader-sheet-exit {
@@ -149,17 +149,27 @@
 }
 
 .motion-banner-in {
-  animation: opennews-banner-in var(--motion-screen) var(--motion-ease) both;
+  animation: opennews-banner-in var(--motion-screen) var(--motion-spring-standard) both;
 }
 
 .motion-toast-in {
-  animation: opennews-toast-in var(--motion-screen) var(--motion-spring) both;
+  animation: opennews-toast-in var(--motion-screen) var(--motion-spring-bouncy) both;
 }
 
 .motion-panel-in {
-  animation: opennews-panel-in var(--motion-press) var(--motion-ease) both;
+  animation: opennews-panel-in var(--motion-press) var(--motion-spring-fast) both;
 }
 
 .desktop-nav-underline {
   animation: opennews-fade-in var(--motion-fast) var(--motion-ease) both;
+}
+
+.download-progress-fill {
+  transform-origin: left center;
+  transition: transform 260ms var(--motion-spring-fast);
+  will-change: transform;
+}
+
+.motion-success-pop {
+  animation: reaction-pop 340ms var(--motion-spring-bouncy) both;
 }

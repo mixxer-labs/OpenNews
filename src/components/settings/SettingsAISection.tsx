@@ -13,6 +13,7 @@ import {
   type LiteRtDownloadProgress,
 } from '../../lib/ai/liteRtLm';
 import { formatModelBytes, hasEnoughStorage, type LiteRtModelId } from '../../lib/ai/modelCatalog';
+import { triggerHaptic } from '../../lib/platform/haptics';
 import { resolveSummaryStyle, SUMMARY_STYLES } from '../../lib/ai/summaryStyles';
 
 interface SettingsAISectionProps {
@@ -269,8 +270,10 @@ export const SettingsAISection: React.FC<SettingsAISectionProps> = ({
         wifiOnly,
         onProgress: ev => setActiveDownload(ev),
       });
+      triggerHaptic('success');
       await refreshCaps();
     } catch (err) {
+      triggerHaptic('warning');
       const msg = err instanceof Error ? err.message : '';
       if (msg.includes('ai_wifi_required')) setModelError(modelCopy.errorWifi);
       else if (msg.includes('ai_insufficient_storage')) setModelError(modelCopy.errorStorage);
@@ -281,17 +284,20 @@ export const SettingsAISection: React.FC<SettingsAISectionProps> = ({
   };
 
   const handlePause = async () => {
+    triggerHaptic('selection');
     await pauseLiteRtDownload();
     await refreshCaps();
   };
 
   const handleCancel = async (modelId: LiteRtModelId) => {
+    triggerHaptic('selection');
     await cancelLiteRtDownload(modelId);
     setActiveDownload(null);
     await refreshCaps();
   };
 
   const handleDelete = async (modelId: LiteRtModelId) => {
+    triggerHaptic('impact');
     await deleteLiteRtModel(modelId);
     await refreshCaps();
   };
@@ -440,7 +446,7 @@ export const SettingsAISection: React.FC<SettingsAISectionProps> = ({
                               </span>
                             )}
                             {model.installed && (
-                              <span className="rounded-full bg-emerald-700 px-2 py-0.5 text-[11px] font-semibold text-white">
+                              <span className="motion-success-pop rounded-full bg-emerald-700 px-2 py-0.5 text-[11px] font-semibold text-white">
                                 {modelCopy.installed}
                               </span>
                             )}
@@ -512,7 +518,7 @@ export const SettingsAISection: React.FC<SettingsAISectionProps> = ({
                             className="h-2 w-full overflow-hidden rounded-full bg-[var(--control)]"
                           >
                             <div
-                              className="h-full origin-left bg-[var(--accent)] transition-transform duration-300"
+                              className="download-progress-fill h-full bg-[var(--accent)]"
                               style={{ transform: `scaleX(${Math.max(0.02, activeDownload.progress / 100)})` }}
                             />
                           </div>
