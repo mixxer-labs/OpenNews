@@ -288,7 +288,7 @@ export function HomeHeader({
                               }}
                               className={`min-h-[36px] rounded-lg px-1.5 text-[11px] font-semibold transition-colors ${
                                 feedDensity === mode
-                                  ? 'bg-[var(--accent)] text-white'
+                                  ? 'bg-[var(--accent)] text-[var(--accent-ink)]'
                                   : 'bg-[var(--control)] text-[var(--ink)] hover:opacity-85'
                               }`}
                             >

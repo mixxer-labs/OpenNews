@@ -269,7 +269,7 @@ export function PrivacyPage({
                         data-testid={`calm-mode-topic-${topic}`}
                         aria-pressed={active}
                         onClick={() => toggleDampenedTopic(topic)}
-                        className={`choice-pill text-xs ${active ? 'bg-[var(--accent)] text-white' : ''}`}
+                        className={`choice-pill text-xs ${active ? 'bg-[var(--accent)] text-[var(--accent-ink)]' : ''}`}
                       >
                         {categoryLabel(topic)}
                       </button>

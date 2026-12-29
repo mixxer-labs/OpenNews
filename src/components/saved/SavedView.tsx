@@ -298,6 +298,19 @@ export const SavedView: React.FC<SavedViewProps> = ({
   );
 
   const showSearchAndFilters = subTab !== 'algorithm';
+  const hasActiveFilters = Boolean(
+    searchQuery.trim()
+      || categoryFilter !== 'all'
+      || sourceFilter !== 'all'
+      || (subTab === 'bookmarks' && (activeFolderId !== 'all' || activeTag !== null)),
+  );
+  const resetFilters = () => {
+    setSearchQuery('');
+    setCategoryFilter('all');
+    setSourceFilter('all');
+    setActiveFolderId('all');
+    setActiveTag(null);
+  };
 
   return (
     <section aria-label={t('savedTitle')} className="screen-entry space-y-5">
@@ -593,6 +606,8 @@ export const SavedView: React.FC<SavedViewProps> = ({
             readSet={readSet}
             readingProgress={readingProgress}
             canReorder={!normalizedQuery && categoryFilter === 'all' && sourceFilter === 'all'}
+            hasActiveFilters={hasActiveFilters}
+            onResetFilters={resetFilters}
             onOpenArticle={onOpenArticle}
             onToggleBookmark={onToggleBookmark}
             onToggleLike={onToggleLike}
@@ -604,6 +619,8 @@ export const SavedView: React.FC<SavedViewProps> = ({
             highlightsCount={highlights.length}
             filteredQuotes={filteredQuotes}
             copiedQuotes={copiedQuotes}
+            hasActiveFilters={hasActiveFilters}
+            onResetFilters={resetFilters}
             onCopyMarkdown={handleCopyMarkdown}
             onOpenQuoteArticle={openQuoteArticle}
             onShareCard={setShareCardInput}
@@ -621,10 +638,25 @@ export const SavedView: React.FC<SavedViewProps> = ({
             onRemoveSourceWeight={onRemoveSourceWeight}
           />
         ) : activeList.length === 0 ? (
-          <ViewStatus title={subTab === 'history' ? t('savedNoHistory') : subTab === 'bookmarks' ? t('savedNoBookmarks') : t('savedNoLikes')}>
-            {subTab === 'history' ? t('savedNoHistoryHint') : subTab === 'bookmarks'
-              ? t('savedNoBookmarksHint')
-              : t('savedNoLikesHint')}
+          <ViewStatus
+            title={hasActiveFilters && searchQuery.trim()
+              ? t('discoverNoResults', { query: searchQuery.trim() })
+              : subTab === 'history' ? t('savedNoHistory') : subTab === 'bookmarks' ? t('savedNoBookmarks') : t('savedNoLikes')}
+            action={hasActiveFilters ? (
+              <button type="button" data-testid="saved-reset-filters-btn" className="choice-pill" onClick={resetFilters}>
+                {t('sourcesResetFilters')}
+              </button>
+            ) : onBack ? (
+              <button type="button" className="choice-pill" onClick={onBack}>
+                {t('back')}
+              </button>
+            ) : undefined}
+          >
+            {hasActiveFilters
+              ? t('discoverNoResultsHint')
+              : subTab === 'history' ? t('savedNoHistoryHint') : subTab === 'bookmarks'
+                ? t('savedNoBookmarksHint')
+                : t('savedNoLikesHint')}
           </ViewStatus>
         ) : (
           <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">

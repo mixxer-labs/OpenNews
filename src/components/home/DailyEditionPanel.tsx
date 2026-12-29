@@ -325,7 +325,14 @@ export function DailyEditionPanel({ stories, profile, onOpenArticle, now }: Dail
         </div>
       </div>
 
-      <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--control)]" aria-hidden="true">
+      <div
+        role="progressbar"
+        aria-valuenow={pct}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-label={copy.progress(readCount, edition.items.length)}
+        className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--control)]"
+      >
         <div
           className="h-full rounded-full bg-[var(--accent)] transition-all"
           style={{ width: `${pct}%` }}

@@ -117,7 +117,7 @@ export function WeeklyReview({
 
       {(error || report) && (
         <div role="status" className="space-y-2 border-t border-[var(--line)] pt-3 text-sm">
-          {error && <p className="text-xs text-rose-500">{t('weeklyReviewError')}</p>}
+          {error && <p className="text-xs text-rose-700 dark:text-rose-400">{t('weeklyReviewError')}</p>}
           {report && <p className="text-xs font-bold text-[var(--accent)]">{t('aiSummaryLabel')}</p>}
           {report?.map(({ text, sources }, index) => {
             const citedArticles = [...new Map(

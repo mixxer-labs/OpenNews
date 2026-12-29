@@ -326,7 +326,17 @@ export function ProfileView({
           {settingsQuery.trim().length > 0 ? (
             <div data-testid="settings-search-results" className="space-y-2">
               {searchHits.length === 0 ? (
-                <p className="settings-group p-4 text-sm text-[var(--muted)]">{t('settingsSearchEmpty')}</p>
+                <div className="settings-group space-y-3 p-4 text-center">
+                  <p role="status" className="text-sm text-[var(--muted)]">{t('settingsSearchEmpty')}</p>
+                  <button
+                    type="button"
+                    data-testid="settings-search-clear-btn"
+                    onClick={() => setSettingsQuery('')}
+                    className="choice-pill min-h-[44px] px-4 text-xs"
+                  >
+                    {t('discoverClearSearch')}
+                  </button>
+                </div>
               ) : (
                 <div className="settings-group">
                   {searchHits.map(hit => (
@@ -468,7 +478,7 @@ export function ProfileView({
                                 setVaultBusy(false);
                               }
                             }}
-                            className="min-h-[40px] rounded-xl bg-[var(--accent)] px-3.5 text-xs font-semibold text-white disabled:opacity-60"
+                            className="min-h-[40px] rounded-xl bg-[var(--accent)] px-3.5 text-xs font-semibold text-[var(--accent-ink)] disabled:opacity-60"
                           >
                             {copy.webVaultSave}
                           </button>

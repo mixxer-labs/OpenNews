@@ -275,7 +275,7 @@ export const CustomSourcePanel: React.FC<CustomSourcePanelProps> = ({
             {t('sourcesAddBtn')}
           </button>
         </div>
-        {customError && <p className="text-xs font-medium text-rose-500">{customError}</p>}
+        {customError && <p role="alert" className="text-xs font-medium text-rose-700 dark:text-rose-400">{customError}</p>}
       </form>
 
       <div className="settings-group space-y-3 p-4 sm:p-5">

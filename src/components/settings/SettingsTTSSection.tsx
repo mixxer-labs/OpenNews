@@ -281,7 +281,7 @@ export const SettingsTTSSection: React.FC<SettingsTTSSectionProps> = ({
                   {t('ttsApiKeyLabel')}
                 </label>
                 <div className="relative flex items-center">
-                  <KeyRound className="pointer-events-none absolute left-3.5 z-10 h-4 w-4 text-[var(--muted)]" />
+                  <KeyRound className="pointer-events-none absolute left-3.5 z-10 h-4 w-4 text-[var(--muted)]" aria-hidden="true" />
                   <input
                     id="tts-apikey"
                     type={showTTSKey ? 'text' : 'password'}
@@ -296,7 +296,7 @@ export const SettingsTTSSection: React.FC<SettingsTTSSectionProps> = ({
                     aria-label={showTTSKey ? t('aiHideKey') : t('aiShowKey')}
                     className="absolute right-0.5 flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl text-[var(--muted)] hover:text-[var(--ink)]"
                   >
-                    {showTTSKey ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    {showTTSKey ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}
                   </button>
                 </div>
                 {(normalizedTTS.provider === 'google' || normalizedTTS.provider === 'openai') && (

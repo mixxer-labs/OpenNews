@@ -111,6 +111,8 @@ export function SavedQuotesTab({
   highlightsCount,
   filteredQuotes,
   copiedQuotes,
+  hasActiveFilters = false,
+  onResetFilters,
   onCopyMarkdown,
   onOpenQuoteArticle,
   onShareCard,
@@ -120,6 +122,8 @@ export function SavedQuotesTab({
   highlightsCount: number;
   filteredQuotes: ArticleHighlight[];
   copiedQuotes: boolean;
+  hasActiveFilters?: boolean;
+  onResetFilters?: () => void;
   onCopyMarkdown: () => Promise<void>;
   onOpenQuoteArticle: (item: ArticleHighlight) => void;
   onShareCard: (input: ShareCardInput) => void;
@@ -134,6 +138,21 @@ export function SavedQuotesTab({
     return (
       <ViewStatus title={t('savedQuotesEmpty')}>
         {t('savedQuotesEmptyHint')}
+      </ViewStatus>
+    );
+  }
+
+  if (filteredQuotes.length === 0 && hasActiveFilters) {
+    return (
+      <ViewStatus
+        title={t('savedQuotesEmpty')}
+        action={onResetFilters && (
+          <button type="button" data-testid="saved-quotes-reset-filters-btn" className="choice-pill" onClick={onResetFilters}>
+            {t('sourcesResetFilters')}
+          </button>
+        )}
+      >
+        {t('discoverNoResultsHint')}
       </ViewStatus>
     );
   }

@@ -229,7 +229,7 @@ export function StoryDetailModal({ story, onOpenReport, onClose }: StoryDetailMo
                 aria-label={copy.followAlertLabel}
                 onClick={handleToggleAlert}
                 className={`inline-flex min-h-9 min-w-9 items-center justify-center rounded-full border border-[var(--line)] ${
-                  followedEntry.alertEnabled ? 'bg-[var(--accent)] text-white' : 'bg-[var(--panel-2)] text-[var(--muted)]'
+                  followedEntry.alertEnabled ? 'bg-[var(--accent)] text-[var(--accent-ink)]' : 'bg-[var(--panel-2)] text-[var(--muted)]'
                 }`}
               >
                 <Bell size={14} aria-hidden="true" />

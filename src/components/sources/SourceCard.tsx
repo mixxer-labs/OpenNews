@@ -78,7 +78,7 @@ export function SourceCard({
               {source.description}
             </p>
             {healthText && (
-              <p className={`mt-1 text-[11px] font-medium tabular-nums ${isFailing ? 'text-rose-500' : 'text-[var(--muted)]'}`}>
+              <p className={`mt-1 text-[11px] font-medium tabular-nums ${isFailing ? 'text-rose-700 dark:text-rose-400' : 'text-[var(--muted)]'}`}>
                 {healthText}
               </p>
             )}
@@ -116,7 +116,7 @@ export function SourceCard({
                   onClick={onRetrySource}
                   aria-label={`${source.name} ${t('sourcesRetry')}`}
                   title={t('sourcesRetry')}
-                  className="flex h-8 w-8 items-center justify-center rounded-full text-rose-500 transition-colors hover:bg-rose-500/10 disabled:opacity-50"
+                  className="flex h-8 w-8 items-center justify-center rounded-full text-rose-700 dark:text-rose-400 transition-colors hover:bg-rose-500/10 disabled:opacity-50"
                 >
                   <RefreshCw className={`h-3.5 w-3.5 ${isRetrying ? 'animate-spin' : ''}`} aria-hidden="true" />
                 </button>
@@ -150,7 +150,7 @@ export function SourceCard({
                   type="button"
                   onClick={() => onRemoveCustomSource(source.id)}
                   aria-label={`${source.name} ${t('sourcesDelete')}`}
-                  className="flex h-8 w-8 items-center justify-center rounded-full text-rose-500 transition-colors hover:bg-rose-500/10"
+                  className="flex h-8 w-8 items-center justify-center rounded-full text-rose-700 dark:text-rose-400 transition-colors hover:bg-rose-500/10"
                 >
                   <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>
@@ -210,7 +210,7 @@ export function SourceCard({
             </button>
           </div>
           {editError && (
-            <p role="alert" className="text-xs font-medium text-rose-500 sm:col-span-2">
+            <p role="alert" className="text-xs font-medium text-rose-700 dark:text-rose-400 sm:col-span-2">
               {editError}
             </p>
           )}

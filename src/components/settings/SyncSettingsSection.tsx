@@ -108,7 +108,7 @@ export function SyncSettingsSection({ sync }: { sync: DeviceSyncApi }) {
     <div className="liquid-glass rounded-[26px] p-5 space-y-4">
       <div className="flex items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <Smartphone className="h-5 w-5 text-emerald-500" />
+          <Smartphone className="h-5 w-5 text-emerald-700 dark:text-emerald-400" aria-hidden="true" />
           <div>
             <h2 className="text-sm font-semibold text-[var(--ink)]">{t('syncTitle')}</h2>
             <p className="text-xs text-[var(--muted)]">{t('syncDesc')}</p>
