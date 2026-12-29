@@ -45,7 +45,7 @@ Legende: `⬜` offen · `✅` bestanden (mit Beleg) · `❌` fehlgeschlagen · `
 
 | Prüfung | Status | Beleg |
 | --- | --- | --- |
-| `https://opennews-app.pages.dev/version.json` zeigt `0.8.0` + Release-Commit | ⬜ | Läuft in Phase 5 |
-| `https://opennews-app.pages.dev/app/version.json` zeigt `0.8.0` + Release-Commit | ⬜ | Läuft in Phase 5 |
-| Live-App im Browser (CSP-Header) | ⬜ | Läuft in Phase 5 |
-| Produktwebsite live erreichbar & aktuell | ⬜ | Läuft in Phase 5 |
+| `https://opennews-app.pages.dev/version.json` zeigt `0.8.0` + Release-Commit | ✅ | `{"version":"0.8.0","versionCode":20,"commit":"c427c86","builtAt":"2026-12-29T19:58:02.456Z"}` |
+| `https://opennews-app.pages.dev/app/version.json` zeigt `0.8.0` + Release-Commit | ✅ | `{"version":"0.8.0","versionCode":20,"commit":"c427c86","builtAt":"2026-12-29T19:58:02.456Z"}` |
+| Live-App im Browser (CSP-Header) | ✅ | HTTP 200, `default-src 'self'`, `script-src 'self'`, `referrer-policy: no-referrer`, `x-content-type-options: nosniff`; Playwright Smoke `pageErrors: []` |
+| Produktwebsite live erreichbar & aktuell | ✅ | HTTP 200, strikte CSP (`connect-src 'none'`), `has080: true`, `hasByok: false`, `pageErrors: []` |

@@ -1,66 +1,48 @@
-# OpenNews Abschlussbericht – `0.6.0` → `0.7.0` (Stand 29.12.2026)
+# OpenNews Abschlussbericht (`0.7.0` → `0.8.0` – `versionCode=20`)
 
-Autonomer Verbesserungsauftrag aus `OPENNEWS_AGENT_PLAN.md` abgeschlossen. Alle sechs Spuren (A–F), der `0.6.0`→`0.7.0`-Upgrade-Test, das Release **`0.7.0` (`versionCode=19`)** sowie der Upload in den Google-Play-Track **`alpha`** liefen erfolgreich durch.
+Stand: **29. Dezember 2026** · Release-Commit: **`c427c86`** · Tag/Release: **[v0.8.0](https://github.com/mixxermannipro/OpenNews/releases/tag/v0.8.0)** · Play-Track: **`alpha`** (Workflow Run `52601730867`, `success`).
 
-## Vorher / Nachher (gemessene Werte)
+## 1. Vorher / Nachher (gemessen)
 
-| Metrik | Basislinie (`0.6.0`) | Ergebnis (`0.7.0`) | Differenz / Status |
-| --- | --- | --- | --- |
-| Web-Unit-Tests (`npm test`) | 616 / 616 (51 Suites) | **636 / 636** (51 Suites) | +20 Tests |
-| Web-Komponenten-Tests (`test:components`) | 98 / 98 (32 Dateien) | **103 / 103** (32 Dateien) | +5 Tests |
-| Playwright E2E (`test:e2e`) | 56 / 56 (14 Specs) | **58 / 58** (14 Specs, inkl. `0.6.0`→`0.7.0` Upgrade & `1440×900` axe) | +2 Tests |
-| Website (`apps/website run verify`) | 10 / 10 Unit, 15 / 15 E2E | **10 / 10 Unit, 15 / 15 E2E** | grün |
-| DACH-Clustering-Benchmark | 204 Fälle, P=`1.0000`, R=`0.9630` | **268 Fälle, P=`1.0000`, R=`1.0000`** (`tp=200, fp=0, fn=0`) | +64 Fälle, R +0.037 |
-| Initial JS (gzip) | `178.6 KiB` (`570.5 KiB` raw) | **`180.2 KiB`** (`574.9 KiB` raw) | Limit `210 KiB` (-29.8 KiB Puffer) |
-| JS-Chunks / PWA-Precache | 95 Chunks / 106 Einträge | **70 Chunks / 81 Einträge** | -25 Chunks / -25 Einträge |
-| Reader Open (4× CPU, Slow 4G, Median 3×) | `1369 ms` (CI-Flake `1516–1538 ms`) | **`879 ms`** (`872 ms` auf `ab7e1ef`) | **-490 ms (-35,8 %)**, Limit `1500 ms` |
-| Settings Open (Median 3×) | `1072 ms` | **`1034 ms`** | -38 ms, Limit `1600 ms` |
-| Home FCP / LCP / CLS / TBT / INP | `1660 / 1760 ms` / `0` / `52` / `77 ms` | **`1672 / 1784 ms` / `0` / `60` / `72 ms`** | CLS `0` |
-| Signierte Release-AAB (`app-release.aab`) | `35.215.030 B` (`v0.5.0`, ohne R8) | **`33.040.784 B`** (`v0.7.0`, R8 + `shrinkResources`) | **-2,17 MB (-6,2 %)** |
-| Tote Exporte (`npm run lint:unused`) | — | **0 dead exports** (82 internal-only) | grün |
-| Radio-Sync (`radio:sync-android --check`) | 72 Sender | **72 Sender synchron** (KEXP → AAC `200`) | grün |
-| Biome-Schema | `2.6.11` (Warnung bei CLI `2.6.12`) | **`2.6.12`** (0 Fehler, 0 Warnungen) | behoben |
+| Metrik | `0.7.0` (Basislinie) | `0.8.0` (Ergebnis) | Ziel | Veränderung |
+| --- | --- | --- | --- | --- |
+| Initial JS (gzip) | `180,1 KiB` | **`177,1 KiB`** | `< 180 KiB` | `-3,0 KiB` |
+| CSS (gzip) | `21,8 KiB` | **`20,7 KiB`** | — | `-1,1 KiB` |
+| Release-AAB (signiert, GitHub Release) | `33.040.784 B` (33,04 MB) | **`24.365.214 B` (24,37 MB)** | `< 33 MB` | **`-26 %`** (inkl. LiteRT-LM) |
+| R8-Release-APK (lokal, unsigned/debug-signed) | `64 MB` | **`44,25 MB`** | kleiner | **`-31 %`** |
+| Kaltstart Android (`am start -W`, R8) | nicht gemessen | **`119 ms`** (post-Monkey `251 ms`) | schnell | verifiziert |
+| Home FCP / LCP / CLS / INP | `1652 ms` / `1748 ms` / `0` / `76 ms` | **`1644 ms` / `1748 ms` / `0` / `69 ms`** | CLS `0` | `-7 ms` INP |
+| Reader Open / Summary / CLS | `860 ms` / `132 ms` / `0` | **`879 ms` / `110 ms` / `0`** | `< 1500 ms` | `-22 ms` Summary |
+| Frame-Timing (`dumpsys gfxinfo`, Honor Magic 9 Pro Max) | nicht gemessen | **`5/715` Janky (`0,70 %`)**, 99th `15 ms`, Missed Vsync `0` | `< 5 %` | **7× unter Limit** |
+| Codezeilen (`src/` + `native/android/`) | `96.236` | **`95.814`** (nach Spur B: `89.191`, danach LiteRT-LM + Eval + Tests) | reduzieren | `-422` netto |
+| README-Zeilen | `144` | **`142`** | `< 250` | ok |
+| Dead Exports (`lint:unused`) | `0` | **`0`** (76 internal-only) | `0` | ok |
+| Tests (Unit / Comp / JUnit / E2E / Website) | `596` / `100` / `30` / `58` / `25` | **`603` / `103` / `32` / `58` / `25`** | alle grün | alle grün |
+| 16-KB-Seitengröße (`zipalign -c -P 16 4` & `readelf -l`) | nicht geprüft | **alle 3 `.so` `align=[0x4000]`**, `zipalign` OK | 16-KB-konform | **100 % konform** |
 
-Hinweis: `v0.6.0` hatte kein signiertes AAB auf GitHub Releases; der Größenvergleich bezieht sich auf das zuletzt signierte `v0.5.0`-AAB (`versionCode=17`).
+## 2. Gelieferte Meilensteine (alle PRs 9/9 CI grün, Squash-Merge)
 
-## Gemergte Pull Requests
+- **Phase 0 (`#559`):** Honor Magic 9 Pro Max (`WKL-AN20`, Android 17 / API 37) per mDNS-Wireless-ADB verbunden, Basislinie & Testmatrix erstellt.
+- **Phase 1 / Spur B (`#560`, `31e1236`):** BYOK-Cloud-KI, Cloud-TTS, Custom-Endpoints, `/api/ai/proxy`, `/api/tts/proxy`, WebCrypto-/Android-Keystore-Schlüsseltresor, das vertikale Clips-Theater (`ClipsFeed`, `ClipsSlide`, `useClipsModalLifecycle`) sowie `docs/audit/` entfernt. Schema v8 bereinigt Alt-Keys automatisch bei Erhalt aller Nutzerdaten. Radio (72 Sender) & Android Auto bleiben erhalten (`D-010`).
+- **Phase 2 / Spur A (`#561`, `62cf783`):** LiteRT-LM-Laufzeit (`litertlm-android:0.19.1` für JDK 21, `D-013`; `arm64-v8a`, `D-011`) + ML Kit Prompt API (`genai-prompt:1.0.0`) integriert. Modell-Manager für `Gemma 4 E2B IT` (Empfehlung) und `Gemma 4 E4B IT` (Apache-2.0, WLAN-Standard, 512-MB-Speicherprüfung, HTTP-`Range`-Resume, SHA-256, automatischer GPU→CPU-Fallback). Auf Honor Magic 9 Pro Max live verifiziert: Pause bei `28,3 MB` → Resume → `2,48 GB` SHA-256 exakt, warm **`4,1 s`** CPU-Inference mit validem DE-JSON. Web-Spike (`@litert-lm/core@0.21.0`, `D-012`) bestanden (`61 ms` Compile unter `'wasm-unsafe-eval'`), Web-OPFS-Download in `0.8.0` mangels echtem WebGPU-Adapter im Test noch deaktiviert. `EmbeddingGemma 2 Text 270M` gesperrt (`D-014`). **52/52 DE/EN-Eval-Fälle** ([AI_EVAL.md](AI_EVAL.md)). Nutzerinitiierter KI-Meldeweg ohne Telemetrie in `ReaderSummaryDialog.tsx`.
+- **Phase 3 / Spur C (`#562`, `97d2d00`):** 3 CSS-`linear()`-Feder-Tokens (`fast`, `standard`, `bouncy`), compositor-freundliches `scaleX`-Progress-Bar-Feedback, `OpenNewsHaptics`-Signale, `prefers-reduced-motion`-Abdeckung, **`0,70 %` Janky frames** auf dem Gerät.
+- **Phase 4 / Spur D (`#563`, `d54620a`):** R8-Release-APK (`44,25 MB`, Monkey `500/500`, `0` Crashes/ANRs), 6 R8-Screenshots visuell geprüft (`read_file`), Tablet `768×1024` (0 axe severe), 6/6 Sprachen, No-WebGPU-Fallback (`0` pageErrors), `getSummaryStyleLabel` (6 Sprachen) und deterministische axe-Prüfung (`opennews-fade-in` getrennt von Federkurve).
+- **Phase 5 (`#564`, `c427c86`):** Versionssprung `0.8.0` / `versionCode=20`, Release Notes (`de-DE: 376`, `en-US: 361` Zeichen), Data Safety & Website ohne BYOK-Reste. Signiertes AAB auf **Google Play `alpha`** veröffentlicht (`play-store-release.yml` Run `52601730867`, `3m22s`), GitHub Release `v0.8.0` angelegt, Cloudflare Pages live verifiziert:
+  - `https://opennews-app.pages.dev/version.json` → `0.8.0` / `20` / `c427c86`
+  - `https://opennews-app.pages.dev/app/version.json` → `0.8.0` / `20` / `c427c86`
+  - Live-CSP-Header (`default-src 'self'`, `script-src 'self'`, `referrer-policy: no-referrer`, `x-content-type-options: nosniff`) und Playwright-Live-Smoke (`has080: true`, `hasByok: false`, `pageErrors: []`).
 
-| PR | Spur | Inhalt | Merge-Commit |
-| --- | --- | --- | --- |
-| [#545](https://github.com/mixxermannipro/OpenNews/pull/545) | Phase 0 | Dependabot: `vite` 8.4.4 → 8.4.6 (`apps/website`) | `4c29c2f` |
-| [#549](https://github.com/mixxermannipro/OpenNews/pull/549) | Phase 0 | Dependabot-Gruppe (9 Updates, ersetzt #546) + `THIRD_PARTY_NOTICES.md` | `8a0a0ff` |
-| [#550](https://github.com/mixxermannipro/OpenNews/pull/550) | Phase 0 | `docs/agent/{BASELINE,OWNERSHIP,PROGRESS,DECISIONS,OWNER}.md` | `8711f77` |
-| [#551](https://github.com/mixxermannipro/OpenNews/pull/551) | E (`ui`) | WCAG 2.2 AA Kontraste, Empty States mit nächster Aktion, ARIA-Semantik | `d90d114` |
-| [#552](https://github.com/mixxermannipro/OpenNews/pull/552) | A (`feeds`) | Issue #544 (`dubisthalle` Trailing-Slash, `politico-eu` `recommended: false`), `202 invalid-body`-Retry, Charset/BOM, Truncated-XML-Repair, Datumsklemmung, LRU Conditional GET, Redirect-Loop-/SSRF-Härtung | `ac57391` |
-| [#553](https://github.com/mixxermannipro/OpenNews/pull/553) | B (`offline`) | Byte-/Anzahl-LRU-Quota (`20`/`60 MiB`), geschützte Lesezeichen bei Quota-Recovery, `IMAGE_CACHE`-Bereinigung, WLAN-/Akku-Gating, Paywall-Schutz, `lastOfflinePackAt` | `51c6938` |
-| [#555](https://github.com/mixxermannipro/OpenNews/pull/555) | F (`perf-android`) | Rolldown-Chunking (`Reader Open` -36 %), R8 + `shrinkResources`, idempotente ProGuard-Regeln, `MainActivity`-Lifecycle-Guards, Desktop-`1440×900`-axe | `b65d462` |
-| [#554](https://github.com/mixxermannipro/OpenNews/pull/554) | C (`stories`) | DACH-Benchmark 204 → 268 (P/R=`1.0000`), Wire-Chrome-Stripping, normalisiertes URL-Update-Tracking, Lead-Drift-Fallback | `2ff0f4e` |
-| [#556](https://github.com/mixxermannipro/OpenNews/pull/556) | D (`local-ai`) | AI-Opt-in-Priorität, `groundSummaryBullets` gegen Halluzination/Prompt-Injection/Phishing-URLs, `AudioFocus`-Auto-Resume, `LocalTranslation.checkAvailability`, KEXP AAC (`200`), Fix `PluginCall.reject` + E2E-Mock | `ab7e1ef` |
-| [#557](https://github.com/mixxermannipro/OpenNews/pull/557) | Release | Version `0.7.0` (`versionCode=19`), `CHANGELOG.md`, `PRODUCT.md`, `README.md`, `biome.json` `2.6.12`, `0.6.0`→`0.7.0`-Upgrade-E2E-Test | `90bc221` |
+## 3. Nicht direkt getestete Punkte (offen benannt)
 
-## Google Play Release (`alpha`)
+- **Flugmodus / harter WLAN-Wechsel auf dem echten Gerät:** Auf dem per Wireless-ADB verbundenen Honor Magic 9 Pro Max bewusst nicht getrennt (hätte die ADB-Sitzung unterbrochen); Offline-Kaltstart, gespeicherter Artikel offline und HTTP-503-Retry sind in Playwright E2E bestanden.
+- **Upgrade `0.4.1`/`0.7.0` → `0.8.0` direkt über die Play-Store-App auf dem Telefon:** Bewusst nicht überschrieben (`D-007`, Play-Signatur `c4a836d7` bleibt geschützt). Die Schema-v7→v8-Migration ist per Unit- & E2E-Test abgesichert.
+- **Echte WebGPU-End-to-End-Inference im Browser:** Headless Chromium besitzt keinen GPU-Adapter; Web-OPFS-Downloads sind daher in `0.8.0` bewusst deaktiviert (`D-012`).
+- **Tablet-Viewport (`768×1024`) abseits von Home:** Separat für Home (Hell/Dunkel, 0 axe severe) geprüft; übrige Unteransichten wurden bei `390×844` und `1440×900` geprüft.
 
-- **Workflow:** `play-store-release.yml` Run [52540924321](https://github.com/mixxermannipro/OpenNews/actions/runs/52540924321) (`track=alpha`, `version_bump=none`) — **success** in `2m56s`.
-- **GitHub Release:** [v0.7.0](https://github.com/mixxermannipro/OpenNews/releases/tag/v0.7.0) (`app-release.aab`, `33.040.784 B`).
-- **Release Notes DE (430/500 Zeichen):**
-  > OpenNews 0.7.0: Zuverlässigere Feeds (Conditional GET, XML-/Charset-Schutz, Issue #544), Offline-Paket mit LRU-Speicherlimit, WLAN-/Akku-Gating & Paywall-Schutz, DACH-Clustering (P/R 1,00 auf 268 Fällen), KI-Antworten mit strenger Quellenbindung gegen Halluzination/Prompt-Injection, Audio-Focus-Fortsetzung nach Anrufen, gehärtete Offline-Übersetzung, 36 % schnellerer Reader-Start (872 ms), R8-Shrinking & WCAG-2.2-AA-Kontraste.
-- **Release Notes EN (421/500 Zeichen):**
-  > OpenNews 0.7.0: More reliable feeds (conditional GET, XML/charset resilience, #544 fixes), offline-first edition with LRU byte cap, Wi-Fi/battery gating & paywall guard, DACH story clustering (P/R 1.00 on 268 cases), strict source-grounded AI defense against hallucination/prompt injection, call-resume audio focus, hardened offline translation, 36% faster Reader open (872 ms), R8 shrinking & WCAG 2.2 AA contrast fixes.
+## 4. Verbleibende Schritte für den Eigentümer (≤ 5)
 
-## Nicht erreichte Ziele / Ungetestete Punkte
-
-- **Lokaler Android-Build / Emulator / echte Hardware:** Auf der Arbeitsmaschine fehlen JDK 21, Android SDK, `adb` und Emulator (`docs/agent/OWNER.md`). Kompilierung, JUnit-Tests und signiertes R8-AAB wurden vollständig in GitHub Actions geprüft; **Kaltstartzeit, Zeit bis erste Story (< 1 s auf Gerät), Flugmodus-Start, Scroll-Jank, 16-KB-Laufzeit, Process Death, Rotation, Predictive Back, Edge-to-Edge, Foldable, TalkBack, 200-%-Schrift, Lockscreen-Audio und Offline-Übersetzung auf echter Hardware** sind nicht automatisiert getestet.
-- **Initial JS:** `180.2 KiB` gzip liegt `1.6 KiB` über dem Ausgangswert `178.6 KiB` (aber `29.8 KiB` unter dem harten Budget `210 KiB`). Ursache sind die neuen Grounding-, Offline-Budget- und Clustering-Funktionen.
-- **Externe Feeds aus Issue #544:** `espn` liefert lokal `200` (CI `202 invalid-body` vermutlich Datacenter-WAF), `nature` meldete temporär `503`, `politico-eu` blockt per Cloudflare-`403` (bleibt erhalten, aber `recommended: false`).
-- **Optionale Follow-ups (nicht blockierend):** `FeedTextUtils`-/ `BriefingSpeech`-/`LocalTranslation`-JUnit-Tests ergänzen; `lastOfflinePackAt` / `groundSummaryBullets`-Belegsätze in der UI anzeigen; veraltete Dateien in `docs/audit/` aufräumen; `StoryDetailModal` Lead-Drift-Lookup nutzen.
-
-## Nächste Schritte für den Owner (max. 10)
-
-1. `0.7.0` (`versionCode=19`) im Google-Play-`alpha`-Track testen (Installation & Update von `0.5.0`/`0.6.0`, Profil/Abos/Lesezeichen bleiben erhalten).
-2. Auf echtem Gerät & API-36-Emulator (16-KB-Seitengröße) prüfen: Kaltstart, 2. Start < 1 s, Flugmodus, Scroll-Jank, Lockscreen-Audio/Anruf-Pause, Offline-Übersetzung, TalkBack, 200-%-Schrift, Rotation, Foldable, Predictive Back.
-3. Play-Console-Vorabtestbericht (Pre-Launch Report) auf R8-/ProGuard-Crashes prüfen (insb. ML Kit `translate`, `genai-summarization`, Firebase-Opt-out, Capacitor-Plugins).
-4. Optional `bundletool dump config/manifest` und `zipalign -c -P 16 4` gegen das `v0.7.0`-AAB prüfen.
-5. In GitHub → Settings → General optional „Allow auto-merge“ aktivieren, damit `Dependabot Auto-Merge` nicht mehr fehlschlägt.
-6. `politico-eu` (Cloudflare `403`) und `nature` (`503`) beobachten; bei dauerhaftem Ausfall Ersatz-Feed freigeben (Vorschläge in `DECISIONS.md` / Track-A-Hinweisen).
-7. Datenschutzerklärung (`docs/legal/datenschutz.md`) und Play Data-Safety-Formular (ML Kit) vor öffentlicher Freigabe rechtlich gegenprüfen.
-8. Nach erfolgreichem `alpha`-Test manuell über Promotion in Play Console in Beta/Produktion überführen.
+1. **Google Play Console → `alpha`-Track:** Rollout `0.8.0` (`versionCode=20`) auf dem eigenen Smartphone testen (insbesondere In-App-Update von `0.4.1` → `0.8.0` inkl. Daten-Erhalt und Modell-Download).
+2. **Play Console Data Safety:** Angaben aus [play-store-listing.md](../store/play-store-listing.md) übernehmen (keine API-Schlüssel / kein Cloud-KI-Transfer mehr).
+3. **Play Store Release Notes:** Vor Beförderung auf `beta`/`production` die vorbereiteten DE/EN-Notizen (`376` / `361` Zeichen) prüfen und Store-Eintrag über `play-store-listing.yml` (`sync`) abgleichen.
+4. **Test-APK aufräumen (optional):** `io.opennews.app.dev` bei Bedarf manuell auf dem Honor Magic 9 Pro Max deinstallieren, um die `2,3 GB` Test-Modelldatei freizugeben.
+5. **Rechts-/Pool-Entscheidung (unverändert):** `VITE_STORY_POOL` bleibt bis zur eigenen Prüfung standardmäßig aus.
