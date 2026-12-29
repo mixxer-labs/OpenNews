@@ -22,6 +22,8 @@ function normalizeTitleTokens(title: string): { normalized: string; tokens: Set<
   const cleaned = title
     .normalize('NFKC')
     .toLowerCase()
+    .replace(/^(?:\s*(?:\+{2,}\s*(?:eil|eilmeldung|update|liveticker|liveblog)\s*\+{2,}|(?:im\s+)?(?:liveticker|liveblog|eilmeldung|eil|update|dpa|apa|sda|keystone[-\s]?sda|afp|reuters)\s*:|\((?:s|z|f|sz|w|hb|bild)\+\))\s*)+/gi, ' ')
+    .replace(/\s*(?:\((?:dpa|apa|sda|keystone[-\s]?sda|afp|reuters)\)|\+{2,}\s*(?:eil|update)\s*\+{2,})\s*$/gi, ' ')
     .replace(/\((?:s|z|f|sz|w|hb|bild)\+\)/gi, ' ')
     .replace(/[^\p{L}\p{N}\s]+/gu, ' ')
     .replace(/\s+/g, ' ')

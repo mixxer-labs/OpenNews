@@ -8,7 +8,7 @@ const STOP_WORDS = new Set([
   'macht', 'zeigt', 'gibt', 'geht', 'kommt', 'will', 'wollen', 'soll', 'sollen', 'kann',
   'können', 'könnte', 'muss', 'müssen', 'wegen', 'gegen', 'durch', 'beim', 'diesem', 'dieser',
   'dieses', 'diese', 'alle', 'alles', 'viele', 'erste', 'ersten', 'weiter', 'wieder', 'immer',
-  'doch', 'jetzt', 'laut', 'bericht', 'meldet', 'sagt', 'warnt', 'fordert', 'prüft', 'plant',
+  'doch', 'jetzt', 'erneut', 'laut', 'bericht', 'meldet', 'sagt', 'warnt', 'fordert', 'prüft', 'plant',
   'diskutiert', 'streit', 'debatte', 'warum', 'wieso', 'wie', 'what', 'this', 'that', 'with',
   'from', 'after', 'have', 'will', 'more', 'about', 'into', 'over', 'says', 'amid', 'year',
   // FR / ES / IT / PT
@@ -18,24 +18,44 @@ const STOP_WORDS = new Set([
   'pelo', 'pela', 'mais', 'muito', 'esse', 'essa', 'foram', 'pode', 'ainda', 'depois', 'antes', 'tambem',
 ]);
 const SHORT_ENTITIES = new Set([
-  'usa', 'ezb', 'spd', 'cdu', 'csu', 'afd', 'fdp', 'who', 'uno', 'fbi', 'cia', 'bmw', 'g7', 'g20', 'co2',
-  'eu', 'ki', 'ai', 'uk', 'un', 'nato',
+  'usa', 'ezb', 'ecb', 'spd', 'cdu', 'csu', 'afd', 'fdp', 'bsw', 'who', 'uno', 'fbi', 'cia', 'bmw', 'sap', 'vw',
+  'g7', 'g20', 'co2', 'eu', 'ki', 'ai', 'uk', 'un', 'nato', 'esa', 'dax', 'gdl', 'oebb', 'sbb', 'bgh', 'bka',
+  'imf', 'iwf', 'fed', 'wto', 'ahv', 'rom',
 ]);
 const TOKEN_SYNONYMS: Record<string, string> = {
   us: 'usa',
   ki: 'ai',
   ia: 'ai',
+  ezb: 'ecb',
+  iwf: 'imf',
+  öbb: 'oebb',
+  oebb: 'oebb',
+  prozent: 'percent',
+  kommission: 'commission',
+  dezember: 'december',
+  oktober: 'october',
+  märz: 'march',
+  maerz: 'march',
+  mai: 'may',
+  juni: 'june',
+  juli: 'july',
+  januar: 'january',
+  februar: 'february',
 };
 const COMPOUND_STEM_PREFIXES = [
   'tarif', 'klima', 'preis', 'strom', 'rente', 'streik', 'steuer', 'schul', 'markt', 'sport', 'krieg', 'fried', 'cyber', 'stadt', 'staat',
   'wahl', 'daten', 'bahn', 'haushalt', 'flucht', 'asyl', 'zoll', 'zins', 'buerger', 'burger', 'energie', 'heiz', 'krank', 'pflege',
 ];
 const GENERIC_NEWS_TOKENS = new Set([
-  'deutschland', 'berlin', 'europa', 'prozent', 'euro', 'million', 'milliard', 'polizei', 'gericht', 'minister',
+  'deutschland', 'berlin', 'europa', 'prozent', 'percent', 'prozentpunkt', 'euro', 'dollar', 'franken',
+  'million', 'milliard', 'polizei', 'gericht', 'minister', 'investier', 'investiert', 'investition',
   'regierung', 'partei', 'kritik', 'streit', 'debatte', 'reform', 'gesetz', 'planung', 'plan', 'entscheid',
   'forderung', 'warnung', 'bericht', 'studie', 'umfrage', 'aktuell', 'sicherheit', 'wirtschaft', 'politik',
   'unternehmen', 'kunden', 'verbraucher', 'arbeit', 'leben', 'geschichte', 'frage', 'antwort', 'folgen',
 ]);
+const WIRE_AND_TICKER_PREFIX_RE = /^(?:\s*(?:\+{2,}\s*(?:eil|eilmeldung|update|liveticker|liveblog)\s*\+{2,}|(?:im\s+)?(?:liveticker|liveblog|eilmeldung|eil|update|dpa|apa|sda|keystone[-\s]?sda|afp|reuters)\s*:|\((?:s|z|f|sz|w|hb|bild)\+\))\s*)+/i;
+const WIRE_AND_TICKER_SUFFIX_RE = /\s*(?:\((?:dpa|apa|sda|keystone[-\s]?sda|afp|reuters)\)|\+{2,}\s*(?:eil|update)\s*\+{2,})\s*$/i;
+const SEPARABLE_GE_PREFIX_RE = /^(ab|an|auf|aus|bei|ein|her|hin|mit|nach|um|vor|weg|zu)ge(?=[\p{L}]{4,})/u;
 const SAME_CAT_WINDOW = 36 * 60 * 60_000;
 const CROSS_CAT_WINDOW = 24 * 60 * 60_000;
 const MAX_BUCKET = 48;
@@ -50,21 +70,31 @@ interface InternalCluster {
   reports: NewsArticle[];
 }
 
+function stripWireAndTickerChrome(title: string): string {
+  return title
+    .normalize('NFKC')
+    .replace(WIRE_AND_TICKER_PREFIX_RE, '')
+    .replace(WIRE_AND_TICKER_SUFFIX_RE, '')
+    .trim();
+}
+
 function stemToken(raw: string): string {
   const folded = raw
     .normalize('NFD')
     .replace(/\p{Diacritic}/gu, '')
     .replace(/ß/g, 'ss');
   if (folded.length < 5 || /\d/.test(folded)) return folded;
-  const stripped = folded.replace(
+  const withoutInfix = folded.replace(SEPARABLE_GE_PREFIX_RE, '$1');
+  const stripped = withoutInfix.replace(
     /(?:ungen|ung|heiten|keiten|ischer|ische|ischen|isches|amiento|amientos|azione|azioni|ations|ation|aciones|acion|acoes|acao|ements|ement|imenti|imento|menti|mento|idades|idade|idad|iques|ique|ioni|ione|ites|ite|icas|icos|ica|ico|ern|en|es|te|ten|as|os|s|e|a|o)$/,
     '',
   );
-  return stripped.length >= 4 ? stripped : folded;
+  return stripped.length >= 4 ? stripped : withoutInfix;
 }
 
 function extractTokens(title: string): { headline: string; words: string[]; wordSet: Set<string> } {
-  const normalized = title.normalize('NFKC').replace(/(\d)\.(\d{3})\b/g, '$1$2').toLowerCase();
+  const cleaned = stripWireAndTickerChrome(title);
+  const normalized = cleaned.replace(/(\d)\.(\d{3})\b/g, '$1$2').toLowerCase();
   const rawTokens = normalized.match(/[\p{L}\p{N}]+/gu) ?? [];
   const headline = rawTokens.length >= 2 ? rawTokens.join(' ') : '';
   const wordSet = new Set<string>();
@@ -108,11 +138,19 @@ function isCompoundMatch(a: string, b: string): boolean {
   if (a.slice(0, 6) === b.slice(0, 6) && Math.min(a.length, b.length) >= 7) return true;
   if (COMPOUND_STEM_PREFIXES.some(prefix => a.startsWith(prefix) && b.startsWith(prefix))) return true;
   const [shorter, longer] = a.length <= b.length ? [a, b] : [b, a];
+  if (longer.length >= 7 && shorter.length >= 6 && longer.includes(shorter)) return true;
   if (longer.length >= 8 && shorter.length >= 5 && longer.includes(shorter)) return true;
   if (shorter.length >= 7 && a.slice(0, 4) === b.slice(0, 4)) {
     return withinEditDistance(a, b, shorter.length >= 10 ? 2 : 1);
   }
   return false;
+}
+
+function isNamedEntityToken(token: string): boolean {
+  if (GENERIC_NEWS_TOKENS.has(token)) return false;
+  if (/^\d+$/.test(token)) return false;
+  if (SHORT_ENTITIES.has(token)) return true;
+  return token.length >= 5;
 }
 
 function isSpecificEntityToken(token: string): boolean {
@@ -126,18 +164,20 @@ function measureOverlap(
   aWords: string[],
   bWords: string[],
   bSet: Set<string>,
-): { overlap: number; distinctive: number; specific: number; compoundHits: number } {
+): { overlap: number; distinctive: number; specific: number; namedSpecific: number; compoundHits: number } {
   let overlap = 0;
   let distinctive = 0;
   let specific = 0;
+  let namedSpecific = 0;
   let compoundHits = 0;
   const usedB = new Set<string>();
   for (const a of aWords) {
     if (bSet.has(a) && !usedB.has(a)) {
       usedB.add(a);
       overlap++;
-      if (a.length >= 5 || /^\d{3,}$/.test(a)) distinctive++;
+      if (!GENERIC_NEWS_TOKENS.has(a) && (a.length >= 5 || /^\d{3,}$/.test(a))) distinctive++;
       if (isSpecificEntityToken(a)) specific++;
+      if (isNamedEntityToken(a)) namedSpecific++;
       continue;
     }
     if (a.length < 5) continue;
@@ -146,14 +186,15 @@ function measureOverlap(
       if (isCompoundMatch(a, b)) {
         usedB.add(b);
         overlap++;
-        distinctive++;
+        if (!GENERIC_NEWS_TOKENS.has(a) && !GENERIC_NEWS_TOKENS.has(b)) distinctive++;
         if (isSpecificEntityToken(a) && isSpecificEntityToken(b)) specific++;
+        if (isNamedEntityToken(a) && isNamedEntityToken(b)) namedSpecific++;
         compoundHits++;
         break;
       }
     }
   }
-  return { overlap, distinctive, specific, compoundHits };
+  return { overlap, distinctive, specific, namedSpecific, compoundHits };
 }
 
 function countSummarySupport(aSummary: Set<string>, bTitle: Set<string>, bSummary: Set<string>, aTitle: Set<string>): number {
@@ -233,8 +274,8 @@ export function clusterStories(articles: NewsArticle[]) {
         const sameCategory = cluster.lead.category === article.category;
         if (!Number.isFinite(delta) || delta > (sameCategory ? SAME_CAT_WINDOW : CROSS_CAT_WINDOW)) continue;
 
-        const { overlap, distinctive, specific, compoundHits } = measureOverlap(words, cluster.words, cluster.wordSet);
-        if (overlap < 2) continue;
+        const { overlap, distinctive, specific, namedSpecific, compoundHits } = measureOverlap(words, cluster.words, cluster.wordSet);
+        if (overlap < 2 || namedSpecific < 1) continue;
         const minSize = Math.min(words.length, cluster.words.length);
         const maxSize = Math.max(words.length, cluster.words.length);
 

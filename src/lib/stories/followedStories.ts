@@ -1,5 +1,6 @@
 import type { HomeStory } from '../feeds/newsFeed.ts';
 import { isSafeClientHttpUrl } from '../api/clientHttpUrl.ts';
+import { normalizePoolUrl } from './poolSchema.ts';
 import { deriveStoryId } from './storyIdentity.ts';
 
 export const FOLLOWED_STORIES_KEY = 'opennews_followed_stories_v1';
@@ -25,7 +26,61 @@ export interface FollowedStoryUpdate {
 }
 
 function normalizedReportUrls(story: HomeStory): string[] {
-  return [...new Set(story.reports.map(r => r.link).filter(url => isSafeClientHttpUrl(url)))].slice(0, MAX_SEEN_URLS);
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const report of story.reports) {
+    if (!report.link || !isSafeClientHttpUrl(report.link)) continue;
+    const norm = normalizePoolUrl(report.link);
+    if (seen.has(norm)) continue;
+    seen.add(norm);
+    out.push(norm);
+  }
+  return out.slice(-MAX_SEEN_URLS);
+}
+
+function mergeSeenUrls(existing: readonly string[], incoming: readonly string[]): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const url of [...existing, ...incoming]) {
+    const norm = normalizePoolUrl(url);
+    if (seen.has(norm)) continue;
+    seen.add(norm);
+    out.push(norm);
+  }
+  return out.slice(-MAX_SEEN_URLS);
+}
+
+function findMatchingStoryForEntry(
+  entry: FollowedStoryEntry,
+  byId: ReadonlyMap<string, HomeStory>,
+  stories: readonly HomeStory[],
+  normalizedByStory: ReadonlyMap<HomeStory, string[]>,
+): HomeStory | null {
+  const exact = byId.get(entry.storyId);
+  if (exact) return exact;
+  if (entry.seenReportUrls.length === 0) return null;
+
+  const entryUrls = new Set(entry.seenReportUrls.map(url => normalizePoolUrl(url)));
+  let bestStory: HomeStory | null = null;
+  let bestOverlap = 0;
+  for (const story of stories) {
+    const urls = normalizedByStory.get(story) ?? [];
+    let overlap = 0;
+    for (const url of urls) {
+      if (entryUrls.has(url)) overlap += 1;
+    }
+    if (overlap > bestOverlap) {
+      bestOverlap = overlap;
+      bestStory = story;
+    }
+  }
+  return bestOverlap > 0 ? bestStory : null;
+}
+
+function entryMatchesStory(entry: FollowedStoryEntry, storyId: string, storyUrls: ReadonlySet<string>): boolean {
+  if (entry.storyId === storyId) return true;
+  if (entry.seenReportUrls.length === 0) return false;
+  return entry.seenReportUrls.some(url => storyUrls.has(normalizePoolUrl(url)));
 }
 
 export function followStory(
@@ -35,17 +90,21 @@ export function followStory(
 ): FollowedStoryEntry[] {
   const nowMs = options.nowMs ?? Date.now();
   const storyId = deriveStoryId(story);
-  const existing = entries.find(e => e.storyId === storyId);
   const seenReportUrls = normalizedReportUrls(story);
+  const storyUrlSet = new Set(seenReportUrls);
+  const existing = entries.find(e => entryMatchesStory(e, storyId, storyUrlSet));
   const nextEntry: FollowedStoryEntry = {
     storyId,
     title: story.lead.title.slice(0, 300),
     followedAt: existing?.followedAt ?? nowMs,
     lastActivityAt: nowMs,
-    seenReportUrls: [...new Set([...(existing?.seenReportUrls ?? []), ...seenReportUrls])].slice(0, MAX_SEEN_URLS),
+    seenReportUrls: mergeSeenUrls(existing?.seenReportUrls ?? [], seenReportUrls),
     alertEnabled: options.alertEnabled ?? existing?.alertEnabled ?? false,
   };
-  return [nextEntry, ...entries.filter(e => e.storyId !== storyId)].slice(0, MAX_FOLLOWED_STORIES);
+  return [
+    nextEntry,
+    ...entries.filter(e => !entryMatchesStory(e, storyId, storyUrlSet)),
+  ].slice(0, MAX_FOLLOWED_STORIES);
 }
 
 export function unfollowStory(
@@ -70,12 +129,13 @@ export function markFollowedStorySeen(
 ): FollowedStoryEntry[] {
   const storyId = deriveStoryId(story);
   const urls = normalizedReportUrls(story);
+  const storyUrlSet = new Set(urls);
   return entries.map(e =>
-    e.storyId === storyId
+    entryMatchesStory(e, storyId, storyUrlSet)
       ? {
           ...e,
           lastActivityAt: Math.max(e.lastActivityAt, nowMs),
-          seenReportUrls: [...new Set([...e.seenReportUrls, ...urls])].slice(0, MAX_SEEN_URLS),
+          seenReportUrls: mergeSeenUrls(e.seenReportUrls, urls),
         }
       : e,
   );
@@ -94,15 +154,24 @@ export function computeFollowedUpdates(
 ): FollowedStoryUpdate[] {
   if (entries.length === 0 || stories.length === 0) return [];
   const byId = new Map<string, HomeStory>();
+  const normalizedByStory = new Map<HomeStory, string[]>();
   for (const story of stories) {
     byId.set(deriveStoryId(story), story);
+    normalizedByStory.set(story, normalizedReportUrls(story));
   }
   const updates: FollowedStoryUpdate[] = [];
   for (const entry of entries) {
-    const story = byId.get(entry.storyId);
+    const story = findMatchingStoryForEntry(entry, byId, stories, normalizedByStory);
     if (!story) continue;
-    const seen = new Set(entry.seenReportUrls);
-    const unseen = story.reports.filter(r => r.link && !seen.has(r.link));
+    const seen = new Set(entry.seenReportUrls.map(url => normalizePoolUrl(url)));
+    const unseenUrls = new Set<string>();
+    const unseen = story.reports.filter(r => {
+      if (!r.link || !isSafeClientHttpUrl(r.link)) return false;
+      const norm = normalizePoolUrl(r.link);
+      if (seen.has(norm) || unseenUrls.has(norm)) return false;
+      unseenUrls.add(norm);
+      return true;
+    });
     if (unseen.length === 0) continue;
     const latestAt = Math.max(
       ...unseen.map(r => Date.parse(r.publishedAt) || 0),

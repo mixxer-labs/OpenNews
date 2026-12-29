@@ -58,10 +58,20 @@ describe('storyViewModel', () => {
       makeArticle({
         id: '2',
         sourceId: 'ntv',
-        title: 'Bundestag beschließt Bundeshaushalt 2027 nach langer Nachtsitzung!',
+        title: '+++ EIL +++ Bundestag beschließt Bundeshaushalt 2027 nach langer Nachtsitzung (dpa)',
       }),
       makeArticle({
         id: '3',
+        sourceId: 'orf',
+        title: 'APA: Schweizerische Nationalbank belässt Leitzins unverändert bei 0,5 Prozent',
+      }),
+      makeArticle({
+        id: '4',
+        sourceId: 'srf',
+        title: 'Schweizerische Nationalbank belässt Leitzins unverändert bei 0,5 Prozent (Keystone-SDA)',
+      }),
+      makeArticle({
+        id: '5',
         sourceId: 'spiegel',
         title: 'Warum der neue Haushalt die Koalition weiter unter Druck setzt',
       }),
@@ -69,8 +79,10 @@ describe('storyViewModel', () => {
 
     const groups = detectWireDuplicates(reports);
     assert.ok(groups.get('1'), 'tagesschau report should be flagged as duplicate');
-    assert.equal(groups.get('1'), groups.get('2'), 'matching agency headlines share group id');
-    assert.equal(groups.get('3'), undefined, 'distinct headline must not be flagged');
+    assert.equal(groups.get('1'), groups.get('2'), 'dpa wire copy should share group id');
+    assert.ok(groups.get('3'), 'APA wire copy should be flagged as duplicate');
+    assert.equal(groups.get('3'), groups.get('4'), 'APA and Keystone-SDA copies share group id');
+    assert.equal(groups.get('5'), undefined, 'distinct headline must not be flagged');
   });
 
   it('sorts free-to-read reports before paywalled reports and keeps chronological timeline', () => {

@@ -252,5 +252,86 @@
   { "id": "neg-47", "clusterId": "neg-47", "sourceId": "heise", "category": "technology", "publishedAt": "2026-12-24T11:30:00Z", "title": "Telekom testet neues 5G-Standalone-Netz in vier deutschen Großstädten" },
   { "id": "neg-48", "clusterId": "neg-48", "sourceId": "spektrum", "category": "science", "publishedAt": "2026-12-23T12:00:00Z", "title": "Meeresbiologen dokumentieren seltene Korallenriffe vor den Azoren" },
   { "id": "neg-49", "clusterId": "neg-49", "sourceId": "dlf-kultur", "category": "culture", "publishedAt": "2026-12-22T18:00:00Z", "title": "Elbphilharmonie stellt Saisonprogramm mit Fokus auf skandinavische Komponisten vor" },
-  { "id": "neg-50", "clusterId": "neg-50", "sourceId": "srf", "category": "society", "publishedAt": "2026-12-21T16:00:00Z", "title": "Lawinenwarnstufe in Graubünden steigt nach kräftigem Neuschnee deutlich an" }
+  { "id": "neg-50", "clusterId": "neg-50", "sourceId": "srf", "category": "society", "publishedAt": "2026-12-21T16:00:00Z", "title": "Lawinenwarnstufe in Graubünden steigt nach kräftigem Neuschnee deutlich an" },
+
+  { "id": "fp-person-01a", "clusterId": "fp-person-01a", "edgeCase": "person-fp", "sourceId": "tagesschau", "category": "politics", "publishedAt": "2026-12-28T09:00:00Z", "title": "Friedrich Merz fordert schnellere Genehmigungen für Windräder in Norddeutschland" },
+  { "id": "fp-person-01b", "clusterId": "fp-person-01b", "edgeCase": "person-fp", "sourceId": "spiegel", "category": "politics", "publishedAt": "2026-12-28T11:00:00Z", "title": "Friedrich Merz empfängt polnischen Regierungschef Tusk im Kanzleramt" },
+  { "id": "fp-person-02a", "clusterId": "fp-person-02a", "edgeCase": "person-fp", "sourceId": "faz", "category": "politics", "publishedAt": "2026-12-28T10:00:00Z", "title": "Olaf Scholz kritisiert Kürzungen bei der kommunalen Verkehrsförderung" },
+  { "id": "fp-person-02b", "clusterId": "fp-person-02b", "edgeCase": "person-fp", "sourceId": "welt", "category": "politics", "publishedAt": "2026-12-28T12:00:00Z", "title": "Olaf Scholz sagt Teilnahme an Sicherheitskonferenz in München ab" },
+  { "id": "fp-person-03a", "clusterId": "fp-person-03a", "edgeCase": "person-fp", "sourceId": "sueddeutsche", "category": "politics", "publishedAt": "2026-12-28T08:30:00Z", "title": "Markus Söder lehnt höheres Renteneintrittsalter für Handwerksberufe ab" },
+  { "id": "fp-person-03b", "clusterId": "fp-person-03b", "edgeCase": "person-fp", "sourceId": "br24", "category": "politics", "publishedAt": "2026-12-28T10:30:00Z", "title": "Markus Söder eröffnet neues Forschungszentrum für Robotik in Erlangen" },
+  { "id": "fp-person-04a", "clusterId": "fp-person-04a", "edgeCase": "person-fp", "sourceId": "orf", "category": "politics", "publishedAt": "2026-12-28T09:15:00Z", "title": "Christian Stocker kündigt Entlastungspaket für kleine Betriebe in Österreich an" },
+  { "id": "fp-person-04b", "clusterId": "fp-person-04b", "edgeCase": "person-fp", "sourceId": "standard", "category": "politics", "publishedAt": "2026-12-28T11:45:00Z", "title": "Christian Stocker trifft slowakischen Premierminister zu Grenzgesprächen" },
+  { "id": "fp-person-05a", "clusterId": "fp-person-05a", "edgeCase": "person-fp", "sourceId": "srf", "category": "politics", "publishedAt": "2026-12-28T08:00:00Z", "title": "Karin Keller-Sutter verteidigt Eigenkapitalregeln für Großbanken im Nationalrat" },
+  { "id": "fp-person-05b", "clusterId": "fp-person-05b", "edgeCase": "person-fp", "sourceId": "nzz", "category": "politics", "publishedAt": "2026-12-28T13:00:00Z", "title": "Karin Keller-Sutter reist zum bilateralen Steuerdialog nach Brüssel" },
+  { "id": "fp-entity-01a", "clusterId": "fp-entity-01a", "edgeCase": "entity-fp", "sourceId": "handelsblatt", "category": "economy", "publishedAt": "2026-12-28T09:00:00Z", "title": "Deutsche Bahn investiert 500 Millionen Euro in neue Werkstätten in Cottbus" },
+  { "id": "fp-entity-01b", "clusterId": "fp-entity-01b", "edgeCase": "entity-fp", "sourceId": "zeit", "category": "economy", "publishedAt": "2026-12-28T10:00:00Z", "title": "Siemens Energy investiert 500 Millionen Euro in Transformatorenwerk in Nürnberg" },
+  { "id": "fp-entity-02a", "clusterId": "fp-entity-02a", "edgeCase": "entity-fp", "sourceId": "orf", "category": "society", "publishedAt": "2026-12-28T10:00:00Z", "title": "ÖBB bauen Fahrradmitnahme im Regionalverkehr zwischen Graz und Klagenfurt aus" },
+  { "id": "fp-entity-02b", "clusterId": "fp-entity-02b", "edgeCase": "entity-fp", "sourceId": "standard", "category": "society", "publishedAt": "2026-12-28T11:00:00Z", "title": "ÖBB melden Verspätungen nach Oberleitungsstörung bei St. Pölten" },
+  { "id": "fp-entity-03a", "clusterId": "fp-entity-03a", "edgeCase": "entity-fp", "sourceId": "srf", "category": "society", "publishedAt": "2026-12-28T09:30:00Z", "title": "SBB erhöhen Taktfrequenz zwischen Basel und Luzern zum Fahrplanwechsel" },
+  { "id": "fp-entity-03b", "clusterId": "fp-entity-03b", "edgeCase": "entity-fp", "sourceId": "nzz", "category": "society", "publishedAt": "2026-12-28T12:15:00Z", "title": "SBB testen automatische Weichenüberwachung im Gotthard-Korridor" },
+  { "id": "fp-entity-04a", "clusterId": "fp-entity-04a", "edgeCase": "entity-fp", "sourceId": "sportschau-rss", "category": "sport", "publishedAt": "2026-12-28T15:00:00Z", "title": "Liveticker: Bundesliga-Spitzenspiel zwischen Stuttgart und Leipzig" },
+  { "id": "fp-entity-04b", "clusterId": "fp-entity-04b", "edgeCase": "entity-fp", "sourceId": "tagesschau", "category": "politics", "publishedAt": "2026-12-28T15:30:00Z", "title": "Liveticker: Bundestag berät über Verlängerung der Mietpreisbremse" },
+  { "id": "fp-entity-05a", "clusterId": "fp-entity-05a", "edgeCase": "entity-fp", "sourceId": "tagesschau", "category": "politics", "publishedAt": "2026-12-28T10:00:00Z", "title": "CDU und SPD streiten über Höhe des Mindestlohns ab 2027" },
+  { "id": "fp-entity-05b", "clusterId": "fp-entity-05b", "edgeCase": "entity-fp", "sourceId": "spiegel", "category": "politics", "publishedAt": "2026-12-28T12:00:00Z", "title": "CDU und SPD einigen sich auf Reform der Erbschaftsteuer für Familienbetriebe" },
+  { "id": "fp-person-06a", "clusterId": "fp-person-06a", "edgeCase": "person-fp", "sourceId": "welt", "category": "politics", "publishedAt": "2026-12-28T14:00:00Z", "title": "Robert Habeck fordert europäische Strategie gegen billige Stahlimporte" },
+  { "id": "fp-person-06b", "clusterId": "fp-person-06b", "edgeCase": "person-fp", "sourceId": "rnd", "category": "politics", "publishedAt": "2026-12-28T15:00:00Z", "title": "Robert Habeck besucht Offshore-Windpark vor Borkum mit Wirtschaftsdelegation" },
+
+  { "id": "wire-dpa-01a", "clusterId": "wire-dpa-nordsee-strom", "edgeCase": "wire-dpa", "sourceId": "tagesschau", "category": "economy", "publishedAt": "2026-12-28T08:00:00Z", "title": "Bundesnetzagentur genehmigt neue Nordsee-Stromleitung nach Wilhelmshaven" },
+  { "id": "wire-dpa-01b", "clusterId": "wire-dpa-nordsee-strom", "edgeCase": "wire-dpa", "sourceId": "ntv", "category": "economy", "publishedAt": "2026-12-28T08:05:00Z", "title": "+++ EIL +++ Bundesnetzagentur genehmigt neue Nordsee-Stromleitung nach Wilhelmshaven (dpa)" },
+  { "id": "wire-dpa-01c", "clusterId": "wire-dpa-nordsee-strom", "edgeCase": "wire-dpa", "sourceId": "rnd", "category": "economy", "publishedAt": "2026-12-28T08:12:00Z", "title": "dpa: Bundesnetzagentur genehmigt neue Nordsee-Stromleitung nach Wilhelmshaven" },
+  { "id": "wire-dpa-01d", "clusterId": "wire-dpa-nordsee-strom", "edgeCase": "wire-dpa", "sourceId": "zeit", "category": "economy", "publishedAt": "2026-12-28T08:20:00Z", "title": "(Z+) Energienetz: Bundesnetzagentur genehmigt neue Nordsee-Stromleitung nach Wilhelmshaven" },
+
+  { "id": "wire-apa-01a", "clusterId": "wire-apa-brenner-sperre", "edgeCase": "wire-apa", "sourceId": "orf", "category": "society", "publishedAt": "2026-12-28T07:30:00Z", "title": "Luegbrücke auf der Brennerautobahn wird ab Montag einspurig saniert" },
+  { "id": "wire-apa-01b", "clusterId": "wire-apa-brenner-sperre", "edgeCase": "wire-apa", "sourceId": "standard", "category": "society", "publishedAt": "2026-12-28T07:35:00Z", "title": "APA: Luegbrücke auf der Brennerautobahn wird ab Montag einspurig saniert" },
+  { "id": "wire-apa-01c", "clusterId": "wire-apa-brenner-sperre", "edgeCase": "wire-apa", "sourceId": "kurier", "category": "society", "publishedAt": "2026-12-28T07:45:00Z", "title": "Eilmeldung: Luegbrücke auf der Brennerautobahn ab Montag einspurig saniert (APA)" },
+  { "id": "wire-apa-01d", "clusterId": "wire-apa-brenner-sperre", "edgeCase": "wire-apa", "sourceId": "diepresse", "category": "society", "publishedAt": "2026-12-28T07:55:00Z", "title": "Tirol: Luegbrücke auf der Brennerautobahn wird ab Montag einspurig saniert" },
+
+  { "id": "wire-sda-01a", "clusterId": "wire-sda-snb-leitzins", "edgeCase": "wire-sda", "sourceId": "srf", "category": "economy", "publishedAt": "2026-12-28T09:30:00Z", "title": "Schweizerische Nationalbank belässt Leitzins unverändert bei 0,5 Prozent" },
+  { "id": "wire-sda-01b", "clusterId": "wire-sda-snb-leitzins", "edgeCase": "wire-sda", "sourceId": "nzz", "category": "economy", "publishedAt": "2026-12-28T09:33:00Z", "title": "Schweizerische Nationalbank belässt Leitzins unverändert bei 0,5 Prozent (Keystone-SDA)" },
+  { "id": "wire-sda-01c", "clusterId": "wire-sda-snb-leitzins", "edgeCase": "wire-sda", "sourceId": "tagesanzeiger", "category": "economy", "publishedAt": "2026-12-28T09:40:00Z", "title": "SDA: Schweizerische Nationalbank belässt Leitzins unverändert bei 0,5 Prozent" },
+
+  { "id": "wire-dpa-02a", "clusterId": "wire-dpa-post-porto", "edgeCase": "wire-dpa", "sourceId": "tagesschau", "category": "economy", "publishedAt": "2026-12-28T10:00:00Z", "title": "Deutsche Post hebt Standardbrief-Porto ab Januar auf 95 Cent an" },
+  { "id": "wire-dpa-02b", "clusterId": "wire-dpa-post-porto", "edgeCase": "wire-dpa", "sourceId": "faz", "category": "economy", "publishedAt": "2026-12-28T10:06:00Z", "title": "(F+) Deutsche Post hebt Standardbrief-Porto ab Januar auf 95 Cent an (dpa)" },
+  { "id": "wire-dpa-02c", "clusterId": "wire-dpa-post-porto", "edgeCase": "wire-dpa", "sourceId": "spiegel", "category": "society", "publishedAt": "2026-12-28T10:14:00Z", "title": "(S+) Standardbrief-Porto steigt: Deutsche Post hebt Preis ab Januar auf 95 Cent an" },
+
+  { "id": "ticker-01a", "clusterId": "ticker-elbe-hochwasser", "edgeCase": "live-ticker", "sourceId": "tagesschau", "category": "society", "publishedAt": "2026-12-28T06:00:00Z", "title": "Liveblog: Hochwasser an der Elbe in Sachsen – Pegelstand in Dresden steigt weiter" },
+  { "id": "ticker-01b", "clusterId": "ticker-elbe-hochwasser", "edgeCase": "live-ticker", "sourceId": "mdr", "category": "society", "publishedAt": "2026-12-28T09:30:00Z", "title": "Update: Elbe-Hochwasser in Sachsen – Pegelstand in Dresden erreicht Alarmstufe drei" },
+  { "id": "ticker-01c", "clusterId": "ticker-elbe-hochwasser", "edgeCase": "live-ticker", "sourceId": "zdfheute", "category": "society", "publishedAt": "2026-12-28T13:00:00Z", "title": "+++ Liveticker +++ Hochwasser an der Elbe in Sachsen: Feuerwehr sichert Deiche in Dresden" },
+  { "id": "ticker-01d", "clusterId": "ticker-elbe-hochwasser", "edgeCase": "live-ticker", "sourceId": "spiegel", "category": "society", "publishedAt": "2026-12-28T16:00:00Z", "title": "Im Liveblog: Pegelstand der Elbe in Dresden entspannt sich nach Hochwasser langsam" },
+
+  { "id": "ticker-02a", "clusterId": "ticker-zuerich-stromausfall", "edgeCase": "live-ticker", "sourceId": "srf", "category": "society", "publishedAt": "2026-12-28T11:00:00Z", "title": "Eilmeldung: Stromausfall am Hauptbahnhof Zürich legt Trams und Züge lahm" },
+  { "id": "ticker-02b", "clusterId": "ticker-zuerich-stromausfall", "edgeCase": "live-ticker", "sourceId": "nzz", "category": "society", "publishedAt": "2026-12-28T12:15:00Z", "title": "Update: Stromausfall am Hauptbahnhof Zürich teilweise behoben" },
+  { "id": "ticker-02c", "clusterId": "ticker-zuerich-stromausfall", "edgeCase": "live-ticker", "sourceId": "tagesanzeiger", "category": "society", "publishedAt": "2026-12-28T14:00:00Z", "title": "Liveticker: Nach Stromausfall am Hauptbahnhof Zürich rollen erste Züge wieder" },
+
+  { "id": "ticker-03a", "clusterId": "ticker-verdi-warnstreik", "edgeCase": "live-ticker", "sourceId": "deutschlandfunk", "category": "economy", "publishedAt": "2026-12-28T07:00:00Z", "title": "Liveticker: Verdi-Warnstreik im öffentlichen Dienst stoppt Busse und Kitas in Großstädten" },
+  { "id": "ticker-03b", "clusterId": "ticker-verdi-warnstreik", "edgeCase": "live-ticker", "sourceId": "ntv", "category": "economy", "publishedAt": "2026-12-28T10:30:00Z", "title": "+++ Update +++ Verdi-Warnstreik im öffentlichen Dienst: Zweite Verhandlungsrunde startet" },
+  { "id": "ticker-03c", "clusterId": "ticker-verdi-warnstreik", "edgeCase": "live-ticker", "sourceId": "tagesschau", "category": "society", "publishedAt": "2026-12-28T15:00:00Z", "title": "Verdi-Warnstreik im öffentlichen Dienst: Kommunen und Gewerkschaft vertagen Gespräche" },
+
+  { "id": "xl-01-de", "clusterId": "xl-ezb-rate-cut", "edgeCase": "cross-lingual", "sourceId": "tagesschau", "category": "economy", "publishedAt": "2026-12-28T13:15:00Z", "title": "EZB senkt Leitzins um 0,25 Prozentpunkte im Dezember" },
+  { "id": "xl-01-en", "clusterId": "xl-ezb-rate-cut", "edgeCase": "cross-lingual", "sourceId": "dw-en", "category": "economy", "publishedAt": "2026-12-28T13:30:00Z", "title": "ECB cuts key interest rate by 0.25 percentage points in December" },
+
+  { "id": "xl-02-de", "clusterId": "xl-nasa-artemis-ii", "edgeCase": "cross-lingual", "sourceId": "spektrum", "category": "science", "publishedAt": "2026-12-28T15:00:00Z", "title": "NASA verschiebt Mondmission Artemis II wegen Heliumleck erneut" },
+  { "id": "xl-02-en", "clusterId": "xl-nasa-artemis-ii", "edgeCase": "cross-lingual", "sourceId": "bbc", "category": "science", "publishedAt": "2026-12-28T15:20:00Z", "title": "NASA delays Artemis II moon mission after helium leak" },
+
+  { "id": "xl-03-de", "clusterId": "xl-apple-eu-fine", "edgeCase": "cross-lingual", "sourceId": "heise", "category": "technology", "publishedAt": "2026-12-28T10:00:00Z", "title": "EU verhängt 500 Millionen Euro Strafe gegen Apple wegen App Store" },
+  { "id": "xl-03-en", "clusterId": "xl-apple-eu-fine", "edgeCase": "cross-lingual", "sourceId": "guardian", "category": "technology", "publishedAt": "2026-12-28T10:30:00Z", "title": "EU hits Apple with 500 million euro fine over App Store rules" },
+
+  { "id": "xl-04-de", "clusterId": "xl-openai-frankfurt", "edgeCase": "cross-lingual", "sourceId": "heise", "category": "technology", "publishedAt": "2026-12-28T11:00:00Z", "title": "OpenAI plant neues KI-Rechenzentrum in Frankfurt" },
+  { "id": "xl-04-en", "clusterId": "xl-openai-frankfurt", "edgeCase": "cross-lingual", "sourceId": "dw-en", "category": "technology", "publishedAt": "2026-12-28T11:25:00Z", "title": "OpenAI plans new AI data center in Frankfurt" },
+
+  { "id": "xl-05-de", "clusterId": "xl-ariane6-galileo", "edgeCase": "cross-lingual", "sourceId": "spektrum", "category": "science", "publishedAt": "2026-12-28T08:00:00Z", "title": "ESA-Rakete Ariane 6 bringt zwei Galileo-Satelliten erfolgreich ins All" },
+  { "id": "xl-05-en", "clusterId": "xl-ariane6-galileo", "edgeCase": "cross-lingual", "sourceId": "bbc", "category": "science", "publishedAt": "2026-12-28T08:25:00Z", "title": "ESA Ariane 6 rocket successfully launches two Galileo satellites" },
+
+  { "id": "xl-06-de", "clusterId": "xl-eu-ai-guidelines", "edgeCase": "cross-lingual", "sourceId": "golem", "category": "technology", "publishedAt": "2026-12-28T09:00:00Z", "title": "EU-Kommission veröffentlicht neue Leitlinien zur KI-Verordnung" },
+  { "id": "xl-06-en", "clusterId": "xl-eu-ai-guidelines", "edgeCase": "cross-lingual", "sourceId": "guardian", "category": "technology", "publishedAt": "2026-12-28T09:40:00Z", "title": "EU Commission publishes new guidelines for AI Act" },
+
+  { "id": "xl-07-de", "clusterId": "xl-vw-zwickau", "edgeCase": "cross-lingual", "sourceId": "handelsblatt", "category": "economy", "publishedAt": "2026-12-28T08:00:00Z", "title": "Volkswagen stoppt Produktion im Werk Zwickau für zwei Wochen" },
+  { "id": "xl-07-en", "clusterId": "xl-vw-zwickau", "edgeCase": "cross-lingual", "sourceId": "dw-en", "category": "economy", "publishedAt": "2026-12-28T08:40:00Z", "title": "Volkswagen halts production at Zwickau plant for two weeks" },
+
+  { "id": "xl-08-de", "clusterId": "xl-sap-cloud", "edgeCase": "cross-lingual", "sourceId": "handelsblatt", "category": "economy", "publishedAt": "2026-12-28T07:00:00Z", "title": "SAP steigert Cloud-Umsatz um 28 Prozent und hebt Prognose an" },
+  { "id": "xl-08-en", "clusterId": "xl-sap-cloud", "edgeCase": "cross-lingual", "sourceId": "dw-en", "category": "economy", "publishedAt": "2026-12-28T07:35:00Z", "title": "SAP boosts cloud revenue by 28 percent and raises forecast" },
+
+  { "id": "xl-neg-01-de", "clusterId": "xl-neg-01-de", "edgeCase": "entity-fp", "sourceId": "faz", "category": "economy", "publishedAt": "2026-12-28T16:00:00Z", "title": "EZB warnt vor Risiken durch unregulierte Stablecoins" },
+  { "id": "xl-neg-01-en", "clusterId": "xl-neg-01-en", "edgeCase": "entity-fp", "sourceId": "dw-en", "category": "economy", "publishedAt": "2026-12-28T16:30:00Z", "title": "ECB presents new design prototypes for digital euro banknotes" }
 ]
