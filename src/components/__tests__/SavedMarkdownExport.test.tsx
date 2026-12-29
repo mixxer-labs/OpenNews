@@ -86,7 +86,7 @@ describe('exportSavedMarkdown', () => {
     render(
       <I18nProvider lang="en">
         <SavedView
-          aiConfig={{ provider: 'device', apiKey: '', model: '', autoSummarize: false }}
+          aiConfig={{ provider: 'device', model: 'local', autoSummarize: false }}
           initialPage="bookmarks"
           history={[]}
           articles={[sampleBookmark]}

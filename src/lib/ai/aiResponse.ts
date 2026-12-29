@@ -246,20 +246,6 @@ export function parseSummaryBullets(raw: string, maxBullets = 4): string[] {
   return limited.map(item => item.trim());
 }
 
-export function parseBriefingText(raw: string, sources: string[], sourceText?: string): string {
-  const { text } = parseModelObject(raw);
-  if (typeof text !== 'string' || !text.trim() || text.length > 4_000) throw invalidResponse();
-  if (isPromptInjectionOutput(text)) throw invalidResponse();
-  if (sourceText && (hasUnsupportedUrl(text, sourceText) || hasUnsupportedNumericClaim(text, sourceText))) {
-    throw invalidResponse();
-  }
-  const lower = text.toLowerCase();
-  if (!sources.some(source => source.trim() && lower.includes(source.trim().toLowerCase()))) {
-    throw invalidResponse();
-  }
-  return text.trim();
-}
-
 export type ArticleAnswer = { answer: string; quote: string } | { answer: null; quote: null };
 
 export function parseArticleAnswer(raw: string, articleText: string): ArticleAnswer {
@@ -281,28 +267,4 @@ export function parseArticleAnswer(raw: string, articleText: string): ArticleAns
   const normalizedArticle = normalizeQuotesAndSpace(articleText);
   if (!normalizedQuote || !normalizedArticle.includes(normalizedQuote)) throw invalidResponse();
   return { answer: answer.trim(), quote: quote.trim() };
-}
-
-export function parseSourcedReport(raw: string, sourceCount: number, sourceText?: string) {
-  const { sections } = parseModelObject(raw);
-  if (!Array.isArray(sections) || sections.length < 2 || sections.length > 3) throw invalidResponse();
-
-  const cited = new Set<number>();
-  const report = sections.map(section => {
-    if (!section || typeof section !== 'object') throw invalidResponse();
-    const { text, sources } = section as Record<string, unknown>;
-    if (typeof text !== 'string' || !text.trim() || text.length > 800 ||
-      !Array.isArray(sources) || sources.length < 1 || sources.length > sourceCount ||
-      !sources.every(id => Number.isInteger(id) && id >= 1 && id <= sourceCount)) throw invalidResponse();
-    if (isPromptInjectionOutput(text)) throw invalidResponse();
-    if (sourceText && (hasUnsupportedUrl(text, sourceText) || hasUnsupportedNumericClaim(text, sourceText))) {
-      throw invalidResponse();
-    }
-    const ids = [...new Set<number>(sources)];
-    ids.forEach(id => cited.add(id));
-    return { text: text.trim(), sources: ids };
-  });
-  const requiredCited = sourceCount >= 4 ? Math.max(sourceCount - 1, Math.ceil(sourceCount * 0.75)) : sourceCount;
-  if (cited.size < requiredCited) throw invalidResponse();
-  return report;
 }

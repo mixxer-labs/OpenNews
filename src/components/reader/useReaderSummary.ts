@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { analyzeArticleWithBYOK, createArticleContext, hasCloudAI } from '../../lib/ai/aiClient';
+import { analyzeArticleLocal, createArticleContext } from '../../lib/ai/aiClient';
 import { resolveSummaryStyle } from '../../lib/ai/summaryStyles';
 import { findPriorCoverage } from '../../lib/audio/relatedMedia';
 import { generateLocalExtractiveSummary } from '../../lib/search/personalization';
@@ -15,7 +15,6 @@ export function useReaderSummary({
   showSummary,
   loadingFullText,
   fallbackErrorLabel,
-  onOpenAISettings,
 }: {
   article: NewsArticle;
   allArticles: NewsArticle[];
@@ -26,7 +25,7 @@ export function useReaderSummary({
   showSummary: boolean;
   loadingFullText: boolean;
   fallbackErrorLabel: string;
-  onOpenAISettings: () => void;
+  onOpenAISettings?: () => void;
 }) {
   const [aiResult, setAiResult] = useState<AISummaryResult | null>(() => generateLocalExtractiveSummary(article, lang));
   const [style, setStyle] = useState(() => resolveSummaryStyle(aiConfig.summaryStyle));
@@ -41,9 +40,7 @@ export function useReaderSummary({
     [article, allArticles],
   );
 
-  const hasBYOKKey = hasCloudAI(aiConfig);
-  const deviceSummary = aiConfig.provider === 'device';
-  const canSummarize = hasBYOKKey || deviceSummary;
+  const deviceSummary = aiConfig.mode !== 'off';
   const summaryAbortRef = useRef<AbortController | null>(null);
   const summaryRunRef = useRef(0);
 
@@ -53,7 +50,7 @@ export function useReaderSummary({
 
   useEffect(() => {
     setAiError(null);
-    if (aiConfig.autoSummarize && hasBYOKKey) {
+    if (aiConfig.autoSummarize && deviceSummary) {
       if (!showSummary || loadingFullText) {
         setAiLoading(false);
         return;
@@ -64,7 +61,7 @@ export function useReaderSummary({
       summaryAbortRef.current = controller;
       const runId = ++summaryRunRef.current;
       setAiLoading(true);
-      analyzeArticleWithBYOK(
+      analyzeArticleLocal(
         { ...article, paragraphs: originalParagraphs },
         { ...aiConfig, summaryStyle: style },
         sourceLanguage,
@@ -84,13 +81,9 @@ export function useReaderSummary({
         });
       return () => { controller.abort(); };
     }
-  }, [article, aiConfig, hasBYOKKey, showSummary, loadingFullText, originalParagraphs, sourceLanguage, style, lang, fallbackErrorLabel]);
+  }, [article, aiConfig, deviceSummary, showSummary, loadingFullText, originalParagraphs, sourceLanguage, style, lang, fallbackErrorLabel]);
 
   const handleRunBYOK = async () => {
-    if (!canSummarize) {
-      onOpenAISettings();
-      return;
-    }
     summaryAbortRef.current?.abort();
     const controller = new AbortController();
     summaryAbortRef.current = controller;
@@ -98,7 +91,7 @@ export function useReaderSummary({
     setAiLoading(true);
     setAiError(null);
     try {
-      const res = await analyzeArticleWithBYOK(
+      const res = await analyzeArticleLocal(
         { ...article, paragraphs: originalParagraphs },
         { ...aiConfig, summaryStyle: style },
         sourceLanguage,
@@ -147,7 +140,7 @@ export function useReaderSummary({
     style,
     aiLoading,
     aiError,
-    hasBYOKKey,
+    hasBYOKKey: false,
     deviceSummary,
     priorCoverage,
     contextBullets,

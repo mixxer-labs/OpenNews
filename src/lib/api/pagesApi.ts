@@ -4,24 +4,18 @@ import {
   createPoolCache,
   createSlidingWindowLimiter,
   fetchPublicWithRedirects,
-  handleAiProxy,
   handleArticleExtract,
   handleDiagnosticsPost,
   handleFeedsDiscover,
   handleFeedsFetch,
   handleMediaTranscript,
   handleStoryPool,
-  handleTtsProxy,
   MAX_JSON_BODY_BYTES,
   MAX_RESPONSE_BYTES,
-  RATE_LIMIT_AI,
-  RATE_LIMIT_FALLBACK_AI,
   RATE_LIMIT_FALLBACK_FEED_FORCE,
   RATE_LIMIT_FALLBACK_GENERAL,
-  RATE_LIMIT_FALLBACK_TTS,
   RATE_LIMIT_FEED_FORCE,
   RATE_LIMIT_GENERAL,
-  RATE_LIMIT_TTS,
   rateLimitHeaders,
   readPublicTextFromResponse,
   type ApiResult,
@@ -44,8 +38,6 @@ export interface PagesApiEnv {
   OPENNEWS_POOL_URL?: string;
   OPENNEWS_TRUST_XFF?: string;
   RATE_LIMIT_API?: CloudflareRateLimitBinding;
-  RATE_LIMIT_AI?: CloudflareRateLimitBinding;
-  RATE_LIMIT_TTS?: CloudflareRateLimitBinding;
   RATE_LIMIT_FEED_FORCE?: CloudflareRateLimitBinding;
 }
 
@@ -59,8 +51,6 @@ export interface PagesApiDeps {
   parseFeed?: (rawText: string, source: NewsSource) => NewsArticle[];
   rateLimiters?: {
     general?: RateLimiter;
-    ai?: RateLimiter;
-    tts?: RateLimiter;
     feedForce?: RateLimiter;
   };
   disableRateLimit?: boolean;
@@ -68,14 +58,10 @@ export interface PagesApiDeps {
 
 const RATE_LIMIT_BINDING_NAMES = [
   'RATE_LIMIT_API',
-  'RATE_LIMIT_AI',
-  'RATE_LIMIT_TTS',
   'RATE_LIMIT_FEED_FORCE',
 ] as const;
 
 let defaultGeneralLimiter = createSlidingWindowLimiter(RATE_LIMIT_FALLBACK_GENERAL);
-let defaultAiLimiter = createSlidingWindowLimiter(RATE_LIMIT_FALLBACK_AI);
-let defaultTtsLimiter = createSlidingWindowLimiter(RATE_LIMIT_FALLBACK_TTS);
 let defaultFeedForceLimiter = createSlidingWindowLimiter(RATE_LIMIT_FALLBACK_FEED_FORCE);
 const pagesPoolCache = createPoolCache();
 let warnedMissingRateLimitBindings = false;
@@ -102,8 +88,6 @@ export function getRateLimitBindingStatus(env: PagesApiEnv): {
 export function resetRateLimitStateForTests(): void {
   warnedMissingRateLimitBindings = false;
   defaultGeneralLimiter = createSlidingWindowLimiter(RATE_LIMIT_FALLBACK_GENERAL);
-  defaultAiLimiter = createSlidingWindowLimiter(RATE_LIMIT_FALLBACK_AI);
-  defaultTtsLimiter = createSlidingWindowLimiter(RATE_LIMIT_FALLBACK_TTS);
   defaultFeedForceLimiter = createSlidingWindowLimiter(RATE_LIMIT_FALLBACK_FEED_FORCE);
 }
 
@@ -327,30 +311,6 @@ export async function handlePagesApiRequest(
     );
     if (generalResult.response) return generalResult.response;
     limitHeaders = generalResult.headers;
-
-    if (path === '/api/ai/proxy' && method === 'POST') {
-      const aiResult = await enforceLimit(
-        env.RATE_LIMIT_AI,
-        deps.rateLimiters?.ai ?? defaultAiLimiter,
-        `ai:${clientKey}`,
-        env.RATE_LIMIT_AI ? RATE_LIMIT_AI : RATE_LIMIT_FALLBACK_AI,
-        'Zu viele KI-Anfragen. Bitte versuche es gleich erneut.',
-      );
-      if (aiResult.response) return aiResult.response;
-      limitHeaders = aiResult.headers;
-    }
-
-    if (path === '/api/tts/proxy' && method === 'POST') {
-      const ttsResult = await enforceLimit(
-        env.RATE_LIMIT_TTS,
-        deps.rateLimiters?.tts ?? defaultTtsLimiter,
-        `tts:${clientKey}`,
-        env.RATE_LIMIT_TTS ? RATE_LIMIT_TTS : RATE_LIMIT_FALLBACK_TTS,
-        'Zu viele Vorlese-Anfragen. Bitte versuche es gleich erneut.',
-      );
-      if (ttsResult.response) return ttsResult.response;
-      limitHeaders = ttsResult.headers;
-    }
   }
 
   const fetchImpl = deps.fetchImpl ?? fetch;
@@ -465,18 +425,6 @@ export async function handlePagesApiRequest(
     const targetUrl = String(url.searchParams.get('url') || '');
     const articleTitle = String(url.searchParams.get('title') || '').trim().slice(0, 300) || undefined;
     return toResponse(await handleArticleExtract(targetUrl, articleTitle, runtimeDeps), limitHeaders);
-  }
-
-  if (path === '/api/ai/proxy' && method === 'POST') {
-    const parsed = await readJsonBody(request);
-    if (!parsed.ok) return jsonResponse({ error: parsed.error }, parsed.status, limitHeaders);
-    return toResponse(await handleAiProxy(parsed.value, runtimeDeps), limitHeaders);
-  }
-
-  if (path === '/api/tts/proxy' && method === 'POST') {
-    const parsed = await readJsonBody(request);
-    if (!parsed.ok) return jsonResponse({ error: parsed.error }, parsed.status, limitHeaders);
-    return toResponse(await handleTtsProxy(parsed.value, runtimeDeps), limitHeaders);
   }
 
   return jsonResponse({ error: 'Not found' }, 404, { 'Cache-Control': 'no-store', ...limitHeaders });

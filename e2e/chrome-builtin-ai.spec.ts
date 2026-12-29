@@ -29,45 +29,17 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
-test('custom endpoint wizard discovers Ollama models, enforces consent card, and tests connection', async ({ page }) => {
-  await page.route('http://localhost:11434/v1/models', route =>
-    route.fulfill({
-      json: {
-        data: [
-          { id: 'qwen2.5:7b' },
-          { id: 'llama3.3:70b' },
-        ],
-      },
-    }),
-  );
-  await page.route('http://localhost:11434/v1/chat/completions', route =>
-    route.fulfill({
-      json: {
-        choices: [{ message: { content: 'OK' } }],
-      },
-    }),
-  );
-
+test('local AI settings show local-only mode without BYOK cloud inputs', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Einrichtung überspringen' }).click();
   await page.getByRole('button', { name: 'Profil', exact: true }).click();
   await page.getByRole('button', { name: 'Einstellungen', exact: true }).click();
   await page.getByRole('button', { name: 'KI (optional)', exact: true }).click();
 
-  await page.getByRole('button', { name: /KI-Anbieter verbinden/i }).click();
-  await page.locator('#ai-provider').selectOption('custom');
-  await page.locator('[data-endpoint-preset="ollama"]').click();
-  await expect(page.getByTestId('ai-custom-endpoint')).toHaveValue('http://localhost:11434/v1/chat/completions');
-
-  await page.getByTestId('ai-load-models').click();
-  await expect(page.getByRole('button', { name: /llama3\.3:70b/ })).toBeVisible();
-
-  await page.getByTestId('ai-consent-grant').click();
-  await expect(page.getByTestId('ai-consent-revoke')).toBeVisible();
-
-  await page.getByRole('button', { name: 'KI-Verbindung testen', exact: true }).click();
-  await expect(page.getByTestId('ai-test-status')).toContainText('OK');
-  await expect(page.getByTestId('ai-test-status')).toContainText('direkt');
+  await expect(page.getByTestId('settings-local-ai-card')).toBeVisible();
+  await expect(page.getByTestId('ai-mode-select')).toBeVisible();
+  await expect(page.locator('#ai-apikey')).toHaveCount(0);
+  await expect(page.locator('#ai-custom-endpoint')).toHaveCount(0);
 });
 
 test('reader falls back cleanly when Chrome Built-in AI APIs are unavailable', async ({ page }) => {

@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSpeechEngine, type SpeechStep } from '../../hooks/useSpeechEngine';
-import { hasCloudAI } from '../../lib/ai/aiClient';
 import { classifyArticleType } from '../../lib/ai/localEditorialAI';
 import { findRelatedMediaForArticle, type RelatedMediaLink } from '../../lib/audio/relatedMedia';
 import { findRelatedStories } from '../../lib/search/relatedStories';
@@ -432,7 +431,7 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
               onOpenArticle={onOpenArticle} onSearchTopic={onSearchTopic} />
 
             <ReaderPerspectivesStrip currentArticle={article} perspectiveArticles={perspectiveArticles} sources={sources}
-              hasBYOKKey={hasCloudAI(aiConfig)} onOpenArticle={onOpenArticle} onOpenAISummary={onOpenSummary} />
+              hasBYOKKey={false} onOpenArticle={onOpenArticle} onOpenAISummary={onOpenSummary} />
 
             <ReaderRelatedMedia relatedMedia={relatedMedia} backgroundPlayback={backgroundPlayback}
               onPlayRelatedAudio={onPlayRelatedAudio} onOpenRelatedClip={onOpenRelatedClip}
@@ -453,7 +452,7 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
                         onClick={() => onOpenArticle(rel)}
                         className="flex min-h-[44px] w-full flex-col justify-center rounded-xl border border-[var(--line)] bg-[var(--panel-2)] px-3 py-2 text-left hover:border-[var(--accent)]/40"
                       >
-                        <span className="text-[11px] font-semibold text-[var(--muted)]">{rel.sourceName}</span>
+                        <span className="text-[11px] font-semibold text-[var(--ink-soft)]">{rel.sourceName}</span>
                         <span className="text-xs font-semibold text-[var(--ink)] leading-snug">{rel.title}</span>
                       </button>
                     </li>

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { AIProviderConfig, NewsArticle } from '../../types/news';
-import { hasCloudAI, summarizeMediaTranscript } from '../../lib/ai/aiClient';
+import { summarizeMediaTranscript } from '../../lib/ai/aiClient';
 import { localNoAiLabel } from '../../lib/ai/localFallback';
 import { useI18n } from '../../lib/i18n/i18n';
 import { loadTranscript } from '../../lib/audio/mediaTranscript';
@@ -10,7 +10,6 @@ export function TranscriptSummary({ article, config }: { article: NewsArticle; c
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [bullets, setBullets] = useState<string[]>([]);
-  const isLocal = !hasCloudAI(config) || config.provider === 'device';
 
   useEffect(() => {
     setLoading(false);
@@ -37,11 +36,11 @@ export function TranscriptSummary({ article, config }: { article: NewsArticle; c
     <button className="choice-pill" type="button" disabled={loading} onClick={() => void generate()}>
       {loading ? t('transcriptSummarizing') : t('transcriptSummarize')}
     </button>
-    <p className="text-sm">{isLocal ? localNoAiLabel(lang) : t('transcriptHint')}</p>
+    <p className="text-sm">{localNoAiLabel(lang)}</p>
     <div role="status" className="text-sm">
       {error && <p>{error}</p>}
       {bullets.length > 0 && <>
-        <p className="font-semibold">{isLocal ? localNoAiLabel(lang) : t('aiSummaryLabel')}</p>
+        <p className="font-semibold">{localNoAiLabel(lang)}</p>
         <ul className="list-disc ps-5">{bullets.map((bullet, index) => <li key={index}>{bullet}</li>)}</ul>
       </>}
     </div>

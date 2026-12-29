@@ -472,10 +472,9 @@ export function Onboarding({
                 </span>
               </div>
               <p className="text-xs leading-relaxed text-[var(--muted)]">{volumeCopy.aiDesc}</p>
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-3" role="group" aria-label={volumeCopy.aiTitle}>
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2" role="group" aria-label={volumeCopy.aiTitle}>
                 {([
                   ['auto-private', volumeCopy.aiAuto],
-                  ['best-quality', volumeCopy.aiBest],
                   ['off', volumeCopy.aiOff],
                 ] as const).map(([mode, label]) => {
                   const active = selectedAIMode === mode;

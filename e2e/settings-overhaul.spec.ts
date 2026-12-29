@@ -29,15 +29,12 @@ test('simplified settings groups cover every active option without protocol or m
   await expect(page.getByRole('button', { name: /Feed-Formate/ })).toHaveCount(0);
   await page.getByRole('button', { name: 'Zurück', exact: true }).click();
 
-  // 3. Audio & Sprache (Background playback, voice test + collapsed Cloud TTS without custom endpoint or Android Auto on Web)
+  // 3. Audio & Sprache (Background playback, local system voice test; no Cloud TTS drawer or custom endpoint)
   await page.getByRole('button', { name: 'Audio & Sprache', exact: true }).click();
   await expect(page.getByRole('switch', { name: /Hintergrundwiedergabe/ })).toBeVisible();
   await expect(page.locator('#tts-endpoint')).toHaveCount(0);
-  const audioAdvanced = page.getByTestId('audio-advanced-drawer');
-  await expect(audioAdvanced).toBeVisible();
-  await expect(audioAdvanced).not.toHaveAttribute('open', '');
-  await audioAdvanced.locator('summary').click();
-  await expect(audioAdvanced).toHaveAttribute('open', '');
+  await expect(page.getByTestId('audio-advanced-drawer')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Stimme testen' })).toBeVisible();
   await page.getByRole('button', { name: 'Zurück', exact: true }).click();
 
   // 4. Benachrichtigungen
@@ -54,11 +51,12 @@ test('simplified settings groups cover every active option without protocol or m
   await expect(page.getByLabel('Schrift im Artikel')).toBeVisible();
   await page.getByRole('button', { name: 'Zurück', exact: true }).click();
 
-  // 6. KI (optional) — normal settings contain no custom endpoint or persistent web key toggle
+  // 6. KI (optional) — strictly local-only AI settings with no cloud key or custom endpoint
   await page.getByRole('button', { name: 'KI (optional)', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Algorithmus zurücksetzen' })).toBeVisible();
-  await page.getByRole('button', { name: /KI-Anbieter verbinden/i }).click();
+  await expect(page.getByTestId('settings-local-ai-card')).toBeVisible();
   await expect(page.locator('#ai-endpoint')).toHaveCount(0);
+  await expect(page.locator('#ai-apikey')).toHaveCount(0);
   await page.getByRole('button', { name: 'Zurück', exact: true }).click();
 
   // 7. Daten & Datenschutz
@@ -72,14 +70,14 @@ test('simplified settings groups cover every active option without protocol or m
   await expect(page.getByTestId('about-app-version')).toBeVisible();
   await page.getByRole('button', { name: 'Zurück', exact: true }).click();
 
-  // 9. Hidden Developer Options drawer (collapsed by default, exposes custom endpoints, web key persistence, diagnostics)
+  // 9. Hidden Developer Options drawer (collapsed by default, exposes diagnostics; no removed AI/TTS endpoints)
   const devDrawer = page.getByTestId('settings-developer-drawer');
   await expect(devDrawer).toBeVisible();
   await expect(devDrawer).not.toHaveAttribute('open', '');
   await devDrawer.locator('summary').click();
   await expect(devDrawer).toHaveAttribute('open', '');
-  await expect(page.locator('#ai-endpoint')).toBeVisible();
-  await expect(page.locator('#tts-endpoint')).toBeVisible();
+  await expect(page.locator('#ai-endpoint')).toHaveCount(0);
+  await expect(page.locator('#tts-endpoint')).toHaveCount(0);
   await expect(page.getByRole('button', { name: /Feed-Formate/ })).toHaveCount(0);
 });
 
@@ -102,11 +100,11 @@ test('settings search finds German and English terms and auto-expands developer 
   await expect(page.getByRole('button', { name: 'Sicherung exportieren' })).toBeVisible();
   await page.getByRole('button', { name: 'Zurück', exact: true }).click();
 
-  // 3. Developer term ("Endpunkt") -> opens hidden Developer Options drawer automatically
+  // 3. Developer term ("Endpunkt") -> opens hidden Developer Options drawer automatically (no removed endpoint inputs)
   await searchInput.fill('Endpunkt');
   await results.getByRole('button', { name: /Entwickler-Optionen/ }).first().click();
   await expect(page.getByTestId('settings-developer-drawer')).toHaveAttribute('open', '');
-  await expect(page.locator('#ai-endpoint')).toBeVisible();
+  await expect(page.locator('#ai-endpoint')).toHaveCount(0);
 
   // 4. Switch to English UI in Inhalte & Sprache and test English search
   await page.getByRole('button', { name: /^Inhalte & Sprache/ }).click();

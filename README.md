@@ -24,7 +24,7 @@ Open-Source-Nachrichten-App für Web (PWA) und Android — lokal personalisiert,
 - **Eine Story, viele Quellen:** Dubletten-Clustering, Perspektivenvergleich und Story-Detailansicht (`#story-<id>`) zählen Verlage statt Feeds, markieren gleiche Agenturtexte, zeigen die sachlichste vorhandene Schlagzeile, Paywall-Hinweise mit freien Alternativen, belegte Quellen-Fakten und blinde Flecken.
 - **Erklärbares Ranking & Kontrolle:** „Warum sehe ich das?“ mit Reglern für Aktualität, Vielfalt und Interessen, sofortigem „Weniger davon“ sowie nachverfolgbaren Stories (`Story folgen`, Ablauf nach 14 Tagen Ruhe).
 - **Quellen, Medien & Offline:** 196 vorkonfigurierte Feeds in 6 Sprachen (`de`, `en`, `fr`, `es`, `it`, `pt`), 29 Starterpakete (inkl. aller 16 Bundesländer), 72 HTTPS-Radiosender, OPML-Import/-Export, Volltextsuche, Offline-Kopien, Share Target und Benachrichtigungsbudget (max. N/Tag, Ruhezeiten).
-- **Datenschutz by Design:** Alles liegt lokal auf dem Gerät (Schema v7, JSON-Profil-Backup ohne API-Schlüssel). Optionaler WLAN-Geräte-Abgleich per QR-Code ohne Cloud (Standard aus). Web-API-Schlüssel bleiben in `sessionStorage` oder passphrase-verschlüsselt im WebCrypto-Tresor; KI-/Vorlese-Anfragen gehen nur auf Knopfdruck an den gewählten Anbieter, im Web über zustandslose Proxys (`/api/ai/proxy`, `/api/tts/proxy`). Details: [`docs/legal/datenschutz.md`](docs/legal/datenschutz.md) (Version 1.1, Stand 2026-12-27).
+- **Datenschutz by Design:** Alles liegt lokal auf dem Gerät (Schema v8, JSON-Profil-Backup). Optionaler WLAN-Geräte-Abgleich per QR-Code ohne Cloud (Standard aus). Keine Cloud-KI, keine Cloud-TTS, keine API-Schlüssel und keine KI-/TTS-Proxys: Zusammenfassungen, Fragen und Vorlesen laufen ausschließlich lokal auf dem Gerät. Details: [`docs/legal/datenschutz.md`](docs/legal/datenschutz.md).
 
 ## Screenshots
 
@@ -74,18 +74,15 @@ OpenNews/
 └── docs/                       # Vertiefende Dokumentation & Audit-Abschluss
 ```
 
-## KI-Fähigkeitsmatrix (v0.7.0)
+## KI-Fähigkeitsmatrix (lokal-only)
 
-| Fähigkeit | Android (Nano verfügbar) | Android (ohne Nano) | Desktop Chrome/Edge (Built-in-KI) | Firefox/Safari |
+| Fähigkeit | Android (Nano / lokales Modell) | Android (ohne Modell) | Desktop Chrome/Edge (Built-in-KI) | Firefox/Safari |
 | --- | --- | --- | --- | --- |
-| Zusammenfassen | Gerät | extraktiv / Cloud* | Gerät (sprachabhängig) / extraktiv | extraktiv / Cloud* |
-| Frag die Story | Gerät | Cloud* | Gerät | Cloud* |
-| Begriff erklären | Gerät | Cloud* | Gerät | Cloud* |
-| Übersetzen | Cloud* | Cloud* | Gerät | Cloud* |
-| Mehr wie das | Gerät (Embeddings) | lokal (TF-IDF) | lokal (TF-IDF) | lokal (TF-IDF) |
+| Zusammenfassen | Gerät | extraktiv | Gerät (sprachabhängig) / extraktiv | extraktiv |
+| Frag die Story | Gerät | lokal (Belegsatz) | Gerät / lokal | lokal (Belegsatz) |
+| Begriff erklären | Gerät | lokal | Gerät / lokal | lokal |
+| Mehr wie das | lokal (TF-IDF) | lokal (TF-IDF) | lokal (TF-IDF) | lokal (TF-IDF) |
 | Vorlesen | System | System | System | System |
-
-\* nur mit eigenem Schlüssel oder eigenem Endpunkt und ausdrücklicher Zustimmung.
 
 ## Plattform-Status (`0.7.0`)
 
@@ -107,11 +104,11 @@ node scripts/verify-android-artifact.mjs --file build/android-release/OpenNews-1
 
 ## Tests & Qualitätssicherung
 
-- **Web-Unit-Tests:** 636 Tests in 106 Dateien (`npm test`, inkl. Coverage in CI)
-- **Web-Komponenten-Tests:** 103 Tests in 32 Dateien (`npm run test:components`, Vitest + Testing Library)
-- **Android-JUnit-Tests:** 32 Tests in `OpenNewsAndroidUnitTests.java` (in CI via `android-test-apk.yml`)
+- **Web-Unit-Tests:** 596 Tests in 102 Dateien (`npm test`, inkl. Coverage in CI)
+- **Web-Komponenten-Tests:** 100 Tests in 30 Dateien (`npm run test:components`, Vitest + Testing Library)
+- **Android-JUnit-Tests:** 30 Tests in `OpenNewsAndroidUnitTests.java` (in CI via `android-test-apk.yml`)
 - **Playwright E2E:** 58 Browsertests in 14 Dateien (`npm run test:e2e`, inkl. WCAG 2.2 AA & Audit-Suite)
-- **Budgets & Sicherheit:** Initial JS `180,2 KiB` gzip (Limit `210 KiB`), `Reader Open` `872 ms`, Biome 0 Fehler/0 Warnungen, `npm run lint:unused`, `npm audit --omit=dev`, gepinnte GitHub Actions, `docs:check` & `reuse:check`
+- **Budgets & Sicherheit:** Initial JS `177,1 KiB` gzip (Limit `210 KiB`), Biome 0 Fehler/0 Warnungen, `npm run lint:unused`, `npm audit --omit=dev`, gepinnte GitHub Actions, `docs:check` & `reuse:check`
 
 ## Dokumentation
 
@@ -121,9 +118,9 @@ node scripts/verify-android-artifact.mjs --file build/android-release/OpenNews-1
 | [docs/funktionen.md](docs/funktionen.md) | Funktionsreferenz, Server-API, Env-Variablen & Speicher-Schlüssel |
 | [PRODUCT.md](PRODUCT.md) | Kernfunktionen (`v0.5.0`) vs. optionale Zusatzmodule |
 | [CHANGELOG.md](CHANGELOG.md) | Versionshistorie |
-| [docs/audit/PLAN.md](docs/audit/PLAN.md) | Audit-Abschlussnotiz (Phasen 0–6) |
-| [docs/audit/BASELINE.md](docs/audit/BASELINE.md) | Gemessene Werte vorher (`0.4.1`) vs. nachher (`0.5.0`) |
-| [docs/audit/OFFEN.md](docs/audit/OFFEN.md) | Offene menschliche/externe Checkliste (Play Store, Recht, Hardware) |
+| [docs/agent/BASELINE.md](docs/agent/BASELINE.md) | Gemessene Basiswerte (`0.7.0` → `0.8.0`) |
+| [docs/agent/TESTMATRIX.md](docs/agent/TESTMATRIX.md) | Vollständige Testmatrix (Web, Android, Live) |
+| [docs/agent/DECISIONS.md](docs/agent/DECISIONS.md) | Architekturentscheidungen (inkl. D-007 bis D-010) |
 | [docs/legal/datenschutz.md](docs/legal/datenschutz.md) | Datenschutzerklärung (Version 1.1, Web & Android) |
 | [docs/operations/api-limits.md](docs/operations/api-limits.md) | API-Rate-Limits, Fehlerklassen & Cloudflare-Bindings |
 | [docs/features/radio-catalog.md](docs/features/radio-catalog.md) | Radio-Katalog & Android-Auto-Sync |

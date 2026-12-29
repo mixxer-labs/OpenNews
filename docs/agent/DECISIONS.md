@@ -13,3 +13,9 @@
 ## D-009: Basislinien-E2E-Befund (`desktop 1440×900` color-contrast)
 - **Kontext:** Im parallelen Basislinienlauf (`npm run test:e2e` neben `android:sync`) scheiterten 2 Tests wegen `ENOENT dist/index.html` (Race) und 1 Test wegen echter `color-contrast`-Verstöße (`text-[var(--muted)]` in `bg-[var(--panel-2)]` auf Desktop 1440×900).
 - **Entscheidung:** `android:sync` und `test:e2e` werden künftig nie parallel ausgeführt. Die 4 Kontrast-Verstöße werden in Phase 4 (bzw. direkt mit den UI-Änderungen) behoben.
+
+## D-010: Randfunktionen-Bewertung (Spur B) – Clips-Theater entfernt, Radio & Android Auto behalten
+- **Kontext:** Laut Plan sollten Randfunktionen (z. B. Radio, Video) nach Nutzen, Codegröße und Wartungsrisiko bewertet werden.
+- **Ergebnis:**
+  - **Clips-Theater (`ClipsFeed.tsx` 381 Z., `ClipsSlide.tsx` 319 Z., `useClipsModalLifecycle.ts` 89 Z., `clips-heart-pop`):** Entfernt. Vertikale Endlos-Swipe-Reels widersprechen dem ruhigen Produktziel („In 5 Minuten verlässlich informiert, dann fertig“) und erzeugen Touch-/Focus-/Modal-Komplexität. Normale Video-Karten in Feeds bleiben erhalten.
+  - **Radio & Android Auto (`radioCatalog.ts` 72 Sender, `RadioHub.tsx`, `AutoAudioCatalog.java`):** Behalten. Vollständig lazy (`0 KiB` im Initial-JS), hoher Nutzwert als Audio-Begleiter für Nachrichten-Hörer, bereits stabil und mit Android Auto synchronisiert.

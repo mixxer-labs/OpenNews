@@ -62,15 +62,14 @@ describe('v0.6.0 grounded AI UI features', () => {
     expect(whatsNew.textContent).toContain('Neues Update aus Berlin');
   });
 
-  it('supports grounded term explanation and inline consent prompt in ReaderSummaryDialog', () => {
+  it('explains terms extractively on-device (hit + miss)', () => {
     const article = baseArticle(
-      'art-1',
+      'art-term',
       'Tagesschau',
-      'Merit-Order erklärt',
+      'Energiepreise',
       '2026-12-27T10:00:00Z',
       'Der Strompreis folgt der Merit-Order, bei der das teuerste Kraftwerk den Marktpreis setzt.',
     );
-    const onRunBYOK = vi.fn();
     render(
       <I18nProvider lang="de">
         <ReaderSummaryDialog
@@ -78,12 +77,12 @@ describe('v0.6.0 grounded AI UI features', () => {
           article={article}
           originalParagraphs={article.paragraphs}
           perspectiveArticles={[article]}
-          aiConfig={{ ...DEFAULT_AI_CONFIG, provider: 'google', apiKey: 'test-key' }}
+          aiConfig={{ ...DEFAULT_AI_CONFIG, provider: 'device' }}
           aiLoading={false}
           aiResult={null}
-          aiError="ai_consent_required"
-          hasBYOKKey={true}
-          deviceSummary={false}
+          aiError={null}
+          hasBYOKKey={false}
+          deviceSummary={true}
           style="highlights"
           showSummary={true}
           priorCoverage={[]}
@@ -93,7 +92,7 @@ describe('v0.6.0 grounded AI UI features', () => {
           loadingFullText={false}
           copy={getReaderCopy('de')}
           onChangeStyle={vi.fn()}
-          onRunBYOK={onRunBYOK}
+          onRunBYOK={vi.fn()}
           onOpenAISettings={vi.fn()}
           onLoadContext={vi.fn()}
           onOpenArticle={vi.fn()}
@@ -102,12 +101,6 @@ describe('v0.6.0 grounded AI UI features', () => {
       </I18nProvider>,
     );
 
-    // Inline consent prompt is visible with word estimate and triggers allow + re-run
-    expect(screen.getByTestId('inline-consent-prompt')).toBeInTheDocument();
-    fireEvent.click(screen.getByTestId('inline-consent-allow'));
-    expect(onRunBYOK).toHaveBeenCalledTimes(1);
-
-    // Explain term hit + miss
     const input = screen.getByTestId('explain-term-input');
     fireEvent.change(input, { target: { value: 'Merit-Order' } });
     fireEvent.click(screen.getByTestId('explain-term-submit'));
@@ -134,7 +127,7 @@ describe('v0.6.0 grounded AI UI features', () => {
           article={article}
           originalParagraphs={article.paragraphs}
           perspectiveArticles={[article]}
-          aiConfig={{ ...DEFAULT_AI_CONFIG, provider: 'device', apiKey: '' }}
+          aiConfig={{ ...DEFAULT_AI_CONFIG, provider: 'device' }}
           aiLoading={false}
           aiResult={null}
           aiError={null}

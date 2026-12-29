@@ -51,7 +51,7 @@ function baseState(): SyncStateInput {
     notifications: { enabled: false, breakingOnly: false, topics: [] },
     briefing: { enabled: false, time: '07:30' },
     androidAuto: { mode: 'all_audio', autoplayQueue: true, showLiveRadio: true, directFeedRefresh: true, wifiPrebuffer: true },
-    ai: { provider: 'google', model: 'gemini-flash-latest', autoSummarize: true },
+    ai: { provider: 'device', model: 'local', autoSummarize: true },
     tts: {
       provider: 'system', model: 'system', voice: 'default',
       scenarios: { article: {}, briefing: {}, focus: {} },
@@ -520,7 +520,7 @@ describe('device sync without cloud', () => {
       updatedAt: 1,
       deviceId: 'dev-a',
     };
-    (withSecret.sections.ai.value as Record<string, unknown>).apiKey = 'sk-secret';
+    (withSecret.sections.ai.value as unknown as Record<string, unknown>).apiKey = 'sk-secret';
     const stripped = stripSyncSecrets(withSecret);
     assert.equal(JSON.stringify(stripped).includes('sk-secret'), false);
     assert.equal(JSON.stringify(stripped).includes('apiKey'), false);

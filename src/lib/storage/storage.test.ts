@@ -90,22 +90,25 @@ describe('storage, migrations, and backups', () => {
     assert.equal(result.quotaExceeded, true);
   });
 
-  it('runs v1 -> v2 storage migrations for AI aliases and plaintext web secrets', () => {
+  it('runs storage migrations through v8 and purges retired cloud providers and keys', () => {
     const { storage: local } = createQuotaStorage(0);
     const { storage: session } = createQuotaStorage(0);
     local.setItem('opennews_ai_config', JSON.stringify({
       provider: 'google',
       model: 'gemini-2.5-flash',
       apiKey: 'AIzaSyOldPlainKey',
+      customEndpoint: 'https://example.org/v1/chat/completions',
     }));
 
     const version = runStorageMigrations(local, session, { isNative: false });
     assert.equal(version, STORAGE_SCHEMA_VERSION);
     assert.equal(local.getItem(STORAGE_SCHEMA_KEY), String(STORAGE_SCHEMA_VERSION));
-    assert.equal(session.getItem('opennews_web_secret_ai_api_key'), 'AIzaSyOldPlainKey');
-    const migrated = JSON.parse(local.getItem('opennews_ai_config') || '{}') as { model: string; apiKey: string };
-    assert.equal(migrated.model, 'gemini-flash-latest');
-    assert.equal(migrated.apiKey, '');
+    assert.equal(session.getItem('opennews_web_secret_ai_api_key'), null);
+    const migrated = JSON.parse(local.getItem('opennews_ai_config') || '{}') as Record<string, unknown>;
+    assert.equal(migrated.provider, 'device');
+    assert.equal(migrated.model, 'local');
+    assert.equal('apiKey' in migrated, false);
+    assert.equal('customEndpoint' in migrated, false);
   });
 
   it('preserves v1 backup compatibility and enforces 5 MB import limit', () => {
@@ -308,7 +311,7 @@ describe('storage, migrations, and backups', () => {
         briefing: { enabled: true, time: '06:45' },
         androidAuto: { mode: 'subscribed_only', autoplayQueue: false, showLiveRadio: true, directFeedRefresh: false, wifiPrebuffer: false },
         radioPlayCounts: { dlf: 12 },
-        aiSettings: { provider: 'openai', model: 'gpt-6-luna', autoSummarize: false, summaryStyle: 'plain' },
+        aiSettings: { provider: 'device', model: 'local', autoSummarize: false, summaryStyle: 'plain' },
         ttsSettings: {
           provider: 'system', model: 'system', voice: 'Anna',
           scenarios: { article: { model: 'system', voice: 'Anna', speed: 1.1 }, briefing: { model: 'system', voice: 'default', speed: 1 }, focus: { model: 'system', voice: 'default', speed: 0.9 } },
@@ -344,8 +347,8 @@ describe('storage, migrations, and backups', () => {
     assert.deepEqual(parsed.briefing, { enabled: true, time: '06:45' });
     assert.equal(parsed.androidAuto?.mode, 'subscribed_only');
     assert.equal(parsed.radioPlayCounts.dlf, 12);
-    assert.equal(parsed.aiSettings?.provider, 'openai');
-    assert.equal(parsed.aiSettings?.model, 'gpt-6-luna');
+    assert.equal(parsed.aiSettings?.provider, 'device');
+    assert.equal(parsed.aiSettings?.model, 'local');
     assert.deepEqual(parsed.followedStories, [{
       storyId: 'story-b-1',
       title: 'Gefolgte Backup-Story',
@@ -355,7 +358,8 @@ describe('storage, migrations, and backups', () => {
       alertEnabled: true,
     }]);
     assert.equal('apiKey' in (parsed.aiSettings ?? {}), false);
-    assert.equal(parsed.ttsSettings?.voice, 'Anna');
+    assert.equal(parsed.ttsSettings?.provider, 'system');
+    assert.equal(parsed.ttsSettings?.voice, 'default');
     assert.equal(parsed.readArticles[0]?.title, 'Verlauf');
     // Abbestellte eigene Quelle bleibt erhalten und abbestellt
     assert.equal(parsed.sources.length, 1);
@@ -501,16 +505,18 @@ describe('storage, migrations, and backups', () => {
     assert.equal(localPersist.getItem('opennews_persist_web_keys'), null);
     assert.equal(localPersist.getItem('opennews_web_secret_ai_api_key'), null);
     assert.equal(localPersist.getItem('opennews_web_secret_tts_api_key'), null);
-    assert.equal(JSON.parse(localPersist.getItem('opennews_ai_config') || '{}').apiKey, '');
-    assert.equal(sessionPersist.getItem('opennews_web_secret_ai_api_key'), 'sk-persist');
-    assert.equal(sessionPersist.getItem('opennews_web_secret_tts_api_key'), 'sk-tts-plain');
+    assert.equal(JSON.parse(localPersist.getItem('opennews_ai_config') || '{}').provider, 'device');
+    assert.equal('apiKey' in JSON.parse(localPersist.getItem('opennews_ai_config') || '{}'), false);
+    assert.equal(sessionPersist.getItem('opennews_web_secret_ai_api_key'), null);
+    assert.equal(sessionPersist.getItem('opennews_web_secret_tts_api_key'), null);
 
-    // isNative = true skips moving web secrets out of localStorage
+    // isNative = true also purges retired cloud configs in v8
     const { storage: localNative } = createQuotaStorage(0);
     localNative.setItem('opennews_ai_config', JSON.stringify({ provider: 'google', model: 'gemini-flash-latest', apiKey: 'AIza-native' }));
     runStorageMigrations(localNative, null, { isNative: true });
     assert.equal(localNative.getItem('opennews_web_secret_ai_api_key'), null);
-    assert.equal(JSON.parse(localNative.getItem('opennews_ai_config') || '{}').apiKey, 'AIza-native');
+    assert.equal(JSON.parse(localNative.getItem('opennews_ai_config') || '{}').provider, 'device');
+    assert.equal('apiKey' in JSON.parse(localNative.getItem('opennews_ai_config') || '{}'), false);
   });
 
   it('migrates legacy v2 user preferences to v5, derives compactMode, unifies theme/textScale, upgrades retention to 14d, and strips dead settings', () => {

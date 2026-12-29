@@ -98,8 +98,8 @@ export function applyAudioSpeedSetting(speed?: number): void {
 
 export function buildSyncStateInput(state: AppStateSnapshotValues): SyncStateInput {
   const bookmarked = new Set(state.profile.bookmarkedIds);
-  const { apiKey: _aiKey, ...ai } = state.aiConfig;
-  const { apiKey: _ttsKey, ...tts } = state.ttsConfig;
+  const ai = state.aiConfig;
+  const tts = state.ttsConfig;
   return {
     preferences: state.preferences,
     reader: { fontFamily: state.fontFamily, newspaperMode: state.newspaperMode },
@@ -130,8 +130,8 @@ export function buildSyncStateInput(state: AppStateSnapshotValues): SyncStateInp
 }
 
 export function buildBackupExtras(state: AppStateSnapshotValues, audioSpeed?: number): DeviceBackupExtras {
-  const { apiKey: _exportAiKey, ...aiSettings } = state.aiConfig;
-  const { apiKey: _exportTtsKey, ...ttsSettings } = state.ttsConfig;
+  const aiSettings = state.aiConfig;
+  const ttsSettings = state.ttsConfig;
   return {
     highlights: state.highlights,
     readingQueueIds: state.readingQueueIds,
@@ -175,7 +175,7 @@ export function applyRestoredSettings(
     audioSpeed?: number;
   },
 ): void {
-  const { state, setters } = controller;
+  const { setters } = controller;
   if (sections.reader) {
     setters.setFontFamily(sections.reader.fontFamily);
     setters.setNewspaperMode(sections.reader.newspaperMode);
@@ -194,11 +194,11 @@ export function applyRestoredSettings(
 
   if (sections.ai) {
     if (setters.applySyncedAIConfig) setters.applySyncedAIConfig(sections.ai);
-    else if (setters.updateAIConfig) setters.updateAIConfig({ ...sections.ai, apiKey: state.aiConfig.apiKey });
+    else if (setters.updateAIConfig) setters.updateAIConfig({ ...sections.ai, provider: 'device' });
   }
   if (sections.tts) {
     if (setters.applySyncedTTSConfig) setters.applySyncedTTSConfig(sections.tts);
-    else if (setters.updateTTSConfig) setters.updateTTSConfig({ ...sections.tts, apiKey: state.ttsConfig.apiKey });
+    else if (setters.updateTTSConfig) setters.updateTTSConfig({ ...sections.tts, provider: 'system' });
   }
 }
 

@@ -14,7 +14,6 @@ import {
 import type { NewsArticle } from '../../types/news';
 import { ArticleImage } from '../home/ArticleImage';
 import { ViewStatus } from '../shell/ViewStatus';
-import { SourceIcon } from '../sources/SourceIcon';
 import { MediaStarterPackGrid } from './MediaDiscoverySection';
 
 type MediaCopy = ReturnType<typeof getMediaCopy>;
@@ -151,69 +150,6 @@ export function MediaContinueListeningShelf({
             </li>
           );
         })}
-      </ul>
-    </section>
-  );
-}
-
-export function MediaShortsShelf({
-  items,
-  onOpenClipTheater,
-}: {
-  items: readonly MediaEntry[];
-  onOpenClipTheater: (url?: string) => void;
-}) {
-  const { t } = useI18n();
-  return (
-    <section aria-labelledby="clips-shelf-heading" className="screen-entry space-y-3">
-      <div className="flex items-center justify-between gap-3">
-        <h2 id="clips-shelf-heading" className="text-xl font-bold tracking-tight text-[var(--ink)]">
-          {t('mediaShortClips')}
-        </h2>
-        <button
-          type="button"
-          className="choice-pill inline-flex items-center gap-1"
-          onClick={() => onOpenClipTheater(undefined)}
-        >
-          {t('mediaAllClips')}
-          <ChevronRight size={16} aria-hidden="true" />
-        </button>
-      </div>
-
-      <ul className="media-shorts-shelf -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:px-0">
-        {items.slice(0, 12).map(({ article, media }) => (
-          <li key={media.url} className="w-[9.75rem] shrink-0 snap-start sm:w-[11.25rem]">
-            <button
-              type="button"
-              aria-label={article.title}
-              onClick={() => onOpenClipTheater(media.url)}
-              className="media-short-card group relative block aspect-[9/16] w-full overflow-hidden rounded-[var(--card-radius)] bg-slate-900 text-left text-white shadow-sm"
-            >
-              <ArticleImage
-                src={article.imageUrl}
-                alt=""
-                sourceShortCode={article.sourceShortCode}
-                sourceColor={article.sourceColor}
-                className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
-              />
-              <span aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/90 via-black/25 to-black/15" />
-              <span className="absolute top-2.5 right-2.5 grid h-8 w-8 place-items-center rounded-full bg-black/55 backdrop-blur-sm transition-transform group-hover:scale-110">
-                <Play size={14} fill="currentColor" className="translate-x-0.5" aria-hidden="true" />
-              </span>
-              <div className="absolute inset-x-0 bottom-0 space-y-1 p-3">
-                <div className="flex items-center gap-1.5">
-                  <SourceIcon
-                    source={{ id: article.sourceId, shortCode: article.sourceShortCode, accentColor: article.sourceColor }}
-                    size="h-5 w-5"
-                    rounded="rounded-full"
-                  />
-                  <span className="truncate text-[11px] font-semibold text-white/90">{article.sourceName}</span>
-                </div>
-                <p className="line-clamp-2 text-xs font-bold leading-snug text-white">{article.title}</p>
-              </div>
-            </button>
-          </li>
-        ))}
       </ul>
     </section>
   );

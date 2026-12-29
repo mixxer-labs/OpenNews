@@ -1,57 +1,25 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ChevronDown, Eye, EyeOff, KeyRound, Volume2 } from 'lucide-react';
-import type { AIProviderConfig, TTSProviderConfig, TTSProviderId, TTSScenarioId } from '../../types/news';
+import { Volume2 } from 'lucide-react';
 import { claimAudioChannel, releaseAudioChannel } from '../../lib/audio/audioCoordinator';
-import {
-  buildProviderDefaults,
-  getTTSProviderMeta,
-  getTTSSampleText,
-  normalizeTTSConfig,
-  resolveEffectiveTTSApiKey,
-  synthesizeSpeechBlob,
-  TTS_PROVIDERS,
-} from '../../lib/audio/ttsClient';
+import { getTTSSampleText } from '../../lib/audio/ttsClient';
 import { useI18n } from '../../lib/i18n/i18n';
 import { getSettingsCopy } from '../../lib/i18n/settingsCopy';
+import type { AIProviderConfig, TTSProviderConfig } from '../../types/news';
 
 interface SettingsTTSSectionProps {
-  ttsConfig: TTSProviderConfig;
-  aiConfig: AIProviderConfig;
+  ttsConfig?: TTSProviderConfig;
+  aiConfig?: AIProviderConfig;
   defaultExpandAdvanced?: boolean;
-  onUpdateTTSConfig: (config: TTSProviderConfig) => void;
+  onUpdateTTSConfig?: (config: TTSProviderConfig) => void;
 }
 
-export const SettingsTTSSection: React.FC<SettingsTTSSectionProps> = ({
-  ttsConfig,
-  aiConfig,
-  defaultExpandAdvanced = false,
-  onUpdateTTSConfig,
-}) => {
+export const SettingsTTSSection: React.FC<SettingsTTSSectionProps> = () => {
   const { lang, locale, t } = useI18n();
-  const normalizedTTS = normalizeTTSConfig(ttsConfig);
-  const activeTTSMeta = getTTSProviderMeta(normalizedTTS.provider);
-  const [ttsScenario, setTtsScenario] = useState<TTSScenarioId>('article');
-  const [showTTSKey, setShowTTSKey] = useState(false);
   const [testingTTS, setTestingTTS] = useState(false);
   const [ttsTestStatus, setTtsTestStatus] = useState<{ ok: boolean; message: string } | null>(null);
-  const previewAudioRef = useRef<HTMLAudioElement | null>(null);
-  const previewUrlRef = useRef<string | null>(null);
   const claimTokenRef = useRef<number | undefined>(undefined);
-  const testRunRef = useRef(0);
 
   const stopPreview = useCallback(() => {
-    testRunRef.current += 1;
-    if (previewAudioRef.current) {
-      previewAudioRef.current.onended = null;
-      previewAudioRef.current.onerror = null;
-      previewAudioRef.current.pause();
-      previewAudioRef.current.src = '';
-      previewAudioRef.current = null;
-    }
-    if (previewUrlRef.current) {
-      URL.revokeObjectURL(previewUrlRef.current);
-      previewUrlRef.current = null;
-    }
     if ('speechSynthesis' in window) {
       window.speechSynthesis.cancel();
     }
@@ -60,95 +28,37 @@ export const SettingsTTSSection: React.FC<SettingsTTSSectionProps> = ({
 
   useEffect(() => () => stopPreview(), [stopPreview]);
 
-  const handleTTSProviderChange = (providerId: TTSProviderId) => {
-    const defaults = buildProviderDefaults(providerId);
-    onUpdateTTSConfig({
-      ...normalizedTTS,
-      provider: providerId,
-      apiKey: '',
-      model: defaults.model,
-      voice: defaults.voice,
-      scenarios: defaults.scenarios,
-    });
-    setTtsTestStatus(null);
-  };
-
-  const handleUpdateScenario = (updates: { model?: string; voice?: string; speed?: number }) => {
-    const nextScenarios = {
-      ...normalizedTTS.scenarios,
-      [ttsScenario]: {
-        ...normalizedTTS.scenarios[ttsScenario],
-        ...updates,
-      },
-    };
-    onUpdateTTSConfig({
-      ...normalizedTTS,
-      ...(ttsScenario === 'article' && updates.model ? { model: updates.model } : {}),
-      ...(ttsScenario === 'article' && updates.voice ? { voice: updates.voice } : {}),
-      scenarios: nextScenarios,
-    });
-    setTtsTestStatus(null);
-  };
-
-  const handleTestTTS = async () => {
+  const handleTestTTS = () => {
     const copy = getSettingsCopy(lang);
     stopPreview();
-    const runId = testRunRef.current;
     claimTokenRef.current = claimAudioChannel('tts-preview', stopPreview);
     setTestingTTS(true);
     setTtsTestStatus(null);
-    const sample = getTTSSampleText(lang, ttsScenario);
+    const sample = getTTSSampleText(lang, 'article');
     try {
-      if (normalizedTTS.provider === 'system') {
-        if (!('speechSynthesis' in window)) {
-          releaseAudioChannel('tts-preview', claimTokenRef.current);
-          setTtsTestStatus({ ok: false, message: copy.ttsSystemUnsupported });
-          return;
-        }
-        window.speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(sample);
-        u.lang = locale;
-        u.rate = normalizedTTS.scenarios[ttsScenario]?.speed ?? 1;
-        u.onend = () => releaseAudioChannel('tts-preview', claimTokenRef.current);
-        u.onerror = () => releaseAudioChannel('tts-preview', claimTokenRef.current);
-        window.speechSynthesis.speak(u);
-        setTtsTestStatus({ ok: true, message: copy.ttsSystemPlaying });
+      if (!('speechSynthesis' in window)) {
+        releaseAudioChannel('tts-preview', claimTokenRef.current);
+        setTtsTestStatus({ ok: false, message: copy.ttsSystemUnsupported });
         return;
       }
-      const blob = await synthesizeSpeechBlob(sample, ttsScenario, normalizedTTS, aiConfig, lang);
-      if (runId !== testRunRef.current) return;
-      const url = URL.createObjectURL(blob);
-      previewUrlRef.current = url;
-      const audio = new Audio(url);
-      previewAudioRef.current = audio;
-      const cleanup = () => {
-        if (previewAudioRef.current === audio) previewAudioRef.current = null;
-        if (previewUrlRef.current === url) {
-          URL.revokeObjectURL(url);
-          previewUrlRef.current = null;
-        }
-        releaseAudioChannel('tts-preview', claimTokenRef.current);
-      };
-      audio.onended = cleanup;
-      audio.onerror = cleanup;
-      await audio.play();
-      setTtsTestStatus({ ok: true, message: copy.ttsProviderPlaying(activeTTSMeta.name) });
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(sample);
+      u.lang = locale;
+      u.rate = 1;
+      u.onend = () => releaseAudioChannel('tts-preview', claimTokenRef.current);
+      u.onerror = () => releaseAudioChannel('tts-preview', claimTokenRef.current);
+      window.speechSynthesis.speak(u);
+      setTtsTestStatus({ ok: true, message: copy.ttsSystemPlaying });
     } catch (err) {
-      if (runId === testRunRef.current) {
-        releaseAudioChannel('tts-preview', claimTokenRef.current);
-        setTtsTestStatus({
-          ok: false,
-          message: err instanceof Error ? err.message : copy.ttsTestFailed,
-        });
-      }
+      releaseAudioChannel('tts-preview', claimTokenRef.current);
+      setTtsTestStatus({
+        ok: false,
+        message: err instanceof Error ? err.message : copy.ttsTestFailed,
+      });
     } finally {
-      if (runId === testRunRef.current) {
-        setTestingTTS(false);
-      }
+      setTestingTTS(false);
     }
   };
-
-  const expandCloudDrawer = defaultExpandAdvanced || normalizedTTS.provider !== 'system';
 
   return (
     <div className="liquid-glass rounded-[26px] p-5 space-y-4">
@@ -165,7 +75,7 @@ export const SettingsTTSSection: React.FC<SettingsTTSSectionProps> = ({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <button
           type="button"
-          onClick={() => void handleTestTTS()}
+          onClick={handleTestTTS}
           disabled={testingTTS}
           className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[var(--accent)] px-5 text-xs font-semibold text-[var(--accent-ink)] transition hover:opacity-90 active:scale-95 disabled:opacity-60"
         >
@@ -179,142 +89,9 @@ export const SettingsTTSSection: React.FC<SettingsTTSSectionProps> = ({
         )}
       </div>
 
-      <details
-        data-testid="audio-advanced-drawer"
-        open={expandCloudDrawer || undefined}
-        className="group rounded-2xl border border-[var(--line)] bg-[var(--panel-2)] px-4 py-2"
-      >
-        <summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-between gap-2 text-xs font-bold text-[var(--ink)]">
-          <span>{t('settingsAdvancedAudioTitle')}</span>
-          <ChevronDown className="h-4 w-4 text-[var(--muted)] transition-transform group-open:rotate-180" aria-hidden="true" />
-        </summary>
-
-        <div className="space-y-4 pb-3 pt-2">
-          <div>
-            <label htmlFor="tts-provider" className="mb-1.5 block text-xs font-semibold text-[var(--muted)]">
-              {t('ttsProviderLabel')}
-            </label>
-            <select
-              id="tts-provider"
-              value={normalizedTTS.provider}
-              onChange={e => handleTTSProviderChange(e.target.value as TTSProviderId)}
-              className="w-full min-h-[44px] rounded-2xl border border-[var(--line)] bg-[var(--panel)] px-3.5 text-sm font-medium text-[var(--ink)]"
-            >
-              {TTS_PROVIDERS.map(p => (
-                <option key={p.id} value={p.id}>{p.name}</option>
-              ))}
-            </select>
-            <p className="mt-1 text-xs text-[var(--muted)]">
-              {activeTTSMeta.freeTierHint}
-            </p>
-          </div>
-
-          {normalizedTTS.provider !== 'system' && (
-            <>
-              <div className="space-y-3 rounded-2xl border border-[var(--line)] bg-[var(--panel)] p-3.5">
-                <div
-                  role="group"
-                  aria-label={t('ttsTitle')}
-                  className="segmented-control sliding-tabs"
-                  style={{
-                    '--tab-count': 3,
-                    '--tab-index': (['article', 'briefing', 'focus'] as const).indexOf(ttsScenario),
-                  } as React.CSSProperties}
-                >
-                  <span className="tab-track" aria-hidden="true"><span className="tab-selection" /></span>
-                  {([
-                    { id: 'article', label: t('ttsScenarioArticle') },
-                    { id: 'briefing', label: t('ttsScenarioBriefing') },
-                    { id: 'focus', label: t('ttsScenarioFocus') },
-                  ] as const).map(item => (
-                    <button
-                      key={item.id}
-                      type="button"
-                      aria-pressed={ttsScenario === item.id}
-                      onClick={() => setTtsScenario(item.id)}
-                      className="choice-pill whitespace-nowrap text-xs"
-                    >
-                      {item.label}
-                    </button>
-                  ))}
-                </div>
-
-                <div className="space-y-2">
-                  <label htmlFor="tts-scenario-model" className="block text-xs font-semibold text-[var(--muted)]">
-                    {t('ttsModelLabel')}
-                  </label>
-                  <select
-                    id="tts-scenario-model"
-                    value={normalizedTTS.scenarios[ttsScenario]?.model || normalizedTTS.model}
-                    onChange={e => handleUpdateScenario({ model: e.target.value })}
-                    className="w-full min-h-[44px] rounded-2xl border border-[var(--line)] bg-[var(--panel)] px-3.5 text-sm text-[var(--ink)]"
-                  >
-                    {activeTTSMeta.models.map(m => (
-                      <option key={m.id} value={m.id}>{m.label}</option>
-                    ))}
-                  </select>
-                </div>
-
-                <div className="space-y-2">
-                  <span className="block text-xs font-semibold text-[var(--muted)]">{t('ttsVoiceLabel')}</span>
-                  <div className="flex flex-wrap gap-2">
-                    {activeTTSMeta.voices.map(voice => {
-                      const activeVoice = (normalizedTTS.scenarios[ttsScenario]?.voice || normalizedTTS.voice) === voice.id;
-                      return (
-                        <button
-                          key={voice.id}
-                          type="button"
-                          aria-pressed={activeVoice}
-                          className="choice-pill min-h-[44px] text-xs"
-                          onClick={() => handleUpdateScenario({ voice: voice.id })}
-                        >
-                          {voice.label} · <span className="opacity-70">{voice.tone}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              </div>
-
-              <div>
-                <label htmlFor="tts-apikey" className="mb-1.5 block text-xs font-semibold text-[var(--muted)]">
-                  {t('ttsApiKeyLabel')}
-                </label>
-                <div className="relative flex items-center">
-                  <KeyRound className="pointer-events-none absolute left-3.5 z-10 h-4 w-4 text-[var(--muted)]" aria-hidden="true" />
-                  <input
-                    id="tts-apikey"
-                    type={showTTSKey ? 'text' : 'password'}
-                    value={normalizedTTS.apiKey}
-                    onChange={e => onUpdateTTSConfig({ ...normalizedTTS, apiKey: e.target.value })}
-                    placeholder={activeTTSMeta.keyPlaceholder}
-                    className="w-full min-h-[44px] rounded-2xl border border-[var(--line)] bg-[var(--panel)] pl-10 pr-12 text-sm text-[var(--ink)]"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowTTSKey(s => !s)}
-                    aria-label={showTTSKey ? t('aiHideKey') : t('aiShowKey')}
-                    className="absolute right-0.5 flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl text-[var(--muted)] hover:text-[var(--ink)]"
-                  >
-                    {showTTSKey ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}
-                  </button>
-                </div>
-                {(normalizedTTS.provider === 'google' || normalizedTTS.provider === 'openai') && (
-                  <p className="mt-1 text-xs text-[var(--muted)]">
-                    {t('ttsUseMainKeyHint')}
-                    {!normalizedTTS.apiKey.trim() && resolveEffectiveTTSApiKey(normalizedTTS, aiConfig)
-                      ? ' ✓'
-                      : ''}
-                  </p>
-                )}
-              </div>
-            </>
-          )}
-        </div>
-        <p className="text-xs leading-relaxed text-[var(--muted)] border-t border-[var(--line)] pt-3">
-          {t('ttsPrivacyNote')}
-        </p>
-      </details>
+      <p className="text-xs leading-relaxed text-[var(--muted)] border-t border-[var(--line)] pt-3">
+        {t('ttsPrivacyNote')}
+      </p>
     </div>
   );
 };

@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { claimAudioChannel } from '../../lib/audio/audioCoordinator';
 import type { ActiveAudioTrack } from '../../lib/audio/audioTypes';
 import {
   buildRadioAudioTrack,
@@ -19,7 +18,6 @@ import type { AudioPositionEntry } from '../../lib/reader/readerExtras';
 import type { MediaEntry, MediaTabFilter } from '../../lib/search/clipsEngine';
 import type { AppLanguage, NewsArticle, NewsSource, PersonalizationProfile } from '../../types/news';
 import { ViewStatus } from '../shell/ViewStatus';
-import { ClipsFeed } from './ClipsFeed';
 import { MediaAudioCard } from './MediaAudioCard';
 import { MediaChannelStrip } from './MediaChannelStrip';
 import { MediaDiscoverySection } from './MediaDiscoverySection';
@@ -29,7 +27,6 @@ import {
   MediaContinueListeningShelf,
   MediaEmptyNotice,
   MediaOtherCountriesSection,
-  MediaShortsShelf,
   MediaVideoSection,
 } from './MediaShelves';
 import { MediaVideoCard } from './MediaVideoCard';
@@ -104,18 +101,13 @@ export function MediaView({
       && !preferredFormats.includes('audio'),
   );
   const [filter, setFilter] = useState<MediaTabFilter>(
-    initialClipUrl
-      ? 'clips'
-      : radioOnlyPreferred && articles.length === 0
-        ? 'radio'
-        : 'all',
+    radioOnlyPreferred && articles.length === 0 ? 'radio' : 'all',
   );
   const [radioGroup, setRadioGroup] = useState<RadioFilterGroup>('all');
   const [selectedChannel, setSelectedChannel] = useState<string | null>(null);
   const [showAllChannels, setShowAllChannels] = useState(false);
   const [mediaQuery, setMediaQuery] = useState('');
   const [playingUrl, setPlayingUrl] = useState<string>();
-  const [startClipUrl, setStartClipUrl] = useState<string | undefined>(initialClipUrl);
   const [shareFeedback, setShareFeedback] = useState('');
   const clipsButtonRef = useRef<HTMLButtonElement>(null);
   const shareTimerRef = useRef<number | undefined>(undefined);
@@ -127,8 +119,7 @@ export function MediaView({
 
   useEffect(() => {
     if (initialClipUrl) {
-      setStartClipUrl(initialClipUrl);
-      setFilter('clips');
+      setFilter('video');
       onClearInitialClip?.();
     }
   }, [initialClipUrl, onClearInitialClip]);
@@ -185,13 +176,6 @@ export function MediaView({
       });
   };
 
-  const openClipTheater = (url?: string) => {
-    claimAudioChannel('video-clips', () => setPlayingUrl(undefined));
-    setPlayingUrl(undefined);
-    setStartClipUrl(url);
-    setFilter('clips');
-  };
-
   const playAudioWithQueue = (article: NewsArticle, media: PlayableMedia) => {
     if (!onPlayAudio) {
       setPlayingUrl(playingUrl === media.url ? undefined : media.url);
@@ -240,8 +224,8 @@ export function MediaView({
         copy={copy}
         clipsButtonRef={clipsButtonRef}
         onSelectFilter={key => {
-          if (key === 'clips') openClipTheater(undefined);
-          else { setFilter(key); setPlayingUrl(undefined); }
+          setFilter(key === 'clips' ? 'video' : key);
+          setPlayingUrl(undefined);
         }}
         onQueryChange={setMediaQuery}
         onSources={onSources}
@@ -252,13 +236,6 @@ export function MediaView({
           selectedChannel={selectedChannel} showAllChannels={showAllChannels} filter={filter}
           onSelectChannel={id => { setSelectedChannel(id); setPlayingUrl(undefined); }}
           onToggleShowAll={() => setShowAllChannels(prev => !prev)} />
-      )}
-
-      {catalog.showClipsDialog && (
-        <ClipsFeed entries={catalog.filteredEntries} initialUrl={startClipUrl} loading={loading} liked={liked} saved={saved}
-          profile={profile} sources={sources} userRegion={userRegion} contentLanguages={catalog.effectiveLangs}
-          onClose={() => { setFilter('all'); setStartClipUrl(undefined); clipsButtonRef.current?.focus({ preventScroll: true }); }}
-          onArticle={onArticle} onSources={onSources} onLike={onLike} onSave={onSave} onEngaged={onEngaged} onSkip={onSkipClip} />
       )}
 
       {catalog.showEmptyClipsInline && (
@@ -295,8 +272,6 @@ export function MediaView({
         <MediaContinueListeningShelf items={catalog.continueListening} activeAudioUrl={activeAudioUrl}
           copy={copy} onPlayAudioWithQueue={playAudioWithQueue} />
       )}
-
-      {catalog.showShortsShelf && <MediaShortsShelf items={catalog.clipsPreview} onOpenClipTheater={openClipTheater} />}
 
       {catalog.showVideos && (
         <MediaVideoSection filter={filter} videoItems={catalog.videoItems} activeVideoEntry={activeVideoEntry}

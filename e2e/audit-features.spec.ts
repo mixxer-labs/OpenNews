@@ -342,10 +342,11 @@ test('migrates 0.4.1 v5 storage and strips legacy plaintext API keys to v7', asy
     aiConfig: JSON.parse(localStorage.getItem('opennews_ai_config') || '{}') as { apiKey?: string },
   }));
 
-  expect(migrated.schema).toBe('7');
+  expect(migrated.schema).toBe('8');
   expect(migrated.persistFlag).toBeNull();
   expect(migrated.plainSecret).toBeNull();
-  expect(migrated.aiConfig.apiKey).toBe('');
+  expect((migrated.aiConfig as Record<string, unknown>).provider).toBe('device');
+  expect('apiKey' in migrated.aiConfig).toBe(false);
   expect(pageErrors).toEqual([]);
 });
 
@@ -430,7 +431,7 @@ test('upgrades populated 0.6.0 profile to 0.7.0 without losing user data', async
     aiConfig: JSON.parse(localStorage.getItem('opennews_ai_config') || '{}') as { provider?: string },
   }));
 
-  expect(upgraded.schema).toBe('7');
+  expect(upgraded.schema).toBe('8');
   expect(upgraded.sources.map(s => s.id)).toEqual(TEST_SOURCES.map(s => s.id));
   expect(upgraded.prefs.compactMode).toBe(true);
   expect(upgraded.prefs.hidePaywalled).toBe(true);

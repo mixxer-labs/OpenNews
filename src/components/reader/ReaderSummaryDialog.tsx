@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { Capacitor } from '@capacitor/core';
-import { ChevronDown, History, Loader2, Settings, ShieldCheck, Sparkles, X } from 'lucide-react';
-import { estimatePromptWords, grantAIConsent } from '../../lib/ai/aiClient';
+import { ChevronDown, History, Loader2, Sparkles, X } from 'lucide-react';
 import { explainTermExtractive, type TermExplanationResult } from '../../lib/ai/explainTerm';
 import { useI18n } from '../../lib/i18n/i18n';
 import type { ReaderCopy } from '../../lib/i18n/readerCopy';
@@ -151,10 +150,8 @@ export function ReaderSummaryDialog({
   const isPreviewOnly = Boolean(aiResult && aiResult.mode === 'local' && aiResult.isPreviewOnly);
   const dialogHeading = isPreviewOnly ? copy.summaryPreviewTitle : t('readerSummaryTitle');
   const fullTextJoined = originalParagraphs.join('\n\n') || article.summary;
-  const promptWordCount = estimatePromptWords(fullTextJoined.slice(0, 6000));
-  const needsConsent = aiError === 'ai_consent_required';
 
-  const showStylePicker = hasBYOKKey || (deviceSummary && Capacitor.getPlatform() !== 'android');
+  const showStylePicker = deviceSummary && Capacitor.getPlatform() !== 'android';
   const showContext = showSummary && (priorCoverage.length > 0 || originalParagraphs.length > 0 || Boolean(article.summary));
   const showPerspectives = showSummary && perspectiveArticles.length >= 2;
   const showTranscript = showSummary && Boolean(article.transcript || article.audioUrl || article.videoUrl || article.youtubeId);
@@ -222,50 +219,20 @@ export function ReaderSummaryDialog({
                 >
                   {aiLoading ? (
                     <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-                  ) : hasBYOKKey ? (
-                    <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
                   ) : (
-                    <Settings className="h-3.5 w-3.5" aria-hidden="true" />
+                    <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
                   )}
-                  {deviceSummary ? t('readerRunDeviceAI') : hasBYOKKey ? t('readerRefreshAI') : t('readerConnectAI')}
+                  {deviceSummary ? t('readerRunDeviceAI') : t('readerRefreshAI')}
                 </button>
               </div>
-              {!hasBYOKKey && !deviceSummary && (
+              {!deviceSummary && (
                 <p className="rounded-xl bg-[var(--panel-2)] px-3 py-2 text-xs leading-relaxed text-[var(--muted)]">
                   {copy.summaryAiKeyNotice}
                 </p>
               )}
             </div>
 
-            {needsConsent && hasBYOKKey && (
-              <div
-                role="region"
-                data-testid="inline-consent-prompt"
-                className="space-y-2 rounded-2xl border border-[var(--line)] bg-[var(--panel-2)] p-3.5 text-xs"
-              >
-                <p className="inline-flex items-center gap-1.5 font-bold text-[var(--ink)]">
-                  <ShieldCheck size={14} aria-hidden="true" />
-                  <span>{badgeCopy.consentTitle}</span>
-                </p>
-                <p className="text-[var(--muted)]">
-                  {badgeCopy.consentWords(promptWordCount)} ({aiConfig.provider} · {aiConfig.model})
-                </p>
-                <button
-                  type="button"
-                  data-testid="inline-consent-allow"
-                  className="primary-action min-h-[40px] px-4 text-xs"
-                  onClick={() => {
-                    const path = !Capacitor.isNativePlatform() && aiConfig.provider === 'openai' ? 'server' : 'direct';
-                    grantAIConsent(aiConfig.provider, { path, maxChars: 6000 });
-                    onRunBYOK();
-                  }}
-                >
-                  {badgeCopy.consentAllow}
-                </button>
-              </div>
-            )}
-
-            {aiError && !needsConsent && (
+            {aiError && (
               <div role="status" className="rounded-2xl bg-rose-500/10 p-3 text-xs font-medium text-[var(--danger,#b42318)]">
                 {aiError}
               </div>

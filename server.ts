@@ -6,18 +6,14 @@ import {
   ArticleExtractHttpError,
   checkApiOrigin,
   createPoolCache,
-  handleAiProxy,
   handleArticleExtract,
   handleDiagnosticsPost,
   handleFeedsDiscover,
   handleFeedsFetch,
   handleMediaTranscript,
   handleStoryPool,
-  handleTtsProxy,
-  RATE_LIMIT_AI,
   RATE_LIMIT_FEED_FORCE,
   RATE_LIMIT_GENERAL,
-  RATE_LIMIT_TTS,
   type ApiRuntimeDeps,
 } from './src/lib/api/index.ts';
 import { sendApiResult, serveStaticProduction } from './src/lib/api/serverHttp.ts';
@@ -185,24 +181,6 @@ export function createApp(options: ServerAppOptions = {}) {
       standardHeaders: 'draft-8',
       legacyHeaders: false,
       message: { error: 'Zu viele Anfragen. Bitte versuche es gleich erneut.' },
-    }));
-    app.use('/api/ai/proxy', rateLimit({
-      windowMs: RATE_LIMIT_AI.windowMs,
-      limit: RATE_LIMIT_AI.limit,
-      keyGenerator: rateLimitKeyGenerator,
-      validate: rateLimitValidate,
-      standardHeaders: 'draft-8',
-      legacyHeaders: false,
-      message: { error: 'Zu viele KI-Anfragen. Bitte versuche es gleich erneut.' },
-    }));
-    app.use('/api/tts/proxy', rateLimit({
-      windowMs: RATE_LIMIT_TTS.windowMs,
-      limit: RATE_LIMIT_TTS.limit,
-      keyGenerator: rateLimitKeyGenerator,
-      validate: rateLimitValidate,
-      standardHeaders: 'draft-8',
-      legacyHeaders: false,
-      message: { error: 'Zu viele Vorlese-Anfragen. Bitte versuche es gleich erneut.' },
     }));
   }
 
@@ -376,18 +354,6 @@ export function createApp(options: ServerAppOptions = {}) {
     const url = typeof req.query.url === 'string' ? req.query.url : '';
     const articleTitle = typeof req.query.title === 'string' ? req.query.title.trim().slice(0, 300) : undefined;
     await sendApiResult(req, res, await handleArticleExtract(url, articleTitle, runtimeDeps));
-  });
-
-  app.post('/api/ai/proxy', async (req, res) => {
-    const body = requirePlainJsonBody(req, res);
-    if (!body) return;
-    await sendApiResult(req, res, await handleAiProxy(body, runtimeDeps));
-  });
-
-  app.post('/api/tts/proxy', async (req, res) => {
-    const body = requirePlainJsonBody(req, res);
-    if (!body) return;
-    await sendApiResult(req, res, await handleTtsProxy(body, runtimeDeps));
   });
 
   app.use('/api', (_req, res) => {

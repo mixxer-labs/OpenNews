@@ -1,6 +1,5 @@
 import { isSafeHttpUrl } from './publicHttpUrl.ts';
-import { redactSecrets } from './originGuard.ts';
-import { MAX_RESPONSE_BYTES, MAX_TTS_BYTES, type ApiRuntimeDeps, type PublicFetchOptions } from './types.ts';
+import { MAX_RESPONSE_BYTES, type PublicFetchOptions } from './types.ts';
 
 const SENSITIVE_REDIRECT_HEADERS = [
   'authorization',
@@ -131,54 +130,4 @@ export async function readPublicTextFromResponse(
     offset += chunk.byteLength;
   }
   return decodeBytesWithCharset(combined, response.headers.get('content-type'));
-}
-
-export async function readAudioBytesLimited(
-  response: Response,
-  maxBytes = MAX_TTS_BYTES,
-): Promise<Uint8Array> {
-  const reader = response.body?.getReader();
-  if (!reader) return new Uint8Array(0);
-  const chunks: Uint8Array[] = [];
-  let bytes = 0;
-  try {
-    for (;;) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      if (!value) continue;
-      if (bytes + value.byteLength > maxBytes) {
-        throw new Error('Audio response exceeds size limit');
-      }
-      bytes += value.byteLength;
-      chunks.push(value);
-    }
-  } finally {
-    await reader.cancel().catch(() => {});
-  }
-  const combined = new Uint8Array(bytes);
-  let offset = 0;
-  for (const chunk of chunks) {
-    combined.set(chunk, offset);
-    offset += chunk.byteLength;
-  }
-  return combined;
-}
-
-export async function safeParseJson<T extends Record<string, unknown>>(
-  resp: Response,
-  readText: ApiRuntimeDeps['readPublicText'],
-  apiKey?: string,
-): Promise<T> {
-  const raw = await readText(resp);
-  if (!raw.trim()) return {} as T;
-  try {
-    const parsed = JSON.parse(raw);
-    return (parsed && typeof parsed === 'object' ? parsed : {}) as T;
-  } catch {
-    return {
-      error: {
-        message: redactSecrets(raw.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 200), apiKey),
-      },
-    } as unknown as T;
-  }
 }

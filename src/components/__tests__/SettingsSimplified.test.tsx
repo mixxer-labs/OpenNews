@@ -60,8 +60,8 @@ describe('Issue #276 Simplified Settings & Reader AI Menu', () => {
 
     const devDrawer = screen.getByTestId('settings-developer-drawer');
     expect(devDrawer).not.toHaveAttribute('open');
-    expect(document.querySelector('#ai-endpoint')).toBeInTheDocument();
-    expect(document.querySelector('#tts-endpoint')).toBeInTheDocument();
+    expect(document.querySelector('#ai-endpoint')).toBeNull();
+    expect(document.querySelector('#tts-endpoint')).toBeNull();
   });
 
   it('places App Language, Content Languages, Region, Topics/Starter Packs, and single Hide Media toggle in Inhalte & Sprache', () => {

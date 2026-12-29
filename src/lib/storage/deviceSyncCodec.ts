@@ -289,9 +289,10 @@ export function serializeSyncDocument(doc: SyncDocument): string {
 export function stripSyncSecrets(doc: SyncDocument): SyncDocument {
   const clean = (section?: SyncSection<AiBackupSettings> | SyncSection<TtsBackupSettings>) => {
     if (!section) return section;
-    const { ...rest } = section.value as Record<string, unknown>;
+    const { ...rest } = section.value as unknown as Record<string, unknown>;
     delete rest.apiKey;
-    return { ...section, value: rest } as typeof section;
+    delete rest.customEndpoint;
+    return { ...section, value: rest } as unknown as typeof section;
   };
   return {
     ...doc,

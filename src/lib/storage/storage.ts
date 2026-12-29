@@ -1,5 +1,5 @@
 export const STORAGE_SCHEMA_KEY = 'opennews_storage_schema';
-export const STORAGE_SCHEMA_VERSION = 7;
+export const STORAGE_SCHEMA_VERSION = 8;
 export const STORAGE_QUOTA_EVENT = 'opennews:storage-quota';
 export const OFFLINE_PACK_UPDATED_KEY = 'opennews_offline_pack_updated_at';
 

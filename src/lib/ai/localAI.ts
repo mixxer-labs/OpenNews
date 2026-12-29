@@ -223,7 +223,7 @@ export async function summarizeOnAndroid(
   throw new Error('ai_device_unavailable');
 }
 
-export async function generateOnAndroidPrompt(
+async function generateOnAndroidPrompt(
   prompt: string,
   requestId?: string,
 ): Promise<string> {
@@ -235,3 +235,4 @@ export { promptWithChromeAI, summarizeWithChromeAI };
 void probeLocalAICapabilities;
 void downloadAndroidAIModel;
 void cancelAndroidAIRequest;
+void generateOnAndroidPrompt;

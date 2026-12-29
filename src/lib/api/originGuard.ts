@@ -52,11 +52,6 @@ export function createSlidingWindowLimiter(options: {
 // can reuse it without pulling server code into the browser bundle.
 export { redactSecrets };
 
-export function safeUpstreamErrorMessage(raw: unknown, fallback: string, apiKey: string): string {
-  const text = typeof raw === 'string' && raw.trim() ? raw.trim().slice(0, 300) : fallback;
-  return redactSecrets(text, apiKey);
-}
-
 function readHeaderValue(
   headers: Headers | Record<string, string | string[] | undefined>,
   name: string,

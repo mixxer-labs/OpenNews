@@ -324,11 +324,6 @@ export function AppMainContent({
               onUpdateAIConfig={ai.updateAIConfig}
               ttsConfig={ai.ttsConfig}
               onUpdateTTSConfig={ai.updateTTSConfig}
-              hasWebVault={ai.hasWebVault}
-              webVaultSupported={ai.webVaultSupported}
-              onSaveWebVault={ai.saveWebVault}
-              onUnlockWebVault={ai.unlockWebVault}
-              onClearWebVault={ai.clearWebVault}
               androidAutoUsed={bridges.androidAutoUsed}
               backupControls={(
                 <Suspense fallback={null}>
@@ -393,7 +388,6 @@ export function AppMainContent({
               onRetrySource={feeds.handleRetrySource}
               onUpdateAIConfig={ai.updateAIConfig}
               onUpdateTTSConfig={ai.updateTTSConfig}
-              secretStorageError={ai.secretStorageError}
               pushStatus={notifs.pushStatus}
               pushPermissionDenied={notifs.pushPermissionDenied}
               requestingPushPermission={notifs.requestingPushPermission}

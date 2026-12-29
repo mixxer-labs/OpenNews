@@ -68,7 +68,7 @@ describe('src/config/defaults', () => {
     assert.equal(DEFAULT_WIFI_ONLY_DOWNLOADS, true);
     assert.equal(resolveEditionSize('short'), 'short');
     assert.equal(resolveEditionSize('invalid'), 'normal');
-    assert.equal(resolveAIMode('best-quality'), 'best-quality');
+    assert.equal(resolveAIMode('best-quality'), 'auto-private');
     assert.equal(resolveAIMode('off'), 'off');
     assert.equal(resolveAIMode('cloud-always'), 'auto-private');
   });

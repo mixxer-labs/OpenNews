@@ -4,11 +4,7 @@ export const BROWSER_RETRY_USER_AGENT =
 export const MAX_RESPONSE_BYTES = 4 * 1024 * 1024;
 export const DEFAULT_ARTICLE_MAX_BYTES = 1 * 1024 * 1024;
 export const MAX_TRANSCRIPT_BYTES = 512 * 1024;
-export const MAX_TTS_BYTES = 10 * 1024 * 1024;
 export const MAX_JSON_BODY_BYTES = 128 * 1024;
-export const MAX_AI_PROMPT_CHARS = 60_000;
-export const MAX_AI_MODEL_CHARS = 120;
-export const SAFE_MODEL_RE = /^[A-Za-z0-9._:/-]+$/;
 
 export class ArticleExtractHttpError extends Error {
   readonly status: number;
@@ -23,13 +19,9 @@ export class ArticleExtractHttpError extends Error {
 }
 
 export const RATE_LIMIT_GENERAL = { windowMs: 60_000, limit: 65 } as const;
-export const RATE_LIMIT_AI = { windowMs: 60_000, limit: 10 } as const;
-export const RATE_LIMIT_TTS = { windowMs: 60_000, limit: 20 } as const;
 export const RATE_LIMIT_FEED_FORCE = { windowMs: 60_000, limit: 6 } as const;
 
 export const RATE_LIMIT_FALLBACK_GENERAL = { windowMs: 60_000, limit: 30 } as const;
-export const RATE_LIMIT_FALLBACK_AI = { windowMs: 60_000, limit: 5 } as const;
-export const RATE_LIMIT_FALLBACK_TTS = { windowMs: 60_000, limit: 10 } as const;
 export const RATE_LIMIT_FALLBACK_FEED_FORCE = { windowMs: 60_000, limit: 3 } as const;
 
 export interface ExtractedArticlePayload {
