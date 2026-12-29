@@ -123,9 +123,18 @@ const indexedDbAdapter: OfflineStoreAdapter = {
 };
 
 let activeAdapter: OfflineStoreAdapter = indexedDbAdapter;
+let activeProtectedLinks: ReadonlySet<string> = new Set();
 
 export function setOfflineStoreAdapterForTests(adapter: OfflineStoreAdapter | null): void {
   activeAdapter = adapter ?? indexedDbAdapter;
+}
+
+/**
+ * Registers links of bookmarked, saved, or queued articles so automatic quota
+ * recovery and LRU pruning never evict them even if originally auto-preloaded.
+ */
+export function setProtectedOfflineLinks(links: ReadonlySet<string>): void {
+  activeProtectedLinks = new Set(links);
 }
 
 export function isOfflineStorageSupported(): boolean {
@@ -283,7 +292,10 @@ async function pruneOfflineBudget(
     maxManualBytes?: number;
   } = {},
 ): Promise<number> {
-  const protectedLinks = options.protectedLinks ?? new Set<string>();
+  const protectedLinks = new Set<string>(activeProtectedLinks);
+  if (options.protectedLinks) {
+    for (const link of options.protectedLinks) protectedLinks.add(link);
+  }
   const all = (await adapter.getAll()).filter(isValidOfflineRecord);
   const manual = all.filter(item => item.manual);
   const preloaded = all.filter(item => !item.manual);
@@ -314,7 +326,7 @@ async function pruneOfflineBudget(
  * preserving manually saved and bookmarked articles.
  */
 export async function pruneOfflinePreloadsForQuota(
-  protectedLinks: ReadonlySet<string> = new Set(),
+  protectedLinks?: ReadonlySet<string>,
 ): Promise<number> {
   if (!isOfflineStorageSupported()) return 0;
   try {

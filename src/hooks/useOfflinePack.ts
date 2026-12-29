@@ -1,7 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { distinctArticles, type HomeStory } from '../lib/feeds/newsFeed';
 import { useI18n } from '../lib/i18n/i18n';
-import { getOfflineStorageStats, listOfflineArticleLinks, type OfflineStorageStats } from '../lib/reader/offlineArticle';
+import {
+  getOfflineStorageStats,
+  listOfflineArticleLinks,
+  setProtectedOfflineLinks,
+  type OfflineStorageStats,
+} from '../lib/reader/offlineArticle';
 import type { OfflinePackProgress } from '../lib/reader/offlinePack';
 import { shouldPreloadOffline, type BatteryLike, type ConnectionLike } from '../lib/reader/readerExtras';
 import {
@@ -70,6 +75,10 @@ export function useOfflinePack({
     }
     return links;
   }, [savedArticles, readingQueueIds]);
+
+  useEffect(() => {
+    setProtectedOfflineLinks(protectedLinks);
+  }, [protectedLinks]);
 
   const editionArticles = useMemo(() => {
     const savedList = distinctArticles([

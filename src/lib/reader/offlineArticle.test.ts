@@ -13,10 +13,12 @@ import {
   removeOfflineArticle,
   setNativeImageFetcherForTests,
   setOfflineStoreAdapterForTests,
+  setProtectedOfflineLinks,
   storeOfflineArticle,
   type OfflineArticleRecord,
   type OfflineStoreAdapter,
 } from './offlineArticle.ts';
+import { recoverStorageSpace } from '../storage/storage.ts';
 
 function createMemoryAdapter(): OfflineStoreAdapter & { map: Map<string, OfflineArticleRecord> } {
   const map = new Map<string, OfflineArticleRecord>();
@@ -351,7 +353,7 @@ test('recovers from QuotaExceededError by pruning preloads and retrying text-onl
     assert.ok(map.has('https://example.org/manual-keep'));
     assert.equal(map.has('https://example.org/old-preload'), false);
 
-    // Explicit quota recovery handler prunes preloads while preserving manual saves
+    // Explicit quota recovery handler prunes preloads while preserving manual saves AND protected preloads
     map.set('https://example.org/preload-extra', {
       link: 'https://example.org/preload-extra',
       paragraphs: ['Extra'],
@@ -359,10 +361,39 @@ test('recovers from QuotaExceededError by pruning preloads and retrying text-onl
       manual: false,
       savedAt: 50,
     });
-    const removed = await pruneOfflinePreloadsForQuota(new Set());
+    map.set('https://example.org/preload-bookmarked', {
+      link: 'https://example.org/preload-bookmarked',
+      paragraphs: ['Lesezeichen'],
+      headingIndexes: [],
+      manual: false,
+      savedAt: 51,
+    });
+    setProtectedOfflineLinks(new Set(['https://example.org/preload-bookmarked']));
+    const origIdb = (globalThis as { indexedDB?: unknown }).indexedDB;
+    (globalThis as { indexedDB?: unknown }).indexedDB = {};
+    try {
+      recoverStorageSpace(null);
+      await new Promise(resolve => setTimeout(resolve, 10));
+    } finally {
+      (globalThis as { indexedDB?: unknown }).indexedDB = origIdb;
+    }
+    assert.ok(map.has('https://example.org/manual-keep'));
+    assert.ok(map.has('https://example.org/preload-bookmarked'), 'Protected auto-preloaded bookmark must survive recoverStorageSpace');
+    assert.equal(map.has('https://example.org/preload-extra'), false);
+
+    // Direct call also respects registered activeProtectedLinks
+    map.set('https://example.org/preload-extra-2', {
+      link: 'https://example.org/preload-extra-2',
+      paragraphs: ['Extra 2'],
+      headingIndexes: [],
+      manual: false,
+      savedAt: 52,
+    });
+    const removed = await pruneOfflinePreloadsForQuota();
     assert.ok(removed >= 1);
     assert.ok(map.has('https://example.org/manual-keep'));
-    assert.equal(map.has('https://example.org/preload-extra'), false);
+    assert.ok(map.has('https://example.org/preload-bookmarked'));
+    assert.equal(map.has('https://example.org/preload-extra-2'), false);
 
     // Permanent quota failure with image degrades to text-only retry
     failPutCount = 1;
@@ -389,6 +420,7 @@ test('recovers from QuotaExceededError by pruning preloads and retrying text-onl
     assert.deepEqual((await readOfflineArticle('https://example.org/text-fallback'))?.paragraphs, ['Nur Text gespeichert']);
   } finally {
     globalThis.fetch = originalFetch;
+    setProtectedOfflineLinks(new Set());
     setOfflineStoreAdapterForTests(null);
   }
 });
