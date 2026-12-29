@@ -44,7 +44,19 @@ public class MainActivity extends BridgeActivity {
         }
     }
 
+    private Runnable pendingShareDispatch;
+    private WebView pendingShareWebView;
+
+    private void clearPendingShareDispatch() {
+        if (pendingShareWebView != null && pendingShareDispatch != null) {
+            pendingShareWebView.removeCallbacks(pendingShareDispatch);
+        }
+        pendingShareDispatch = null;
+        pendingShareWebView = null;
+    }
+
     private void dispatchShareIntent(Intent intent) {
+        if (isFinishing() || isDestroyed()) return;
         if (intent == null || !Intent.ACTION_SEND.equals(intent.getAction())) return;
         String type = intent.getType();
         if (type == null || !type.startsWith("text/")) return;
@@ -53,11 +65,19 @@ public class MainActivity extends BridgeActivity {
         String subject = intent.getStringExtra(Intent.EXTRA_SUBJECT);
         WebView view = getBridge() == null ? null : getBridge().getWebView();
         if (view == null) return;
+        clearPendingShareDispatch();
         String js = "window.dispatchEvent(new CustomEvent('opennews-share-target',{detail:{url:"
             + JSONObject.quote(safeUrl)
             + (subject != null && !subject.isEmpty() ? ",title:" + JSONObject.quote(subject) : "")
             + "}}));";
-        view.postDelayed(() -> view.evaluateJavascript(js, null), 600);
+        pendingShareWebView = view;
+        pendingShareDispatch = () -> {
+            pendingShareDispatch = null;
+            pendingShareWebView = null;
+            if (isFinishing() || isDestroyed()) return;
+            view.evaluateJavascript(js, null);
+        };
+        view.postDelayed(pendingShareDispatch, 600);
     }
 
     @Override
@@ -76,7 +96,11 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(SafeFetch.class);
         registerPlugin(OpenNewsHaptics.class);
         super.onCreate(state);
-        dispatchShareIntent(getIntent());
+        // Only dispatch the launch share intent on fresh creation so rotation,
+        // foldable posture changes, and process-death recreation do not replay it.
+        if (state == null) {
+            dispatchShareIntent(getIntent());
+        }
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
@@ -88,17 +112,25 @@ public class MainActivity extends BridgeActivity {
                 view.evaluateJavascript(
                     "Boolean(window.history.state?.openNews) && (window.history.back(), true)",
                     handled -> {
+                        if (isFinishing() || isDestroyed()) return;
                         if (!"true".equals(handled)) fallBack();
                     }
                 );
             }
 
             private void fallBack() {
+                if (isFinishing() || isDestroyed()) return;
                 setEnabled(false);
                 getOnBackPressedDispatcher().onBackPressed();
                 setEnabled(true);
             }
         });
+    }
+
+    @Override
+    public void onDestroy() {
+        clearPendingShareDispatch();
+        super.onDestroy();
     }
 
     @Override

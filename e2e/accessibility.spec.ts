@@ -240,3 +240,33 @@ test.describe('narrow + dark + large text', () => {
     await expectNoAxeViolations(page);
   });
 });
+
+test.describe('desktop accessibility (1440x900)', () => {
+  test.use({ viewport: { width: 1440, height: 900 } });
+
+  test('home, story comparison, reader, and saved view have no axe violations', async ({ page }) => {
+    await enterApp(page, { desktop: true });
+    await expectNoAxeViolations(page);
+
+    // Story comparison modal
+    const { modal } = await openStoryDetailModal(page);
+    await expectNoAxeViolations(page);
+    await page.keyboard.press('Escape');
+    await expect(modal).toBeHidden();
+
+    // Open reader, bookmark, verify no violations, then close
+    await page.getByText(/Meldung 1:/).first().click();
+    const reader = page.getByRole('dialog', { name: /Artikel lesen/ });
+    await expect(reader).toBeVisible();
+    await expectNoAxeViolations(page);
+    await reader.getByRole('button', { name: 'Artikel speichern' }).click();
+    await expect(reader.getByRole('button', { name: 'Lesezeichen entfernen' })).toBeVisible();
+    await reader.getByRole('button', { name: 'Zurück', exact: true }).first().click();
+    await expect(reader).toBeHidden();
+
+    // Saved view with bookmarked article
+    await page.getByRole('navigation', { name: 'Hauptnavigation' }).getByRole('button', { name: /Gespeichert/ }).click();
+    await expect(page.getByText(/Meldung 1:/).first()).toBeVisible();
+    await expectNoAxeViolations(page);
+  });
+});

@@ -84,6 +84,26 @@ patchFile("android/app/src/main/res/values/styles.xml", text =>
     "android:windowBackground"
   )
 );
+
+patchFile("android/app/proguard-rules.pro", text => {
+  const start = "# OPENNEWS:r8:start";
+  const end = "# OPENNEWS:r8:end";
+  const block = [
+    start,
+    "# Keep all OpenNews classes (Capacitor plugins, receivers, widgets, Media3/Auto services, JS bridges)",
+    "-keep class io.opennews.app.** { *; }",
+    "# Preserve line numbers for Play Console crash reports without leaking full paths",
+    "-keepattributes SourceFile,LineNumberTable",
+    "-renamesourcefileattribute SourceFile",
+    "# Compile-only annotations referenced by Guava/ML Kit/Firebase on Android",
+    "-dontwarn com.google.errorprone.annotations.**",
+    "-dontwarn javax.annotation.**",
+    "-dontwarn org.checkerframework.**",
+    end,
+  ].join("\n");
+  const stripped = text.replace(/\n?# OPENNEWS:r8:start[\s\S]*?# OPENNEWS:r8:end\n?/g, "\n").trimEnd();
+  return `${stripped}\n\n${block}\n`;
+});
 '
 
 cp -r native/android/widget/. android/app/src/main/res/
