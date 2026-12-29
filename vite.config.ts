@@ -49,7 +49,41 @@ export default defineConfig(() => {
       __APP_COMMIT__: JSON.stringify(commit),
       __APP_BUILT_AT__: JSON.stringify(builtAt),
     },
-    build: { manifest: true },
+    build: {
+      manifest: true,
+      rolldownOptions: {
+        output: {
+          codeSplitting: {
+            groups: [
+              {
+                // Keep all initial-load modules in one entry chunk (avoids
+                // Rolldown splitting entry into dozens of tiny HTTP/1.1 requests).
+                name: 'app',
+                tags: ['$initial' as const],
+                includeDependenciesRecursively: false,
+                priority: 30,
+              },
+              {
+                // Bundle Reader's lazy shared runtime deps into one chunk to remove
+                // multi-hop waterfall roundtrips on Slow 4G without bloating Initial JS.
+                name: 'reader-shared',
+                test: /src[\\/](?:lib[\\/](?:ai[\\/](?:aiClient|aiConsent|aiFeedback|aiResponse)|audio[\\/](?:ttsClient|audioCoordinator|clipsEngine|transcript)|i18n[\\/]readerCopy|platform[\\/]base64)|components[\\/]media[\\/]MediaPlayer)\.(?:ts|tsx)$/,
+                includeDependenciesRecursively: false,
+                priority: 20,
+              },
+              {
+                // Group remaining non-initial lucide-react icons into one lazy chunk
+                // instead of emitting 15+ tiny 200-500B icon chunks.
+                name: 'lazy-icons',
+                test: /node_modules[\\/]lucide-react[\\/]/,
+                includeDependenciesRecursively: false,
+                priority: 10,
+              },
+            ],
+          },
+        },
+      },
+    },
     plugins: [
       react(),
       tailwindcss(),
