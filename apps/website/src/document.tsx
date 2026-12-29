@@ -5,9 +5,40 @@ import { faqEntriesDe, faqEntriesEn, landingFaqEntriesDe } from './content/faq.t
 import { productData } from './content/productData.ts';
 import { isPreview, site } from './content/site.ts';
 
-/* Structured data: WebSite + MobileApplication + FAQPage as static HTML JSON-LD.
+/* Structured data: Organization + WebSite + SoftwareApplication/WebApplication + FAQPage as static HTML JSON-LD.
    All numbers derive from productData (single source of truth).
    No aggregateRating – that only appears once genuine Play ratings exist. */
+const SCREENSHOT_FILES = [
+  'desktop-heute-light.webp',
+  'desktop-heute.webp',
+  'heute.webp',
+  'artikel.webp',
+  'entdecken.webp',
+  'medien.webp',
+  'widget.webp',
+] as const;
+
+const GNU_AGPL_URL = 'https://www.gnu.org/licenses/agpl-3.0.html';
+
+const DEFAULT_GOOGLE_SITE_VERIFICATION = 'QgZHgxHP8tPulBF9XU16_nGnNHHR5VRk_p2ofiPTLeg';
+const DEFAULT_BING_SITE_VERIFICATION = 'D6DB1F8E88BCF5F6E355309389AE407B';
+
+function organizationData(baseUrl: string) {
+  return {
+    '@type': 'Organization',
+    '@id': `${baseUrl}/#organization`,
+    name: site.name,
+    url: `${baseUrl}/`,
+    logo: {
+      '@type': 'ImageObject',
+      url: `${baseUrl}/icon-512.png`,
+      width: 512,
+      height: 512,
+    },
+    sameAs: [site.sourceUrl, `${baseUrl}/changelog.xml`],
+  };
+}
+
 function faqPageData(canonical: string, entries: typeof faqEntriesDe, english: boolean) {
   return {
     '@type': 'FAQPage',
@@ -21,7 +52,7 @@ function faqPageData(canonical: string, entries: typeof faqEntriesDe, english: b
   };
 }
 
-function mobileApplicationData(canonical: string, english: boolean) {
+function applicationData(canonical: string, baseUrl: string, english: boolean) {
   const {
     version,
     latestReleaseDate,
@@ -58,20 +89,26 @@ function mobileApplicationData(canonical: string, english: boolean) {
       ];
 
   return {
-    '@type': 'MobileApplication',
+    '@type': ['SoftwareApplication', 'WebApplication'],
     '@id': `${canonical}#app`,
     name: 'OpenNews',
     alternateName: english ? 'OpenNews Web App & Android App' : 'OpenNews Web-App & Android-App',
     applicationCategory: 'NewsApplication',
-    operatingSystem: 'Web (PWA: iOS, iPadOS, macOS, Windows, Linux), Android',
-    url: `${canonical.replace(/\/(en\/)?$/, '/')}app/`,
+    operatingSystem: 'Web, Android, iOS (PWA)',
+    url: `${baseUrl}/app/`,
     downloadUrl: site.playStoreUrl ?? 'https://play.google.com/apps/testing/io.opennews.app',
     codeRepository: site.sourceUrl,
-    license: `${site.sourceUrl}/blob/main/LICENSE`,
+    license: GNU_AGPL_URL,
     softwareVersion: version,
     dateModified: latestReleaseDate,
     isAccessibleForFree: true,
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
+    publisher: { '@id': `${baseUrl}/#organization` },
+    screenshot: SCREENSHOT_FILES.map((file) => `${baseUrl}/screenshots/${file}`),
+    sameAs: [
+      site.sourceUrl,
+      site.playStoreUrl ?? 'https://play.google.com/apps/testing/io.opennews.app',
+    ],
     featureList,
     description: english
       ? `OpenNews bundles ${sourcesCount} self-chosen feeds across ${languageCount} languages, brings together articles, video clips and ${radioCount} live radio stations, and works with no account or tracking.`
@@ -82,36 +119,48 @@ function mobileApplicationData(canonical: string, english: boolean) {
 export function renderDocument(template: string, path: Route) {
   const { title, description } = routes[path];
   const canonical = canonicalFor(path);
-  const socialImage = site.url ? `${site.url}/og/opennews.jpg` : undefined;
+  const baseUrl = site.url;
+  const socialImage = baseUrl ? `${baseUrl}/og/opennews.jpg` : undefined;
+  const socialAlt = path === '/en/' || path === '/en/features/'
+    ? 'OpenNews app preview with Today view and sample headlines'
+    : 'OpenNews mit der App-Ansicht Heute und Beispieldaten';
   const isLanding = path === '/' || path === '/en/';
   const isEnglish = path === '/en/' || path === '/en/features/';
+  const googleVerification = (process.env.VITE_GOOGLE_SITE_VERIFICATION ?? '').trim() || DEFAULT_GOOGLE_SITE_VERIFICATION;
+  const bingVerification = (process.env.VITE_BING_SITE_VERIFICATION ?? '').trim() || DEFAULT_BING_SITE_VERIFICATION;
   const graph: Array<Record<string, unknown>> = [];
 
-  if (canonical && !isPreview && path === '/') {
+  if (canonical && baseUrl && !isPreview && path === '/') {
     graph.push(
+      organizationData(baseUrl),
       {
         '@type': 'WebSite',
         '@id': `${canonical}#website`,
         url: canonical,
         name: site.name,
         inLanguage: 'de-DE',
+        publisher: { '@id': `${baseUrl}/#organization` },
+        sameAs: [site.sourceUrl, `${baseUrl}/changelog.xml`],
         description: 'Offizielle Produktwebsite der Open-Source-Nachrichten-App OpenNews für Web und Android.',
       },
-      mobileApplicationData(canonical, false),
+      applicationData(canonical, baseUrl, false),
       faqPageData(canonical, landingFaqEntriesDe, false),
     );
   }
-  if (canonical && !isPreview && path === '/en/') {
+  if (canonical && baseUrl && !isPreview && path === '/en/') {
     graph.push(
+      organizationData(baseUrl),
       {
         '@type': 'WebSite',
         '@id': `${canonical}#website`,
         url: canonical,
         name: site.name,
         inLanguage: 'en',
+        publisher: { '@id': `${baseUrl}/#organization` },
+        sameAs: [site.sourceUrl, `${baseUrl}/changelog.xml`],
         description: 'Official product website of the open-source news app OpenNews for Web and Android.',
       },
-      mobileApplicationData(canonical, true),
+      applicationData(canonical, baseUrl, true),
       faqPageData(canonical, faqEntriesEn, true),
     );
   }
@@ -126,6 +175,8 @@ export function renderDocument(template: string, path: Route) {
     <title>{title}</title>
     <meta name="description" content={description} />
     {isLanding && <meta name="author" content="OpenNews (mixxermannipro)" />}
+    {googleVerification && <meta name="google-site-verification" content={googleVerification} />}
+    {bingVerification && <meta name="msvalidate.01" content={bingVerification} />}
     <meta name="theme-color" content="#0f1013" media="(prefers-color-scheme: dark)" />
     <meta name="theme-color" content="#f5f3ee" media="(prefers-color-scheme: light)" />
     <link rel="alternate" type="application/atom+xml" title="OpenNews Changelog" href="/changelog.xml" />
@@ -145,15 +196,12 @@ export function renderDocument(template: string, path: Route) {
       <meta property="og:image" content={socialImage} />
       <meta property="og:image:width" content="1200" />
       <meta property="og:image:height" content="630" />
-      <meta
-        property="og:image:alt"
-        content={
-          isEnglish
-            ? 'OpenNews app preview with Today view and sample headlines'
-            : 'OpenNews mit der App-Ansicht Heute und Beispieldaten'
-        }
-      />
+      <meta property="og:image:alt" content={socialAlt} />
       <meta name="twitter:card" content="summary_large_image" />
+      <meta name="twitter:title" content={title} />
+      <meta name="twitter:description" content={description} />
+      <meta name="twitter:image" content={socialImage} />
+      <meta name="twitter:image:alt" content={socialAlt} />
     </>}
     {data && <script type="application/ld+json" dangerouslySetInnerHTML={{
       __html: JSON.stringify(data).replace(/</g, '\\u003c'),
@@ -162,9 +210,12 @@ export function renderDocument(template: string, path: Route) {
 
   const bodyClass = isLanding ? 'page-landing' : 'page-legal';
   const localizedTemplate = isEnglish ? template.replace('<html lang="de"', '<html lang="en"') : template;
-  // React SSR keeps the hrefLang prop name; HTML wants plain hreflang.
+  // React SSR emits camelCase DOM prop names; normalize to lowercase HTML attributes.
   const staticHead = head.replaceAll('hrefLang=', 'hreflang=');
+  const staticBody = renderToStaticMarkup(<Page path={path} />)
+    .replaceAll('hrefLang=', 'hreflang=')
+    .replaceAll('fetchPriority=', 'fetchpriority=');
   return localizedTemplate.replace('<!--site-head-->', () => staticHead)
     .replace('<body>', () => `<body class="${bodyClass}">`)
-    .replace('<!--site-body-->', () => renderToStaticMarkup(<Page path={path} />));
+    .replace('<!--site-body-->', () => staticBody);
 }
