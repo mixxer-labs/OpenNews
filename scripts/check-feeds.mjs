@@ -6,7 +6,10 @@ import { parseRetryAfterSeconds } from '../src/lib/api/retryAfter.ts';
 import {
   assessFeedBody,
   buildHealthTargets,
+  decodeFeedResponseBytes,
+  formatBelowThresholdLine,
   formatFailureLine,
+  isTransientFailure,
   updateFailureCounts,
 } from './lib/feedHealthCheck.mjs';
 
@@ -23,15 +26,15 @@ const SAFARI_USER_AGENT =
 async function readLimitedText(res) {
   if (!res.body) return '';
   const reader = res.body.getReader();
-  const decoder = new TextDecoder();
-  let text = '';
+  const chunks = [];
   let bytes = 0;
   try {
     for (;;) {
       const { done, value } = await reader.read();
       if (done) break;
+      if (!value) continue;
       bytes += value.byteLength;
-      text += decoder.decode(value, { stream: true });
+      chunks.push(value);
       if (bytes >= MAX_BODY_BYTES) {
         await reader.cancel();
         break;
@@ -42,7 +45,13 @@ async function readLimitedText(res) {
   } finally {
     reader.releaseLock();
   }
-  return text;
+  const combined = new Uint8Array(bytes);
+  let offset = 0;
+  for (const chunk of chunks) {
+    combined.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return decodeFeedResponseBytes(combined, res.headers.get('content-type') || '');
 }
 
 async function checkOnce(entry) {
@@ -117,17 +126,13 @@ async function checkOnce(entry) {
   }
 }
 
-function isTransient(result) {
-  return typeof result.status === 'string' || result.status === 429 || result.status >= 500;
-}
-
 async function checkUrl(entry) {
   let result = await checkOnce(entry);
   // One retry for transient failures (weekly job, not a fast poll loop).
   // A provider asking for a longer pause via Retry-After is not retried now;
   // the failure still counts toward the consecutive-failure threshold.
   const respectPause = typeof result.retryAfterSeconds === 'number' && result.retryAfterSeconds > 2;
-  if (!result.ok && isTransient(result) && !respectPause) {
+  if (!result.ok && isTransientFailure(result) && !respectPause) {
     await new Promise((resolve) => setTimeout(resolve, 1500));
     result = await checkOnce(entry);
   }
@@ -204,7 +209,7 @@ if (reportable.length > 0) {
 if (belowThreshold.length > 0) {
   console.log('\nBelow failure threshold (no issue yet):');
   for (const item of belowThreshold) {
-    console.log(`note: - [${item.kind}] ${item.url} (${item.status}, ${item.consecutiveFailures}/${FAILURE_THRESHOLD})`);
+    console.log(formatBelowThresholdLine(item, FAILURE_THRESHOLD));
   }
 }
 
@@ -216,7 +221,7 @@ if (process.env.GITHUB_STEP_SUMMARY) {
     `- Healthy: **${results.length - failing.length}** · Failing: **${failing.length}** · Reportable (≥${FAILURE_THRESHOLD} consecutive): **${reportable.length}**`,
     '',
     ...reportable.map((b) => formatFailureLine(b)),
-    ...belowThreshold.map((b) => `note: - [${b.kind}] ${b.url} (${b.status}, ${b.consecutiveFailures}/${FAILURE_THRESHOLD})`),
+    ...belowThreshold.map((b) => formatBelowThresholdLine(b, FAILURE_THRESHOLD)),
   ];
   await appendFile(process.env.GITHUB_STEP_SUMMARY, `${lines.join('\n')}\n`);
 }

@@ -145,14 +145,22 @@ function parseGermanNumericDate(raw: string): number {
   );
 }
 
-export function safeIsoDate(rawDate: unknown, fallbackIso = new Date().toISOString()): string {
+const FUTURE_SKEW_MS = 15 * 60_000;
+const MIN_PLAUSIBLE_MS = Date.UTC(1990, 0, 1);
+
+export function safeIsoDate(
+  rawDate: unknown,
+  fallbackIso = new Date().toISOString(),
+  nowMs = Date.now(),
+): string {
   const str = getText(rawDate).trim();
   if (!str) return fallbackIso;
   const germanParsed = parseGermanNumericDate(str);
-  if (!Number.isNaN(germanParsed)) return new Date(germanParsed).toISOString();
-  const romanceParsed = parseRomanceDate(str);
-  if (!Number.isNaN(romanceParsed)) return new Date(romanceParsed).toISOString();
-  const parsed = Date.parse(normalizeDateTimezone(str));
-  if (Number.isNaN(parsed)) return fallbackIso;
+  const romanceParsed = Number.isNaN(germanParsed) ? parseRomanceDate(str) : germanParsed;
+  const parsed = Number.isNaN(romanceParsed) ? Date.parse(normalizeDateTimezone(str)) : romanceParsed;
+  if (!Number.isFinite(parsed) || parsed < MIN_PLAUSIBLE_MS) return fallbackIso;
+  if (Number.isFinite(nowMs) && parsed > nowMs + FUTURE_SKEW_MS) {
+    return new Date(nowMs).toISOString();
+  }
   return new Date(parsed).toISOString();
 }

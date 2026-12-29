@@ -466,3 +466,46 @@ test('parses localized FR, ES, IT, and PT feed dates to exact UTC ISO timestamps
   // Invalid calendar day still falls back
   assert.equal(safeIsoDate('31 février 2026 09:30 CET', sentinel), sentinel);
 });
+
+test('safeIsoDate clamps far-future dates and rejects implausible pre-1990 dates', () => {
+  const nowIso = '2026-12-29T10:00:00.000Z';
+  const nowMs = Date.parse(nowIso);
+  assert.equal(safeIsoDate('2099-01-01T00:00:00Z', nowIso, nowMs), nowIso);
+  assert.equal(safeIsoDate('2027-06-15T12:00:00Z', nowIso, nowMs), nowIso);
+  // Small clock skew within 15 minutes is preserved
+  assert.equal(safeIsoDate('2026-12-29T10:05:00Z', nowIso, nowMs), '2026-12-29T10:05:00.000Z');
+  // Implausible ancient / epoch-zero timestamps fall back
+  assert.equal(safeIsoDate('1970-01-01T00:00:00Z', nowIso, nowMs), nowIso);
+  assert.equal(safeIsoDate('0001-01-01T00:00:00Z', nowIso, nowMs), nowIso);
+});
+
+test('parseFeedPayload strips UTF-8 BOM, recovers truncated XML, ignores entity declarations, and bounds huge inputs', () => {
+  const bomRss = `\uFEFF<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><item><title>BOM OK</title><link>https://example.org/bom</link></item></channel></rss>`;
+  assert.equal(parseFeedPayload(bomRss, mockSource)[0]?.title, 'BOM OK');
+
+  const bomJson = `\uFEFF${JSON.stringify({ version: 'https://jsonfeed.org/version/1.1', items: [{ id: '1', title: 'JSON BOM', url: 'https://example.org/j' }] })}`;
+  assert.equal(parseFeedPayload(bomJson, mockSource)[0]?.title, 'JSON BOM');
+
+  const truncated = `<?xml version="1.0"?><rss version="2.0"><channel><item><title>Kept</title><link>https://example.org/k</link></item><item><title>Cut`;
+  const recovered = parseFeedPayload(truncated, mockSource);
+  assert.equal(recovered.length, 1);
+  assert.equal(recovered[0].title, 'Kept');
+
+  // Huge payload passed directly to parseFeedPayload still returns newest valid items without throwing
+  const huge = `<rss version="2.0"><channel><item><title>First</title><link>https://example.org/1</link><pubDate>Tue, 29 Dec 2026 09:00:00 GMT</pubDate></item>${`<item><title>Pad</title><pubDate>Mon, 28 Dec 2026 09:00:00 GMT</pubDate><description>${'x'.repeat(2000)}</description></item>`.repeat(1100)}</channel></rss>`;
+  assert.ok(huge.length > 2_000_000);
+  const parsedHuge = parseFeedPayload(huge, mockSource);
+  assert.equal(parsedHuge.length, 25);
+  assert.equal(parsedHuge[0].title, 'First');
+
+  // Future-dated item does not displace 25 valid recent items
+  const items = [
+    '<item><title>Broken Clock</title><link>https://example.org/future</link><pubDate>Mon, 01 Jan 2099 00:00:00 GMT</pubDate></item>',
+    ...Array.from({ length: 25 }, (_, i) => {
+      const hour = String(i).padStart(2, '0');
+      return `<item><title>Real ${i}</title><link>https://example.org/r${i}</link><pubDate>Mon, 28 Dec 2026 ${hour}:00:00 GMT</pubDate></item>`;
+    }),
+  ].join('');
+  const parsed = parseFeedPayload(`<rss version="2.0"><channel>${items}</channel></rss>`, mockSource);
+  assert.ok(parsed.every(a => Date.parse(a.publishedAt) <= Date.now() + 15 * 60_000));
+});

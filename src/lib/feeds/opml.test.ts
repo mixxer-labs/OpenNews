@@ -66,6 +66,21 @@ test('maps legacyCatalogUrls onto current DEFAULT_SOURCES without creating opml 
   assert.equal(merged.some(s => s.id.startsWith('opml:')), false);
 });
 
+test('Issue #544: dubisthalle uses canonical trailing slash with legacy migration and politico-eu is not recommended', () => {
+  const dubisthalle = DEFAULT_SOURCES.find(s => s.id === 'dubisthalle');
+  assert.equal(dubisthalle?.url, 'https://dubisthalle.de/feed/');
+  assert.equal(legacyCatalogUrls.dubisthalle, 'https://dubisthalle.de/feed');
+  const migrated = mergeImportedSources(
+    DEFAULT_SOURCES,
+    importOpml('<opml><body><outline text="Du bist Halle" xmlUrl="https://dubisthalle.de/feed"/></body></opml>'),
+  );
+  assert.equal(migrated.length, DEFAULT_SOURCES.length);
+
+  const politico = DEFAULT_SOURCES.find(s => s.id === 'politico-eu');
+  assert.ok(politico, 'politico-eu stays in catalog so existing subscriptions are never dropped');
+  assert.equal(politico?.recommended, false);
+});
+
 test('rejects non-OPML and ignores credentials in feed URLs', () => {
   assert.throws(() => importOpml('<html/>'));
   assert.deepEqual(importOpml('<opml><body><outline xmlUrl="https://user:pass@example.org/feed"/></body></opml>'), []);

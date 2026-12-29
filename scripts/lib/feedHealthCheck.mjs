@@ -72,8 +72,46 @@ export function updateFailureCounts(previousCounts, results, threshold = 2) {
   return { counts, reportable, belowThreshold };
 }
 
+export function isTransientFailure(result) {
+  if (!result || result.ok) return false;
+  if (typeof result.status === 'string') return true;
+  if (result.status === 429 || result.status >= 500) return true;
+  // Issue #544: CDNs/WAFs (e.g. CloudFront on ESPN) can answer HTTP 202 Accepted
+  // with an empty or challenge body; treat that as transient so one retry runs.
+  return result.status === 202;
+}
+
+export function decodeFeedResponseBytes(bytes, contentType = '') {
+  if (!bytes || bytes.byteLength === 0) return '';
+  let charset = '';
+  const headerMatch = String(contentType || '').match(/charset\s*=\s*["']?([^"'\s;]+)/i);
+  if (headerMatch?.[1]) {
+    charset = headerMatch[1].trim().toLowerCase();
+  } else {
+    const head = new TextDecoder('latin1').decode(bytes.subarray(0, Math.min(bytes.byteLength, 1024)));
+    const xmlMatch = head.match(/<\?xml[^>]+encoding\s*=\s*["']([^"']+)["']/i);
+    if (xmlMatch?.[1]) charset = xmlMatch[1].trim().toLowerCase();
+  }
+  let decoded;
+  if (charset && charset !== 'utf-8' && charset !== 'utf8') {
+    try {
+      decoded = new TextDecoder(charset).decode(bytes);
+    } catch {
+      decoded = new TextDecoder('utf-8').decode(bytes);
+    }
+  } else {
+    decoded = new TextDecoder('utf-8').decode(bytes);
+  }
+  return decoded.replace(/^\uFEFF/, '');
+}
+
 export function formatFailureLine(item) {
   const names = Array.isArray(item.names) && item.names.length ? ` (${item.names.join(', ')})` : '';
   const detail = item.detail ? ` ${item.detail}` : '';
   return `- [${item.kind}] ${item.url}${names} (${item.status}${detail}, ${item.consecutiveFailures}× in Folge)`;
+}
+
+export function formatBelowThresholdLine(item, threshold = 2) {
+  const detail = item.detail ? ` ${item.detail}` : '';
+  return `note: - [${item.kind}] ${item.url} (${item.status}${detail}, ${item.consecutiveFailures}/${threshold})`;
 }

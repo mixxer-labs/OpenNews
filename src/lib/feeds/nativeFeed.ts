@@ -18,7 +18,64 @@ import { hasPaywallMarkup, hasRobotsNoArchiveOrNoAi, isPublisherOptedOut } from 
 type DiscoveredFeed = DiscoveredFeedItem;
 
 const NATIVE_FEED_TRUNCATE_CHARS = 1_800_000;
-const nativeFeedValidators = new Map<string, { etag?: string; lastModified?: string; rawText: string }>();
+const MAX_VALIDATOR_ENTRIES = 120;
+const MAX_VALIDATOR_ENTRY_CHARS = 300_000;
+const MAX_VALIDATOR_TOTAL_CHARS = 4_000_000;
+
+interface CachedNativeFeedValidator {
+  etag?: string;
+  lastModified?: string;
+  rawText: string;
+}
+
+const nativeFeedValidators = new Map<string, CachedNativeFeedValidator>();
+let nativeFeedValidatorTotalChars = 0;
+
+function deleteValidatorEntry(url: string): void {
+  const existing = nativeFeedValidators.get(url);
+  if (!existing) return;
+  nativeFeedValidatorTotalChars -= existing.rawText.length;
+  nativeFeedValidators.delete(url);
+}
+
+function getValidatorEntry(url: string): CachedNativeFeedValidator | undefined {
+  const existing = nativeFeedValidators.get(url);
+  if (!existing) return undefined;
+  // Refresh LRU recency on read
+  nativeFeedValidators.delete(url);
+  nativeFeedValidators.set(url, existing);
+  return existing;
+}
+
+function setValidatorEntry(url: string, entry: CachedNativeFeedValidator): void {
+  deleteValidatorEntry(url);
+  if (entry.rawText.length > MAX_VALIDATOR_ENTRY_CHARS) return;
+  while (
+    nativeFeedValidators.size >= MAX_VALIDATOR_ENTRIES
+    || nativeFeedValidatorTotalChars + entry.rawText.length > MAX_VALIDATOR_TOTAL_CHARS
+  ) {
+    const oldest = nativeFeedValidators.keys().next().value;
+    if (oldest === undefined) break;
+    deleteValidatorEntry(oldest);
+  }
+  nativeFeedValidators.set(url, entry);
+  nativeFeedValidatorTotalChars += entry.rawText.length;
+}
+
+export function resetNativeFeedValidators(): void {
+  nativeFeedValidators.clear();
+  nativeFeedValidatorTotalChars = 0;
+}
+
+export function shouldRetryNativeError(error: unknown): boolean {
+  if (error instanceof NativeHttpError) {
+    if (typeof error.retryAfterSeconds === 'number' && error.retryAfterSeconds > 2) {
+      return false;
+    }
+    return error.status >= 500 && error.status !== 501;
+  }
+  return false;
+}
 
 export interface NativeHttpResponse {
   status: number;
@@ -89,24 +146,45 @@ async function getNativeResponse(
 }
 
 async function getNativeText(url: string, timeout = 6500): Promise<string> {
-  const cached = nativeFeedValidators.get(url);
+  const cached = getValidatorEntry(url);
   const condHeaders: Record<string, string> = {};
   if (cached?.etag) condHeaders['If-None-Match'] = cached.etag;
   if (cached?.lastModified) condHeaders['If-Modified-Since'] = cached.lastModified;
-  const resp = await getNativeResponse(url, timeout, condHeaders);
-  if (resp.status === 304 && cached) {
-    return cached.rawText;
+  let resp = await getNativeResponse(url, timeout, condHeaders);
+  if (resp.status === 304) {
+    if (cached) return cached.rawText;
+    // Unexpected 304 without a local body: retry once unconditionally.
+    resp = await getNativeResponse(url, timeout);
+    if (resp.status === 304) return '';
   }
-  const etag = resp.headers['etag'];
-  const lastModified = resp.headers['last-modified'];
-  if (etag || lastModified) {
-    nativeFeedValidators.set(url, { etag, lastModified, rawText: resp.text });
-    if (nativeFeedValidators.size > 120) {
-      const oldest = nativeFeedValidators.keys().next().value;
-      if (oldest !== undefined) nativeFeedValidators.delete(oldest);
-    }
+  const etag = resp.headers['etag']?.trim() || undefined;
+  const lastModified = resp.headers['last-modified']?.trim() || undefined;
+  const contentType = resp.headers['content-type'] || '';
+  if ((etag || lastModified) && isFeedPayloadLike(resp.text, contentType)) {
+    setValidatorEntry(url, { etag, lastModified, rawText: resp.text });
+  } else {
+    deleteValidatorEntry(url);
   }
   return resp.text;
+}
+
+export function fetchNativeFeedText(url: string, timeout = 6500): Promise<string> {
+  return getNativeText(url, timeout);
+}
+
+function sleepAbortable(ms: number, signal: AbortSignal): Promise<boolean> {
+  if (signal.aborted) return Promise.resolve(false);
+  return new Promise((resolve) => {
+    const timer = setTimeout(() => {
+      signal.removeEventListener('abort', onAbort);
+      resolve(true);
+    }, ms);
+    const onAbort = () => {
+      clearTimeout(timer);
+      resolve(false);
+    };
+    signal.addEventListener('abort', onAbort, { once: true });
+  });
 }
 
 /** RSS requests happen on-device; no external proxy or server is required. */
@@ -123,9 +201,21 @@ export async function fetchNativeFeeds(
       const source = sources[next++];
       const url = publicHttpUrl(source.url);
       const failure = { sourceId: source.id, ok: false, count: 0 };
-      if (!url) { onResult?.(failure); continue; }
+      if (!url) { onResult?.({ ...failure, errorKind: 'invalid' }); continue; }
       try {
-        const raw = await loadText(url);
+        let raw: string;
+        try {
+          raw = await loadText(url);
+        } catch (firstError) {
+          if (signal.aborted || !shouldRetryNativeError(firstError)) throw firstError;
+          const retryAfterMs =
+            firstError instanceof NativeHttpError && typeof firstError.retryAfterSeconds === 'number'
+              ? Math.max(0, firstError.retryAfterSeconds * 1000)
+              : 350;
+          const shouldContinue = await sleepAbortable(Math.min(retryAfterMs, 2_000), signal);
+          if (!shouldContinue) continue;
+          raw = await loadText(url);
+        }
         if (signal.aborted) continue;
         const content = raw.length > NATIVE_FEED_TRUNCATE_CHARS
           ? repairTruncatedFeedXml(raw.slice(0, NATIVE_FEED_TRUNCATE_CHARS))
