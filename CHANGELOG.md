@@ -4,6 +4,24 @@ Alle wesentlichen Änderungen an **OpenNews** werden in dieser Datei dokumentier
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-29
+
+### Hinzugefügt
+- **Offline zuerst (Spur B):** Byte-/Anzahl-Budget (`20 MiB` Preload, `60 MiB` manuell) mit LRU-Verdrängung unter Schutz von Lesezeichen/Leseliste (auch bei `QuotaExceededError`-Recovery), `IMAGE_CACHE`-Bereinigung, WLAN-only- und Akku-Gating (`wifiOnlyDownloads` standardmäßig `true`), Paywall-Schutz in `offlinePreload.ts`, persistierte Aktualisierungsmarke (`lastOfflinePackAt`) und Guards gegen korrupte IndexedDB-Einträge.
+- **Story-Qualität & DACH-Clustering (Spur C):** Benchmark von 204 auf **268** handgeprüfte DACH-Fälle erweitert (Personen-/Entitäts-Fehlalarme, dpa/APA/SDA-Agenturkopien, Liveticker-Verlauf, DE/EN cross-lingual); deterministisches Clustering erreicht **Precision 1.0000 / Recall 1.0000** (`tp=200, fp=0, fn=0`) ohne Embeddings. Normalisierte URL-Prüfung, Lead-Drift-Fallback und `sameTextGroup`-Erkennung für Agenturkopien.
+- **Lokale KI, Vorlesen & Übersetzen (Spur D):** Striktes Evidence-Grounding (`groundSummaryBullets`) gegen Halluzinationen, Prompt-Injection-Payloads, Phishing-URLs und erfundene Zahlen; `AudioFocus`-Auto-Resume nach Anrufen und `mediaSession`-Steuerung für die Offline-Hör-Ausgabe; `LocalTranslation.java` mit `checkAvailability`, strikter BCP-47-Prüfung und Offline-Modell-Check.
+- **Performance, Größe & Android-Qualität (Spur F):** Rolldown-Chunking (`app`, `reader-shared`, `lazy-icons`) beseitigt den 24-Chunk-Wasserfall im Reader — **`Reader Open` von `1369 ms` auf `872 ms` (`-36 %`)** gesenkt, JS-Chunks von 95 auf 70 (Precache 106 → 81 Einträge). R8 (`minifyEnabled`) und `shrinkResources` für Release-AABs aktiviert, idempotente ProGuard-Regeln in `sync-plugins.sh`, `MainActivity.java` gegen Share-Intent-Replay bei Rotation/Foldable/Process Death gehärtet, sowie neuer Desktop-`1440×900`-WCAG-2.2-AA-Test.
+
+### Geändert
+- **Feeds & Verlässlichkeit (Spur A, Issue #544):** `dubisthalle` auf kanonischen Trailing-Slash umgestellt (`legacyCatalogUrls`), `politico-eu` wegen Cloudflare-`403` auf `recommended: false` (Abo bleibt erhalten), KEXP-Stream auf offiziellen AAC-Stream (`kexp160.aac`, HTTP `200`, synchron mit `AutoAudioCatalog.java`) gewechselt.
+- **Oberfläche & Barrierefreiheit (Spur E):** Dark-Mode-`--accent-ink`- und Light-Mode-Rose/Emerald-Kontraste auf WCAG 2.2 AA angehoben, klare nächste Aktionen in leeren/gefilterten Ansichten, `role="progressbar"` in `DailyEditionPanel` und `aria-hidden` auf dekorativen Icons.
+- **Abhängigkeiten & Wartung:** Dependabot-Updates (`#545`, `#549` inkl. aktualisierter `THIRD_PARTY_NOTICES.md`), `biome.json`-Schema auf `2.6.12` angeglichen und `0.6.0`→`0.7.0`-Upgrade-E2E-Test ergänzt.
+
+### Behoben
+- Transiente `HTTP 202 invalid-body`-Antworten im Feed-Health-Check werden einmalig wiederholt; BOM-/ISO-8859-1-/Windows-1252-Dekodierung, Truncation-Repair für kaputtes XML, Zukunfts-/Altdaten-Klemmung, LRU-Conditional-GET-Cache sowie Redirect-Loop-Schutz und `SafeHttp.isSafeHttpsUrl` in Android `SafeHttp.java`/`AutoFeedFetcher.java`.
+- `LocalTranslation.java`: `PluginCall.reject`-Überladung für `Throwable` (`Exception | LinkageError`) korrigiert.
+- `e2e/chrome-builtin-ai.spec.ts`: Mock-Zusammenfassung an den neuen Evidence-Grounding-Filter angepasst.
+
 ## [0.6.0] - 2026-12-27
 
 ### Hinzugefügt
