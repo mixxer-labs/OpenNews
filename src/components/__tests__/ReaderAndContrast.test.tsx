@@ -306,7 +306,7 @@ describe('Track E UI polish, contrast & empty-state actions', () => {
         />
         <PrivacyPage
           supportEmail=""
-          sourceUrl="https://github.com/mixxermannipro/OpenNews"
+          sourceUrl="https://github.com/mixxer-labs/OpenNews"
           privacyUrl="https://opennews-app.pages.dev/datenschutz/"
           imprintUrl="https://opennews-app.pages.dev/impressum/"
           allowDirectFetch={false}

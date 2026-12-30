@@ -5,7 +5,7 @@ import { parseStoryPool, type StoryPool } from './poolSchema.ts';
 export const STORY_POOL_CACHE_KEY = 'opennews_story_pool_v1';
 export const STORY_POOL_ETAG_KEY = 'opennews_story_pool_etag';
 export const DEFAULT_STORY_POOL_URL =
-  'https://raw.githubusercontent.com/mixxermannipro/OpenNews/pool/pool.json';
+  'https://raw.githubusercontent.com/mixxer-labs/OpenNews/pool/pool.json';
 
 export interface StoryPoolEnv {
   VITE_STORY_POOL?: string;

@@ -381,7 +381,7 @@ test('offers a project contact link for voluntary beta feedback and privacy requ
   await enterApp(page);
   await page.getByRole('button', { name: 'Profil', exact: true }).click();
 
-  const expectedIssueLink = 'https://github.com/mixxermannipro/OpenNews/issues';
+  const expectedIssueLink = 'https://github.com/mixxer-labs/OpenNews/issues';
   await expect(page.getByRole('link', { name: 'Kontakt und Feedback' })).toHaveAttribute(
     'href',
     /^(mailto:|https:\/\/github\.com\/mixxermannipro\/OpenNews\/issues)/,

@@ -30,10 +30,10 @@ Version: `0.6.0` (Build `18`, Lizenz: `MIT`)
 
 ## Open Source, Lizenz & Verbreitung
 
-- Quellcode: https://github.com/mixxermannipro/OpenNews
+- Quellcode: https://github.com/mixxer-labs/OpenNews
 - Lizenz (MIT): https://opensource.org/license/mit
-- Repository-Lizenzdatei: https://github.com/mixxermannipro/OpenNews/blob/main/LICENSE
-- Quellen & Nutzungsrechte: https://github.com/mixxermannipro/OpenNews/blob/main/docs/legal/quellen-rechte.md
-- Drittlizenzen: https://github.com/mixxermannipro/OpenNews/blob/main/THIRD_PARTY_NOTICES.md
-- Marke und Logo sind nicht mitlizenziert: https://github.com/mixxermannipro/OpenNews/blob/main/TRADEMARKS.md
+- Repository-Lizenzdatei: https://github.com/mixxer-labs/OpenNews/blob/main/LICENSE
+- Quellen & Nutzungsrechte: https://github.com/mixxer-labs/OpenNews/blob/main/docs/legal/quellen-rechte.md
+- Drittlizenzen: https://github.com/mixxer-labs/OpenNews/blob/main/THIRD_PARTY_NOTICES.md
+- Marke und Logo sind nicht mitlizenziert: https://github.com/mixxer-labs/OpenNews/blob/main/TRADEMARKS.md
 - Geschlossener Google-Play-Test: https://play.google.com/apps/testing/io.opennews.app

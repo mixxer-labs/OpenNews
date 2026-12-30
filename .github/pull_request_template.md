@@ -17,7 +17,7 @@ Welches Problem löst das?
 - [ ] Alle meine Commits tragen ein `Signed-off-by` (erzeugt mit `git commit -s`).
       Damit bestätige ich, dass ich berechtigt bin, meinen Beitrag unter der
       Projektlizenz **MIT** einzureichen (siehe
-      [CONTRIBUTING.md](https://github.com/mixxermannipro/OpenNews/blob/main/CONTRIBUTING.md#lizenz-und-beiträge)).
+      [CONTRIBUTING.md](https://github.com/mixxer-labs/OpenNews/blob/main/CONTRIBUTING.md#lizenz-und-beiträge)).
 - [ ] Separat lizenzierte Inhalte (z. B. Schriften, Bilder, Logos) sind im
       PR gekennzeichnet, inkl. Rechteinhaber und Lizenz.
 

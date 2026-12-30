@@ -171,7 +171,7 @@ describe('LiteRT-LM Model Manager & Play AI Report Flow', () => {
       expect(preview).not.toContain('Ein erster langer Absatz');
 
       const githubLink = screen.getByTestId('ai-report-github-link');
-      expect(githubLink).toHaveAttribute('href', expect.stringContaining('https://github.com/mixxermannipro/OpenNews/issues/new'));
+      expect(githubLink).toHaveAttribute('href', expect.stringContaining('https://github.com/mixxer-labs/OpenNews/issues/new'));
       expect(fetchSpy).not.toHaveBeenCalled();
 
       fireEvent.click(screen.getByTestId('ai-report-save-local'));

@@ -5,7 +5,7 @@
 ## Verantwortlicher und Kontakt
 
 - **Verantwortlicher:** Manuel Blasaditsch, Betreiber des OpenNews-Projekts. Ladungsfähige Anschrift und E-Mail stehen im [Impressum der Projektwebsite](https://opennews-app.pages.dev/impressum/) und im Play-Store-Kontakt des Veröffentlichers.
-- **Datenschutzkontakt:** über die im Impressum/Store hinterlegte Kontaktadresse oder über [GitHub Issues](https://github.com/mixxermannipro/OpenNews/issues). Support-Anfragen aus der App laufen – je nach Konfiguration – als E-Mail-Entwurf an die dort hinterlegte Adresse (`VITE_SUPPORT_EMAIL`) oder zu diesen GitHub Issues.
+- **Datenschutzkontakt:** über die im Impressum/Store hinterlegte Kontaktadresse oder über [GitHub Issues](https://github.com/mixxer-labs/OpenNews/issues). Support-Anfragen aus der App laufen – je nach Konfiguration – als E-Mail-Entwurf an die dort hinterlegte Adresse (`VITE_SUPPORT_EMAIL`) oder zu diesen GitHub Issues.
 - **Hosting:** Die Web-App und die Projektwebsite laufen bei **Cloudflare Pages** (Cloudflare, Inc., USA; weltweites Edge-Netz, auch in der EU). Ein selbst betriebener OpenNews-Server (Express) ist als Alternative vorgesehen. Rechtsgrundlagen, Empfänger und Drittland-Übermittlungen stehen im Überblick unten ([Art. 13 DSGVO](https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng/)).
 
 ## Hosting, Server-Logs und Speicherdauer (minimiert)

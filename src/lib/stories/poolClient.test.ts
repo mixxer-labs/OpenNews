@@ -129,6 +129,6 @@ describe('poolClient', () => {
       },
     });
     assert.equal(pool, null);
-    assert.equal(seenUrls[0], 'https://raw.githubusercontent.com/mixxermannipro/OpenNews/pool/pool.json');
+    assert.equal(seenUrls[0], 'https://raw.githubusercontent.com/mixxer-labs/OpenNews/pool/pool.json');
   });
 });
