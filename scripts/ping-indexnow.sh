@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # SPDX-FileCopyrightText: 2026 Manuel Blasaditsch
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: MIT
 # Submit all URLs from the OpenNews sitemap to IndexNow (Bing, DuckDuckGo, Yandex, AI crawlers).
 set -euo pipefail
 

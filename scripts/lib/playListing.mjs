@@ -43,7 +43,7 @@ export function parseStoreListing(markdown) {
         throw new Error(`${lang} ${field} has ${length} characters (limit ${PLAY_LIMITS[field]})`);
       }
     }
-    if (!entry.fullDescription.includes('AGPL-3.0-or-later')) {
+    if (!entry.fullDescription.includes('MIT')) {
       throw new Error(`${lang} fullDescription does not carry the canonical license wording`);
     }
   }

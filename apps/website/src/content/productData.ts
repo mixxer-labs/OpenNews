@@ -254,7 +254,7 @@ export function loadProductData(repoRootOverride?: string): ProductData {
     readFileSync(join(repoRoot, 'version.properties'), 'utf8'),
   );
   const rootPkg = JSON.parse(readFileSync(join(repoRoot, 'package.json'), 'utf8')) as { license?: string };
-  const license = (rootPkg.license ?? 'AGPL-3.0-or-later').trim();
+  const license = (rootPkg.license ?? 'MIT').trim();
   const changelogEntries = parseChangelogMarkdown(
     readFileSync(join(repoRoot, 'CHANGELOG.md'), 'utf8'),
   );

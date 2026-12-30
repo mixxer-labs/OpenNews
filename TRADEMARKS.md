@@ -1,6 +1,6 @@
 # Markenrichtlinien (Trademarks)
 
-Der Name **OpenNews** sowie das OpenNews-Logo und die App-Icons (`public/logo.png`, `public/icon.svg`, `public/pwa-*.png`, `public/apple-touch-icon.png` und abgeleitete App-Icons) sind Marken bzw. Kennzeichen von **Manuel Blasaditsch** und werden **nicht** unter der AGPL-3.0-or-later mitlizenziert.
+Der Name **OpenNews** sowie das OpenNews-Logo und die App-Icons (`public/logo.png`, `public/icon.svg`, `public/pwa-*.png`, `public/apple-touch-icon.png` und abgeleitete App-Icons) sind Marken bzw. Kennzeichen von **Manuel Blasaditsch** und werden **nicht** unter der MIT mitlizenziert.
 
 ## Regeln für Forks und Weiterverbreitung
 

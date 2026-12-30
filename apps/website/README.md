@@ -42,4 +42,4 @@ Damit normale Releases und Website-Änderungen die Live-Seite automatisch aktual
 
 ## Lizenz
 
-Eigener Code und eigene Inhalte stehen unter **AGPL-3.0-or-later** ([LICENSE](../../LICENSE), [LICENSES/AGPL-3.0-or-later.txt](../../LICENSES/AGPL-3.0-or-later.txt)). Name und Logo sind nicht mitlizenziert ([TRADEMARKS.md](../../TRADEMARKS.md)). Schriften (`public/fonts/`) stehen unter `OFL-1.1`.
+Eigener Code und eigene Inhalte stehen unter **MIT** ([LICENSE](../../LICENSE), [LICENSES/MIT.txt](../../LICENSES/MIT.txt)). Name und Logo sind nicht mitlizenziert ([TRADEMARKS.md](../../TRADEMARKS.md)). Schriften (`public/fonts/`) stehen unter `OFL-1.1`.

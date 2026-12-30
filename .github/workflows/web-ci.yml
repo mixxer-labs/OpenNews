@@ -29,9 +29,9 @@ jobs:
       - name: Identify changed areas (run all if uncertain)
         id: scope
         run: node .github/scripts/ci-scope.mjs
-      - name: License consistency (AGPL-3.0-or-later everywhere)
+      - name: License consistency (MIT everywhere)
         run: npm run license:check
-      - name: Third-party notices up to date and AGPL-compatible
+      - name: Third-party notices up to date and MIT-compatible
         run: npm run notices:check
       - name: Install REUSE
         run: python3 -m pip install --break-system-packages reuse==6.3.0

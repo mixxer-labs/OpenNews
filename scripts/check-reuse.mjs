@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 /**
  * Runs `reuse lint --json` and fails on every finding except the one
  * documented historical exception: LICENSES/Apache-2.0.txt is retained
- * verbatim as evidence of the pre-AGPL history (see docs/licensing.md),
+ * verbatim as evidence of the pre-MIT history (see docs/licensing.md),
  * and no current file uses Apache-2.0, so REUSE reports it as unused.
  * Any other unused, missing or invalid license fails the check.
  */
