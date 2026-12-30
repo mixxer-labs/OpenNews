@@ -1,14 +1,12 @@
 /* ── Social Media Hub: Stories Strip, 9:16 Shorts Shelf, Clips Theater & Audio Deck ── */
 .media-stories-strip,
-.media-shorts-shelf,
-.clips-scroller {
+.media-shorts-shelf {
   scrollbar-width: none;
   -ms-overflow-style: none;
 }
 
 .media-stories-strip::-webkit-scrollbar,
-.media-shorts-shelf::-webkit-scrollbar,
-.clips-scroller::-webkit-scrollbar {
+.media-shorts-shelf::-webkit-scrollbar {
   display: none;
 }
 
@@ -27,10 +25,6 @@
   transform: scale(var(--press-scale));
   filter: brightness(var(--press-brightness));
   transition-duration: var(--motion-press-active);
-}
-
-.clips-heart-burst {
-  animation: clips-heart-pop 720ms var(--motion-ease) forwards;
 }
 
 .media-eq {
@@ -144,9 +138,4 @@
   [data-nav-hidden="true"] .mini-audio-player {
     bottom: calc(max(env(safe-area-inset-bottom, 0px), 10px) + 8px);
   }
-}
-
-.clips-slide-item {
-  content-visibility: auto;
-  contain-intrinsic-size: 100dvh;
 }

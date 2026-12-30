@@ -46,6 +46,7 @@
 }
 
 @media (prefers-reduced-transparency: reduce) {
+  .status-bar-scrim,
   .liquid-glass-dock,
   .glass-icon,
   .app-header,
@@ -61,7 +62,9 @@
     backdrop-filter: none;
   }
 
+  .status-bar-scrim,
   .app-header,
+  .onboarding-actions,
   .reader-toolbar-glass,
   .reader-actions {
     background: var(--canvas);

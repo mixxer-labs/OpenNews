@@ -107,7 +107,7 @@ export async function handleArticleExtract(
       return {
         status: 200,
         headers: { 'Cache-Control': 'no-store' },
-        body: { paragraphs: [], headingIndexes: [], unavailable: true },
+        body: { paragraphs: [], headingIndexes: [], unavailable: true, optOut: true },
         kind: 'json',
       };
     }
@@ -142,7 +142,7 @@ export async function handleArticleExtract(
       return {
         status: 200,
         headers: { 'Cache-Control': 'no-store' },
-        body: { paragraphs: [], headingIndexes: [], unavailable: true },
+        body: { paragraphs: [], headingIndexes: [], unavailable: true, optOut: true },
         kind: 'json',
       };
     }

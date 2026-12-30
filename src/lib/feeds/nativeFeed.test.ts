@@ -101,6 +101,7 @@ test('extractNativeArticle enforces opt-out domains, X-Robots-Tag noarchive/noai
   );
   assert.deepEqual(optedOut.paragraphs, []);
   assert.equal(optedOut.unavailable, true);
+  assert.equal(optedOut.optOut, true);
 
   const noAi = await extractNativeArticle(
     'https://news.example.org/noai',
@@ -110,6 +111,7 @@ test('extractNativeArticle enforces opt-out domains, X-Robots-Tag noarchive/noai
   );
   assert.deepEqual(noAi.paragraphs, []);
   assert.equal(noAi.unavailable, true);
+  assert.equal(noAi.optOut, true);
 
   const paywall = await extractNativeArticle(
     'https://news.example.org/paid',
