@@ -3,6 +3,16 @@ import path from 'node:path';
 
 export const EXPECTED_LICENSE = 'MIT';
 
+/** Malformed MIT identifiers such as `MIT-3.0-or-later` left over from an AGPL id. */
+export function findMalformedMitIds(text) {
+  const pattern = /MIT(?:-v?\d+(?:\.\d+)+[\w.-]*|\s+v?\d+(?:\.\d+)+[\w.-]*)/g;
+  const found = [];
+  for (const match of text.matchAll(pattern)) {
+    found.push({ index: match.index, snippet: text.slice(match.index, match.index + 24) });
+  }
+  return found;
+}
+
 /** Leftover AGPL identifiers anywhere in the source tree. */
 export function findLeftoverAgplIds(text) {
   const pattern = /AGPL-3\.0(?![\w-])/g;
@@ -15,6 +25,18 @@ export function findLeftoverAgplIds(text) {
 
 function readJson(root, rel) {
   return JSON.parse(fs.readFileSync(path.join(root, rel), 'utf8'));
+}
+
+function walkAll(dir, out = []) {
+  if (!fs.existsSync(dir)) return out;
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      if (entry.name === 'node_modules' || entry.name === '.git') continue;
+      walkAll(full, out);
+    } else if (/\.(ts|tsx|mjs|js|md|txt|json|toml|html|xml)$/.test(entry.name)) out.push(full);
+  }
+  return out;
 }
 
 function walk(dir, out = []) {
@@ -90,10 +112,23 @@ export function collectLicenseChecks(root) {
   }
   add('no leftover AGPL-3.0 in src/ and apps/website/src/', leftoverHits.length === 0, leftoverHits.join('; ') || 'none');
 
+  const malformedHits = [];
+  for (const dir of [...scanDirs, path.join(root, 'scripts'), path.join(root, 'docs'), path.join(root, 'apps/website/public')]) {
+    const files = fs.existsSync(dir) && fs.statSync(dir).isDirectory() ? walkAll(dir) : [];
+    for (const file of files) {
+      if (file.includes('licenseConsistency')) continue;
+      const text = fs.readFileSync(file, 'utf8');
+      for (const hit of findMalformedMitIds(text)) {
+        malformedHits.push(`${path.relative(root, file)} @${hit.index}: ${hit.snippet.trim()}`);
+      }
+    }
+  }
+  add('no malformed MIT identifiers', malformedHits.length === 0, malformedHits.join('; ') || 'none');
+
   const storeText = fs.readFileSync(path.join(root, 'docs/store/play-store-listing.md'), 'utf8');
   add(
     'store texts carry the canonical license wording',
-    storeText.includes('MIT') && storeText.toLowerCase().includes('open source'),
+    storeText.includes('Open Source (MIT)') && storeText.includes('open source (MIT)'),
     'docs/store/play-store-listing.md (DE + EN)',
   );
 

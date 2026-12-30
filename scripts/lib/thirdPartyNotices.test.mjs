@@ -2,18 +2,18 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   findIncompatible,
-  isAgplCompatibleLicense,
+  isMitCompatibleLicense,
   parseLockPackages,
 } from './thirdPartyNotices.mjs';
 
 test('permissive licenses are MIT-compatible, others are not', () => {
   for (const lic of ['MIT', 'Apache-2.0', 'BSD-2-Clause', 'BSD-3-Clause', 'ISC', '0BSD', 'BlueOak-1.0.0']) {
-    assert.equal(isAgplCompatibleLicense(lic), true, lic);
+    assert.equal(isMitCompatibleLicense(lic), true, lic);
   }
   for (const lic of ['UNLICENSED', 'UNKNOWN', 'GPL-3.0-only', 'LicenseRef-Proprietary', undefined]) {
-    assert.equal(isAgplCompatibleLicense(lic), false, String(lic));
+    assert.equal(isMitCompatibleLicense(lic), false, String(lic));
   }
-  assert.equal(isAgplCompatibleLicense('(MIT OR Apache-2.0)'), true);
+  assert.equal(isMitCompatibleLicense('(MIT OR Apache-2.0)'), true);
 });
 
 test('parseLockPackages keeps production packages only and excludes the root', () => {

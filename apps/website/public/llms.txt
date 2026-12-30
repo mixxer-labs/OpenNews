@@ -31,7 +31,7 @@ Version: `0.6.0` (Build `18`, Lizenz: `MIT`)
 ## Open Source, Lizenz & Verbreitung
 
 - Quellcode: https://github.com/mixxermannipro/OpenNews
-- Lizenz (MIT): https://www.gnu.org/licenses/agpl-3.0.html
+- Lizenz (MIT): https://opensource.org/license/mit
 - Repository-Lizenzdatei: https://github.com/mixxermannipro/OpenNews/blob/main/LICENSE
 - Quellen & Nutzungsrechte: https://github.com/mixxermannipro/OpenNews/blob/main/docs/legal/quellen-rechte.md
 - Drittlizenzen: https://github.com/mixxermannipro/OpenNews/blob/main/THIRD_PARTY_NOTICES.md

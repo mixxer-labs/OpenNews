@@ -16,7 +16,7 @@ export const MIT_COMPATIBLE_LICENSES = new Set([
   'MIT-0',
 ]);
 
-export function isAgplCompatibleLicense(license) {
+export function isMitCompatibleLicense(license) {
   if (typeof license !== 'string') return false;
   // SPDX expressions such as "(MIT OR Apache-2.0)" are accepted when every
   // alternative is allowlisted.
@@ -52,7 +52,7 @@ export function parseLockPackages(lock) {
 }
 
 export function findIncompatible(packages) {
-  return packages.filter((p) => !isAgplCompatibleLicense(p.license));
+  return packages.filter((p) => !isMitCompatibleLicense(p.license));
 }
 
 const STATIC_SECTIONS = `## Schriften (Fonts)
@@ -68,7 +68,7 @@ unter der SIL Open Font License 1.1 (OFL-1.1):
 ## Marken, Sender- und Verlagslogos, Screenshots
 
 Name und Logo von OpenNews sowie die App-Icons sind Marken bzw. Kennzeichen
-von Manuel Blasaditsch und **nicht** unter der MIT mitlizenziert
+von Manuel Blasaditsch und **nicht** unter der MIT-Lizenz mitlizenziert
 (siehe \`TRADEMARKS.md\` und \`LICENSES/LicenseRef-OpenNewsTrademarks.txt\`).
 
 Sender- und Verlagslogos (\`public/source-icons/\`), App-Screenshots und

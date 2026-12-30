@@ -18,7 +18,7 @@ const SCREENSHOT_FILES = [
   'widget.webp',
 ] as const;
 
-const GNU_MIT_URL = 'https://www.gnu.org/licenses/agpl-3.0.html';
+const MIT_LICENSE_URL = 'https://opensource.org/license/mit';
 
 const DEFAULT_GOOGLE_SITE_VERIFICATION = 'QgZHgxHP8tPulBF9XU16_nGnNHHR5VRk_p2ofiPTLeg';
 const DEFAULT_BING_SITE_VERIFICATION = 'D6DB1F8E88BCF5F6E355309389AE407B';
@@ -98,7 +98,7 @@ function applicationData(canonical: string, baseUrl: string, english: boolean) {
     url: `${baseUrl}/app/`,
     downloadUrl: site.playStoreUrl ?? 'https://play.google.com/apps/testing/io.opennews.app',
     codeRepository: site.sourceUrl,
-    license: GNU_MIT_URL,
+    license: MIT_LICENSE_URL,
     softwareVersion: version,
     dateModified: latestReleaseDate,
     isAccessibleForFree: true,

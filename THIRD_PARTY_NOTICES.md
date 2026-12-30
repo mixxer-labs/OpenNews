@@ -150,7 +150,7 @@ unter der SIL Open Font License 1.1 (OFL-1.1):
 ## Marken, Sender- und Verlagslogos, Screenshots
 
 Name und Logo von OpenNews sowie die App-Icons sind Marken bzw. Kennzeichen
-von Manuel Blasaditsch und **nicht** unter der MIT mitlizenziert
+von Manuel Blasaditsch und **nicht** unter der MIT-Lizenz mitlizenziert
 (siehe `TRADEMARKS.md` und `LICENSES/LicenseRef-OpenNewsTrademarks.txt`).
 
 Sender- und Verlagslogos (`public/source-icons/`), App-Screenshots und
