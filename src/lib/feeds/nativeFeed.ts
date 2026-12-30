@@ -280,18 +280,18 @@ export async function extractNativeArticle(
   articleTitle?: string,
   optOutDomainsCsv?: string,
   loadResponse = getNativeResponse,
-): Promise<{ paragraphs: string[]; headingIndexes?: number[]; ogImage?: string; unavailable?: boolean; blockedWall?: boolean }> {
+): Promise<{ paragraphs: string[]; headingIndexes?: number[]; ogImage?: string; unavailable?: boolean; blockedWall?: boolean; optOut?: boolean }> {
   const target = publicHttpUrl(url);
   if (!target) return { paragraphs: [], unavailable: true };
   if (isPublisherOptedOut(target, optOutDomainsCsv)) {
-    return { paragraphs: [], headingIndexes: [], unavailable: true };
+    return { paragraphs: [], headingIndexes: [], unavailable: true, optOut: true };
   }
   const resp = await loadResponse(target, 7000);
   const rawHtml = resp.text;
   if (!rawHtml || rawHtml.length > 4_000_000) return { paragraphs: [], unavailable: true };
   const headers = new Headers(resp.headers);
   if (hasRobotsNoArchiveOrNoAi(headers, rawHtml)) {
-    return { paragraphs: [], headingIndexes: [], unavailable: true };
+    return { paragraphs: [], headingIndexes: [], unavailable: true, optOut: true };
   }
   if (hasPaywallMarkup(rawHtml)) {
     return { paragraphs: [], headingIndexes: [], unavailable: true, blockedWall: true };

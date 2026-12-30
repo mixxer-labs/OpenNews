@@ -53,10 +53,10 @@ export function DailyBriefingSettings({ settings, onChange }: { settings: Settin
   return <section className="liquid-glass space-y-3 rounded-[26px] p-5">
     <h2 className="font-semibold">{t('briefingTitle')}</h2>
     <p className="text-sm">{t('briefingDesc')}</p>
-    <label className="flex items-center gap-3 text-sm">
-      <input type="checkbox" checked={settings.enabled} disabled={busy}
+    <label className="preference-row justify-between px-0 text-sm">
+      <span>{t('briefingEnableLabel')}</span>
+      <input type="checkbox" role="switch" checked={settings.enabled} disabled={busy}
         onChange={event => void save({ ...settings, enabled: event.target.checked })} />
-      {t('briefingEnableLabel')}
     </label>
     <label className="flex items-center gap-3 text-sm">
       {t('briefingTimeLabel')}

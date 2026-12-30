@@ -36,7 +36,7 @@ const shortChannels = [
   ['esa-clips', 'European Space Agency', 'UCIBaDdAbGlFDeS33shmlD0A', 'science', 'European spaceflight, astronomy and missions.', 'ESA', 'en', 'EU'],
   ['bbc-yt', 'BBC News Video', 'UC16niRr50-MSBwiO3YDb3RA', 'europe', 'Breaking news reports, explainers and vertical Shorts.', 'BBC', 'en', 'UK'],
   ['guardian-yt', 'The Guardian Video', 'UCHpw8xwDNhU9gdohEcJu4aA', 'europe', 'Documentaries, global reporting and news Shorts.', 'GDN', 'en', 'UK'],
-  ['vox-yt', 'Vox', 'UCLXo7UDZvByw2ixzpQCufnA', 'society', 'Visual journalism, explainers and vertical clips.', 'VOX', 'en', 'US'],
+  ['vox-yt', 'Vox', 'UCLXo7UDZvByw2ixzpQCufnA', 'society', 'Visual journalism, explainers and concise reports.', 'VOX', 'en', 'US'],
   ['veritasium-yt', 'Veritasium', 'UCHnyfMqiRRG1u-2MsSQLbXA', 'science', 'Science, physics, engineering and curiosity Shorts.', 'VER', 'en', 'US'],
   ['kurzgesagt-en', 'Kurzgesagt – In a Nutshell', 'UCsXVk37bltHxD1rDPwtNM8Q', 'science', 'Animated science, philosophy and future explainers.', 'KG', 'en', 'INT'],
   ['ted-ed-yt', 'TED-Ed', 'UCsooa4yRKGN_zEE8iknghZA', 'science', 'Short animated lessons across science and history.', 'TED', 'en', 'US'],

@@ -243,7 +243,7 @@ export const DE = {
   readerAnalyzing: 'Analysiere …',
   readerRunDeviceAI: 'Auf dem Gerät zusammenfassen',
   readerRefreshAI: 'KI aktualisieren',
-  readerConnectAI: 'KI-Key verbinden',
+  readerConnectAI: 'KI-Einstellungen',
 
   // Briefing
   briefingTrigger: 'Tagesüberblick',
@@ -281,7 +281,7 @@ export const DE = {
   settingsBackupImport: 'Sicherung importieren',
   settingsBackupDesc: 'Sichere dein komplettes Profil als Datei: Abos, Einstellungen, Reader, Lesezeichen, Verlauf und Interessen. API-Schlüssel werden nie gespeichert. Beim Import werden die Inhalte zusammengeführt.',
   settingsPrivacyNote1: 'Deine Einstellungen, Interessen und Leseliste werden auf diesem Gerät gespeichert. OpenNews braucht dafür kein Konto. Unten im Transparenz-Log siehst du, wann zuletzt was an wen ging.',
-  settingsPrivacyNote2: 'Im Web lädt der OpenNews-Server deine Feeds für dich – er sieht dabei deine IP-Adresse und deine abonnierten Quellen. Auf Android lädt die App die Feeds direkt, ohne Server. Wenn du eine externe KI oder Cloud-Stimme verwendest, geht der jeweilige Text an den von dir gewählten Anbieter.',
+  settingsPrivacyNote2: 'Im Web lädt der OpenNews-Server deine Feeds für dich – er sieht dabei deine IP-Adresse und deine abonnierten Quellen. Auf Android lädt die App die Feeds direkt, ohne Server. KI-Zusammenfassungen und Vorlesen laufen ausschließlich lokal auf deinem Gerät.',
   settingsPrivacyContact: 'Datenschutzkontakt',
   settingsPrivacyPolicy: 'Vollständige Datenschutzerklärung',
   settingsImprint: 'Impressum',
@@ -370,7 +370,7 @@ export const DE = {
 
   // Multi-Provider TTS
   ttsTitle: 'Vorlesen & Stimmen (TTS)',
-  ttsSubtitle: 'Systemstimme oder eigene KI-Stimmen pro Szenario',
+  ttsSubtitle: 'Lokale Systemstimme – privat und offline',
   ttsProviderLabel: 'Vorlese-Anbieter',
   ttsScenarioArticle: 'Artikel',
   ttsScenarioBriefing: 'Tagesüberblick',
@@ -529,7 +529,7 @@ export const DE = {
   onboardingFormatsDesc: 'OpenNews stellt passende Quellen, Radiosender und Ansichten automatisch zusammen. Alles bleibt später änderbar.',
   onboardingFormatTextDesc: 'Artikel, Eilmeldungen & Hintergründe',
   onboardingFormatAudioDesc: 'Nachrichten-Podcasts & Audio-Briefings',
-  onboardingFormatVideoDesc: 'Video-Beiträge & Hochformat-Clips',
+  onboardingFormatVideoDesc: 'Video-Beiträge & Reportagen',
   onboardingFormatRadioDesc: 'Live-Nachrichten- & Musikradio',
   onboardingAutoSummary: 'Startauswahl: {sources} Quellen · {stations} Radiosender',
   onboardingCustomizePacks: 'Starterpakete & Einzelauswahl',
@@ -576,7 +576,7 @@ export const DE = {
   settingsHideMediaDesc: 'Blendet den Medien-Tab (Radio, Clips & Podcasts) in der Navigation aus.',
   settingsLanguageExplain: 'App-Sprache bestimmt Menüs und Buttons. Inhaltssprachen und Region steuern, aus welchen Ländern und Sprachen Meldungen erscheinen.',
   settingsDeveloperTitle: 'Entwickler-Optionen',
-  settingsDeveloperDesc: 'Eigene KI- und Vorlese-Endpunkte, Web-Schlüssel-Speicherung und Diagnose.',
+  settingsDeveloperDesc: 'Lokale Fehlerprotokolle und Diagnose.',
   settingsStarterPacksHint: 'Oder wähle ein Starterpaket – es setzt passende Themen und Quellen auf einmal.',
   settingsUnifiedLookDesc: 'Design, Textgröße und Schrift gelten einheitlich für App und Reader.',
   readerMoreAiTools: 'Weitere KI-Werkzeuge',
@@ -701,7 +701,7 @@ export const DE = {
   backupPassphrasePlaceholder: 'Passphrase (mind. 8 Zeichen) – leer = unverschlüsselt',
   backupPassphraseHelp: 'Mit Passphrase wird die exportierte Datei verschlüsselt; beim Import muss dieselbe Passphrase eingegeben sein. Vergessene Passphrase = Datei nicht mehr lesbar, auch für uns nicht.',
   aiPrivacyNote: 'Ehrlich gesagt: Für eine Zusammenfassung gehen Titel, Quelle und bis zu ca. 6.000 Zeichen Artikeltext an den gewählten Anbieter (Frage an den Artikel: bis ca. 12.000 Zeichen). Im Web läuft das über unseren Server, der deinen Schlüssel nur kurz durchreicht und nichts speichert; auf Android direkt an den Anbieter. Mit „Automatisch zusammenfassen“ passiert das schon beim Öffnen eines Artikels.',
-  ttsPrivacyNote: 'Zum Vorlesen gehen bis zu ca. 2.800 Zeichen Text pro Stück an den oben gewählten Anbieter – im Web über unseren Server (Schlüssel nur kurz durchgereicht, nichts gespeichert), auf Android direkt. Die Systemstimme arbeitet lokal und sendet nichts.',
+  ttsPrivacyNote: 'Das Vorlesen nutzt ausschließlich die lokale Systemstimme deines Geräts und sendet keinen Artikeltext an externe Server.',
   readerAiSentNote: 'Gesendet wurden nur Titel, Quelle und bis zu ca. 6.000 Zeichen Artikeltext an den oben genannten Anbieter. Details im Transparenz-Log (Profil → Datenschutz).',
   homeFreeOnly: 'Frei lesbar',
   settingsHidePaywalled: 'Nur frei lesbare Artikel zeigen',

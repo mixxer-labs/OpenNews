@@ -25,7 +25,7 @@ export type ArticleExtractWorkerMessage =
 function runExtract(input: ArticleExtractWorkerInput): ExtractedArticlePayload {
   const headers = new Headers(input.responseHeaders);
   if (hasRobotsNoArchiveOrNoAi(headers, input.rawHtml)) {
-    return { paragraphs: [], headingIndexes: [], unavailable: true };
+    return { paragraphs: [], headingIndexes: [], unavailable: true, optOut: true };
   }
   if (hasPaywallMarkup(input.rawHtml)) {
     return { paragraphs: [], headingIndexes: [], unavailable: true, blockedWall: true };

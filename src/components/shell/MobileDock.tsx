@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type ComponentType, type CSSProperties, type PointerEvent, type RefObject } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ComponentType, type CSSProperties, type PointerEvent, type RefObject } from 'react';
 import {
   DOCK_DRAG_THRESHOLD_PX,
   isPointOutsideCancelZone,
@@ -65,6 +65,47 @@ export function MobileDock({
   const [dragging, setDragging] = useState(false);
   const [scrubbing, setScrubbing] = useState(false);
   const [scrubTarget, setScrubTarget] = useState<number | null>(null);
+  const [keyboardOpen, setKeyboardOpen] = useState(false);
+
+  useEffect(() => {
+    const isTextEntry = (target: EventTarget | null): boolean => {
+      if (!(target instanceof HTMLElement)) return false;
+      if (target.isContentEditable) return true;
+      if (target.tagName === 'TEXTAREA') return true;
+      if (target.tagName === 'INPUT') {
+        const type = (target as HTMLInputElement).type.toLowerCase();
+        return !['checkbox', 'radio', 'button', 'submit', 'reset', 'range', 'file', 'color'].includes(type);
+      }
+      return false;
+    };
+
+    const viewport = window.visualViewport;
+    let baselineHeight = viewport?.height ?? window.innerHeight;
+
+    const updateKeyboardState = () => {
+      const activeText = isTextEntry(document.activeElement);
+      const vh = viewport?.height ?? window.innerHeight;
+      if (!activeText && vh > baselineHeight) baselineHeight = vh;
+      const shrunk = baselineHeight - vh > 140;
+      setKeyboardOpen(activeText || shrunk);
+    };
+
+    const onFocusIn = (event: FocusEvent) => {
+      if (isTextEntry(event.target)) setKeyboardOpen(true);
+    };
+    const onFocusOut = () => {
+      window.setTimeout(updateKeyboardState, 80);
+    };
+
+    document.addEventListener('focusin', onFocusIn);
+    document.addEventListener('focusout', onFocusOut);
+    viewport?.addEventListener('resize', updateKeyboardState);
+    return () => {
+      document.removeEventListener('focusin', onFocusIn);
+      document.removeEventListener('focusout', onFocusOut);
+      viewport?.removeEventListener('resize', updateKeyboardState);
+    };
+  }, []);
 
   const gestureRef = useRef<GestureState>({
     pointerId: null,
@@ -248,6 +289,7 @@ export function MobileDock({
       aria-label={ariaLabel}
       className="mobile-navigation"
       data-scroll-hidden="false"
+      data-keyboard-open={keyboardOpen ? 'true' : 'false'}
       data-scrubbing={scrubbing ? 'true' : 'false'}
       inert={inert ? true : undefined}
       onFocusCapture={revealOnFocus}

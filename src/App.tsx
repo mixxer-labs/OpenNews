@@ -385,6 +385,7 @@ function AppContent({ prefs }: { prefs: ReturnType<typeof usePreferences> }) {
     <div ref={nav.canvasRef} className={`opennews-canvas ${hasFloatingPlayer ? 'has-mini-player' : ''}`}
       data-cards={feedDensity === 'compact' ? 'compact' : 'balanced'} data-density={feedDensity} data-scale={prefs.preferences.textScale}
       data-feed-images={feedDensity !== 'compact'}>
+      <div className="status-bar-scrim" aria-hidden="true" />
       {!prefs.onboarded ? <ErrorBoundary inline><Suspense fallback={<ViewStatus title={t('loadingView')} />}><Onboarding
         theme={prefs.theme} onTheme={prefs.setTheme} preferences={prefs.preferences} onPreferences={updatePreferences}
         sources={src.sources} onSetSourceSubscriptions={src.setSourceSubscriptions}

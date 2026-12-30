@@ -52,12 +52,12 @@ const VOLUME_COPY: Record<AppLanguage, {
     normal: 'Normal',
     detailed: 'Ausführlich',
     stories: n => `${n} Storys`,
-    aiTitle: 'KI-Hilfe (Standard: Automatisch, privat)',
-    aiDesc: 'Auf Wunsch hilft KI beim Zusammenfassen: zuerst direkt auf deinem Gerät, ohne Daten zu senden. Cloud-Anbieter nutzt OpenNews erst, wenn du selbst einen Schlüssel hinterlegst und zustimmst – sonst bleibt KI einfach aus.',
-    aiAuto: 'Automatisch (privat)',
-    aiBest: 'Beste Qualität (Opt-in)',
+    aiTitle: 'KI-Hilfe (Standard: Automatisch, lokal)',
+    aiDesc: 'Auf Wunsch hilft KI direkt auf deinem Gerät beim Zusammenfassen – ohne Cloud, ohne Konto und ohne API-Schlüssel. Du kannst sie jederzeit einfach ausschalten.',
+    aiAuto: 'Automatisch (lokal)',
+    aiBest: 'Automatisch (lokal)',
     aiOff: 'Aus',
-    privacyBadge: 'Kein Cloud-Versand ohne Zustimmung',
+    privacyBadge: '100 % auf deinem Gerät',
   },
   en: {
     heading: 'How much do you want to read?',
@@ -65,12 +65,12 @@ const VOLUME_COPY: Record<AppLanguage, {
     normal: 'Normal',
     detailed: 'Detailed',
     stories: n => `${n} stories`,
-    aiTitle: 'AI help (Default: Automatic, private)',
-    aiDesc: 'AI can help summarize articles: first directly on your device without sending data. Cloud providers are only used after you add your own key and confirm consent — or you can turn AI off.',
-    aiAuto: 'Automatic (private)',
-    aiBest: 'Best quality (opt-in)',
+    aiTitle: 'AI help (Default: Automatic, local)',
+    aiDesc: 'AI can summarize articles directly on your device — no cloud, no account, and no API keys. You can turn it off anytime.',
+    aiAuto: 'Automatic (local)',
+    aiBest: 'Automatic (local)',
     aiOff: 'Off',
-    privacyBadge: 'No cloud transfer without consent',
+    privacyBadge: '100% on your device',
   },
   fr: {
     heading: 'Combien souhaitez-vous lire ?',
@@ -78,12 +78,12 @@ const VOLUME_COPY: Record<AppLanguage, {
     normal: 'Normal',
     detailed: 'Détaillé',
     stories: n => `${n} sujets`,
-    aiTitle: 'Aide IA (par défaut : Automatique, privé)',
-    aiDesc: 'L’IA résume d’abord directement sur votre appareil, sans envoyer de données. Le cloud n’est utilisé qu’avec votre propre clé et votre accord explicite — ou vous pouvez désactiver l’IA.',
-    aiAuto: 'Automatique (privé)',
-    aiBest: 'Meilleure qualité (opt-in)',
+    aiTitle: 'Aide IA (par défaut : Automatique, locale)',
+    aiDesc: 'L’IA peut résumer vos articles directement sur votre appareil — sans cloud, sans compte et sans clé API. Vous pouvez la désactiver à tout moment.',
+    aiAuto: 'Automatique (locale)',
+    aiBest: 'Automatique (locale)',
     aiOff: 'Désactivé',
-    privacyBadge: 'Aucun envoi cloud sans accord',
+    privacyBadge: '100 % sur votre appareil',
   },
   es: {
     heading: '¿Cuánto quieres leer?',
@@ -91,12 +91,12 @@ const VOLUME_COPY: Record<AppLanguage, {
     normal: 'Normal',
     detailed: 'Detallado',
     stories: n => `${n} noticias`,
-    aiTitle: 'Ayuda IA (por defecto: Automática, privada)',
-    aiDesc: 'La IA resume primero en tu dispositivo sin enviar datos. La nube solo se usa con tu propia clave y tu consentimiento — o puedes desactivarla.',
-    aiAuto: 'Automática (privada)',
-    aiBest: 'Mejor calidad (opt-in)',
+    aiTitle: 'Ayuda IA (por defecto: Automática, local)',
+    aiDesc: 'La IA puede resumir artículos directamente en tu dispositivo: sin nube, sin cuenta y sin claves API. Puedes desactivarla cuando quieras.',
+    aiAuto: 'Automática (local)',
+    aiBest: 'Automática (local)',
     aiOff: 'Desactivada',
-    privacyBadge: 'Sin envío a la nube sin permiso',
+    privacyBadge: '100 % en tu dispositivo',
   },
   it: {
     heading: 'Quanto vuoi leggere?',
@@ -104,12 +104,12 @@ const VOLUME_COPY: Record<AppLanguage, {
     normal: 'Normale',
     detailed: 'Approfondito',
     stories: n => `${n} notizie`,
-    aiTitle: 'Aiuto IA (predefinito: Automatico, privato)',
-    aiDesc: 'L’IA riassume prima direttamente sul tuo dispositivo senza inviare dati. Il cloud viene usato solo con la tua chiave e il tuo consenso — oppure puoi disattivarla.',
-    aiAuto: 'Automatico (privato)',
-    aiBest: 'Qualità migliore (opt-in)',
+    aiTitle: 'Aiuto IA (predefinito: Automatico, locale)',
+    aiDesc: 'L’IA può riassumere gli articoli direttamente sul tuo dispositivo: senza cloud, senza account e senza chiavi API. Puoi disattivarla quando vuoi.',
+    aiAuto: 'Automatico (locale)',
+    aiBest: 'Automatico (locale)',
     aiOff: 'Disattivata',
-    privacyBadge: 'Nessun invio cloud senza consenso',
+    privacyBadge: '100 % sul dispositivo',
   },
   pt: {
     heading: 'Quanto queres ler?',
@@ -117,12 +117,12 @@ const VOLUME_COPY: Record<AppLanguage, {
     normal: 'Normal',
     detailed: 'Detalhado',
     stories: n => `${n} histórias`,
-    aiTitle: 'Ajuda IA (padrão: Automática, privada)',
-    aiDesc: 'A IA resume primeiro no teu dispositivo sem enviar dados. A nuvem só é usada com a tua própria chave e consentimento — ou podes desativá-la.',
-    aiAuto: 'Automática (privada)',
-    aiBest: 'Melhor qualidade (opt-in)',
+    aiTitle: 'Ajuda IA (padrão: Automática, local)',
+    aiDesc: 'A IA pode resumir artigos diretamente no teu dispositivo — sem nuvem, sem conta e sem chaves API. Podes desativá-la quando quiseres.',
+    aiAuto: 'Automática (local)',
+    aiBest: 'Automática (local)',
     aiOff: 'Desativada',
-    privacyBadge: 'Sem envio para a nuvem sem consentimento',
+    privacyBadge: '100 % no teu dispositivo',
   },
 };
 
@@ -301,11 +301,13 @@ export function Onboarding({
                       data-region-code={code}
                       aria-pressed={active}
                       onClick={() => handleSelectRegion(code)}
-                      className="source-card flex min-h-[46px] items-center justify-between gap-1.5 rounded-2xl border px-2.5 py-2 text-left"
+                      className={`source-card flex min-h-[46px] items-center justify-between gap-1.5 rounded-2xl border px-3 py-2 text-left ${
+                        active ? '!border-[var(--accent)] !bg-[var(--accent)] !text-[var(--accent-ink)]' : ''
+                      }`}
                       data-selected={active || undefined}
                     >
-                      <span className="min-w-0 text-[13px] font-semibold leading-tight text-[var(--ink)]">{getRegionName(code, lang)}</span>
-                      <span className={`shrink-0 text-[10.5px] font-bold tracking-wider ${active ? 'text-[var(--ink)]/75' : 'text-[var(--muted)]'}`}>{formatRegionBadge(code)}</span>
+                      <span className={`min-w-0 text-[13px] font-semibold leading-tight ${active ? 'text-[var(--accent-ink)]' : 'text-[var(--ink)]'}`}>{getRegionName(code, lang)}</span>
+                      <span className={`shrink-0 text-[10.5px] font-bold tracking-wider ${active ? 'text-[var(--accent-ink)]/80' : 'text-[var(--muted)]'}`}>{formatRegionBadge(code)}</span>
                     </button>
                   );
                 })}
@@ -334,11 +336,13 @@ export function Onboarding({
                       data-content-lang={item.code}
                       aria-pressed={active}
                       onClick={() => handleToggleContentLanguage(item.code)}
-                      className="source-card flex min-h-[46px] items-center justify-between gap-2 rounded-2xl border px-3 py-2 text-left"
+                      className={`source-card flex min-h-[46px] items-center justify-between gap-2 rounded-2xl border px-3 py-2 text-left ${
+                        active ? '!border-[var(--accent)] !bg-[var(--accent)] !text-[var(--accent-ink)]' : ''
+                      }`}
                       data-selected={active || undefined}
                     >
-                      <span className="text-sm font-semibold text-[var(--ink)]">{item.label}</span>
-                      <span className={`text-[11px] font-bold tracking-wider ${active ? 'text-[var(--ink)]/75' : 'text-[var(--muted)]'}`}>{item.shortLabel}</span>
+                      <span className={`text-sm font-semibold ${active ? 'text-[var(--accent-ink)]' : 'text-[var(--ink)]'}`}>{item.label}</span>
+                      <span className={`text-[11px] font-bold tracking-wider ${active ? 'text-[var(--accent-ink)]/80' : 'text-[var(--muted)]'}`}>{item.shortLabel}</span>
                     </button>
                   );
                 })}
@@ -363,10 +367,12 @@ export function Onboarding({
                       aria-pressed={active}
                       data-selected={active || undefined}
                       onClick={() => onPreferences({ ...preferences, editionSize: size })}
-                      className="source-card flex min-h-[54px] flex-col items-center justify-center rounded-2xl border px-2 py-2 text-center"
+                      className={`source-card flex min-h-[54px] flex-col items-center justify-center rounded-2xl border px-2 py-2 text-center ${
+                        active ? '!border-[var(--accent)] !bg-[var(--accent)] !text-[var(--accent-ink)]' : ''
+                      }`}
                     >
-                      <span className="text-sm font-bold text-[var(--ink)]">{label}</span>
-                      <span className="text-[11px] font-medium text-[var(--muted)] tabular-nums">
+                      <span className={`text-sm font-bold ${active ? 'text-[var(--accent-ink)]' : 'text-[var(--ink)]'}`}>{label}</span>
+                      <span className={`text-[11px] font-medium tabular-nums ${active ? 'text-[var(--accent-ink)]/80' : 'text-[var(--muted)]'}`}>
                         {volumeCopy.stories(EDITION_SIZES[size].storyCount)}
                       </span>
                     </button>
@@ -464,8 +470,8 @@ export function Onboarding({
         {step === 2 && (
           <div className="space-y-4">
             <section className="settings-group space-y-3 p-4" aria-labelledby="onboarding-ai-heading" data-testid="onboarding-ai-step">
-              <div className="flex items-start justify-between gap-2">
-                <h2 id="onboarding-ai-heading" className="text-sm font-bold text-[var(--ink)]">{volumeCopy.aiTitle}</h2>
+              <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:justify-between">
+                <h2 id="onboarding-ai-heading" className="text-sm font-bold leading-snug text-[var(--ink)]">{volumeCopy.aiTitle}</h2>
                 <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-emerald-500/12 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-900 dark:text-emerald-300">
                   <ShieldCheck size={12} aria-hidden="true" />
                   <span>{volumeCopy.privacyBadge}</span>
@@ -486,9 +492,12 @@ export function Onboarding({
                       aria-pressed={active}
                       data-selected={active || undefined}
                       onClick={() => onPreferences({ ...preferences, aiMode: mode })}
-                      className="source-card flex min-h-[44px] items-center justify-center rounded-2xl border px-3 py-2 text-center text-xs font-semibold text-[var(--ink)]"
+                      className={`source-card flex min-h-[44px] items-center justify-center gap-1.5 rounded-2xl border px-3 py-2 text-center text-xs font-semibold ${
+                        active ? '!border-[var(--accent)] !bg-[var(--accent)] !text-[var(--accent-ink)]' : 'text-[var(--ink)]'
+                      }`}
                     >
-                      {label}
+                      {active && <Check size={14} strokeWidth={2.5} aria-hidden="true" />}
+                      <span>{label}</span>
                     </button>
                   );
                 })}
@@ -516,7 +525,7 @@ export function Onboarding({
         )}
       </div>
 
-      <div className="space-y-3 pt-1">
+      <div className="onboarding-actions space-y-2.5">
         {step === 0 && (
           <div className="space-y-2 rounded-2xl border border-[var(--accent)]/25 bg-[var(--accent-soft)] p-3.5">
             <p className="text-xs font-medium text-[var(--ink)] tabular-nums">
