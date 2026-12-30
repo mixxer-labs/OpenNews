@@ -219,7 +219,7 @@ export const SETTINGS_REGISTRY: readonly SettingsRegistryItem[] = [
     groupLabelKey: 'settingsAbout',
     titleKey: 'settingsAbout',
     target: { kind: 'profile', page: 'about' },
-    synonyms: ['ueber', 'about', 'version', 'build', 'lizenz', 'license', 'agpl', 'open source', 'quellcode', 'source code', 'github', 'impressum', 'imprint', 'a propos', 'acerca', 'informazioni', 'sobre'],
+    synonyms: ['ueber', 'about', 'version', 'build', 'lizenz', 'license', 'mit', 'open source', 'quellcode', 'source code', 'github', 'impressum', 'imprint', 'a propos', 'acerca', 'informazioni', 'sobre'],
   },
 
   // Entwickler-Optionen (Collapsed Developer Drawer)

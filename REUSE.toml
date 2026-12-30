@@ -4,7 +4,7 @@ version = 1
 path = "**"
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 Manuel Blasaditsch"
-SPDX-License-Identifier = "AGPL-3.0-or-later"
+SPDX-License-Identifier = "MIT"
 
 # Marke und App-Icons sind nicht mitlizenziert (siehe TRADEMARKS.md).
 [[annotations]]

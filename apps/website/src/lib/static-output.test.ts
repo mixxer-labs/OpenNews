@@ -160,7 +160,7 @@ test('live-mode structured data matches visible FAQ questions and omits aggregat
     ) as { softwareVersion?: string; screenshot?: string[]; license?: string } | undefined;
     assert.ok(app, `${name}: missing SoftwareApplication/WebApplication node`);
     assert.equal(app.softwareVersion, productData.version);
-    assert.equal(app.license, 'https://www.gnu.org/licenses/agpl-3.0.html');
+    assert.equal(app.license, 'https://opensource.org/license/mit');
     assert.equal(app.screenshot?.length, 7);
 
     const faqNode = ld['@graph'].find((n) => n['@type'] === 'FAQPage') as

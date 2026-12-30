@@ -276,7 +276,7 @@ export const ES: Dictionary = {
   settingsPrivacyPolicy: 'Política de privacidad',
   settingsImprint: 'Aviso legal',
   settingsAbout: 'Acerca de',
-  settingsAboutLicense: 'Licencia: Open Source (AGPL-3.0-or-later)',
+  settingsAboutLicense: 'Licencia: Open Source (MIT)',
   settingsAboutThirdPartyNotices: 'Licencias de terceros',
   settingsSourceCode: 'Código fuente',
   offlineBanner: 'Sin conexión — mostrando noticias guardadas',
