@@ -286,7 +286,7 @@ export const DE = {
   settingsPrivacyPolicy: 'Vollständige Datenschutzerklärung',
   settingsImprint: 'Impressum',
   settingsAbout: 'Über',
-  settingsAboutLicense: 'Lizenz: Open Source (AGPL-3.0-or-later)',
+  settingsAboutLicense: 'Lizenz: Open Source (MIT)',
   settingsAboutThirdPartyNotices: 'Drittlizenzen',
   settingsSourceCode: 'Quellcode',
   offlineBanner: 'Offline-Modus — Zwischengespeicherte Nachrichten aktiv',

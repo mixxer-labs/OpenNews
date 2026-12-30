@@ -13,8 +13,8 @@ test('parses DE/EN store texts from the real listing doc', () => {
   assert.equal(listing['de-DE'].title, 'OpenNews');
   assert.equal(listing['en-US'].title, 'OpenNews');
   assert.match(listing['de-DE'].shortDescription, /Nachrichten aus deinen Quellen/);
-  assert.match(listing['de-DE'].fullDescription, /Open Source \(AGPL-3\.0-or-later\)/);
-  assert.match(listing['en-US'].fullDescription, /open source \(AGPL-3\.0-or-later\)/);
+  assert.match(listing['de-DE'].fullDescription, /Open Source \(MIT-3\.0-or-later\)/);
+  assert.match(listing['en-US'].fullDescription, /open source \(MIT-3\.0-or-later\)/);
   assert.ok([...listing['de-DE'].fullDescription].length <= 4000);
 });
 

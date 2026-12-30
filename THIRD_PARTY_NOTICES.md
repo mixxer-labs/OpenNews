@@ -1,8 +1,8 @@
 # Drittlizenzen (Third-Party Notices)
 
-OpenNews selbst steht unter der **AGPL-3.0-or-later** ([LICENSE](LICENSE)).
+OpenNews selbst steht unter der **MIT** ([LICENSE](LICENSE)).
 Die folgenden Produktions-Abhängigkeiten behalten ihre jeweiligen
-(AGPL-kompatiblen, permissiven) Lizenzen. Copyright-Hinweise verbleiben bei
+(MIT-kompatiblen, permissiven) Lizenzen. Copyright-Hinweise verbleiben bei
 den jeweiligen Rechteinhabern; die vollständigen Lizenztexte liegen bei den
 Paketen (npm) bzw. in `LICENSES/` und `apps/website/public/fonts/`.
 
@@ -150,7 +150,7 @@ unter der SIL Open Font License 1.1 (OFL-1.1):
 ## Marken, Sender- und Verlagslogos, Screenshots
 
 Name und Logo von OpenNews sowie die App-Icons sind Marken bzw. Kennzeichen
-von Manuel Blasaditsch und **nicht** unter der AGPL-3.0-or-later mitlizenziert
+von Manuel Blasaditsch und **nicht** unter der MIT mitlizenziert
 (siehe `TRADEMARKS.md` und `LICENSES/LicenseRef-OpenNewsTrademarks.txt`).
 
 Sender- und Verlagslogos (`public/source-icons/`), App-Screenshots und
@@ -163,7 +163,7 @@ Wiedererkennung der gewählten Quelle bzw. zur Darstellung der App gezeigt.
 Der Android-Build lädt zusätzlich native Bibliotheken über Gradle (siehe
 `native/android/sync-plugins.sh`):
 
-- Apache-2.0: AndroidX Media3, Guava — AGPL-kompatibel.
+- Apache-2.0: AndroidX Media3, Guava — MIT-kompatibel.
 - Google ML Kit (Übersetzung und Zusammenfassung) und Firebase Messaging:
   Diese Google-SDKs stehen unter den Google-Geschäftsbedingungen und sind
   **keine** Open-Source-Lizenzen. Sie werden nur als Binär-Abhängigkeit
@@ -185,5 +185,5 @@ npm run notices:check      # nur prüfen, ob die Datei zum Stand passt
 ```
 
 `notices:check` schlägt fehl, wenn ein Produktions-Paket eine unbekannte,
-`UNLICENSED`- oder nicht AGPL-kompatible Lizenz hat oder wenn diese Datei
+`UNLICENSED`- oder nicht MIT-kompatible Lizenz hat oder wenn diese Datei
 nicht mehr zum Lockfile passt.

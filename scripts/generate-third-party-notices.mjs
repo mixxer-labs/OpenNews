@@ -29,7 +29,7 @@ function loadPackages() {
 const packages = loadPackages();
 const incompatible = findIncompatible(packages);
 if (incompatible.length > 0) {
-  console.error('Production packages without an AGPL-compatible license:');
+  console.error('Production packages without an MIT-compatible license:');
   for (const pkg of incompatible) console.error(`- ${pkg.name}@${pkg.version}: ${pkg.license}`);
   console.error('Replace them or document the risk in docs/licensing.md.');
   process.exit(1);

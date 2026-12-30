@@ -131,7 +131,7 @@ node scripts/verify-android-artifact.mjs --file build/android-release/OpenNews-1
 
 ## Lizenz
 
-Open Source, **AGPL-3.0-or-later** ([LICENSE](LICENSE), [LICENSES/AGPL-3.0-or-later.txt](LICENSES/AGPL-3.0-or-later.txt)). Copyright (c) 2026 Manuel Blasaditsch. Bis Commit `d6cd0de2ab7fe5c97678fc9a04e62d2ee5dcd839` unter [Apache-2.0](LICENSES/Apache-2.0.txt) verfügbar. Marke und Logo sind nicht mitlizenziert ([TRADEMARKS.md](TRADEMARKS.md)). Drittlizenzen: [REUSE.toml](REUSE.toml), [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md), [docs/licensing.md](docs/licensing.md).
+Open Source, **MIT** ([LICENSE](LICENSE), [LICENSES/MIT.txt](LICENSES/MIT.txt)). Copyright (c) 2026 Manuel Blasaditsch. Bis Commit `d6cd0de2ab7fe5c97678fc9a04e62d2ee5dcd839` unter [Apache-2.0](LICENSES/Apache-2.0.txt) verfügbar. Marke und Logo sind nicht mitlizenziert ([TRADEMARKS.md](TRADEMARKS.md)). Drittlizenzen: [REUSE.toml](REUSE.toml), [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md), [docs/licensing.md](docs/licensing.md).
 
 ---
 

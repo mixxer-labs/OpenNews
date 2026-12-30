@@ -16,7 +16,7 @@ test('productData reads live OpenNews version, catalog, radio, offline pack and 
 
   assert.equal(data.version, expectedVersion);
   assert.equal(data.versionCode, expectedCode);
-  assert.equal(data.license, 'AGPL-3.0-or-later');
+  assert.equal(data.license, 'MIT');
   assert.ok(data.sourcesCount >= 100, `expected >= 100 catalog sources, got ${data.sourcesCount}`);
   assert.equal(data.languageCount, 6);
   assert.deepEqual(
@@ -44,7 +44,7 @@ test('rebuilding with modified version.properties, CHANGELOG.md and catalogs upd
     );
     writeFileSync(
       join(tmpRoot, 'package.json'),
-      JSON.stringify({ name: 'opennews', version: '9.8.7', license: 'AGPL-3.0-or-later' }),
+      JSON.stringify({ name: 'opennews', version: '9.8.7', license: 'MIT' }),
     );
     writeFileSync(
       join(tmpRoot, 'CHANGELOG.md'),
