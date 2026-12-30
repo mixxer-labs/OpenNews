@@ -115,6 +115,44 @@
 }
 
 .preference-row input[type="checkbox"] { width: 22px; height: 22px; flex-shrink: 0; }
+input[type="checkbox"][role="switch"] {
+  -webkit-appearance: none;
+  appearance: none;
+  position: relative;
+  width: 44px;
+  height: 26px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ink) 20%, var(--control));
+  border: 1px solid color-mix(in srgb, var(--ink) 12%, var(--line));
+  cursor: pointer;
+  transition:
+    background-color var(--motion-press) var(--motion-ease),
+    border-color var(--motion-press) var(--motion-ease);
+}
+input[type="checkbox"][role="switch"]::before {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 28%);
+  transition: transform var(--motion-press) var(--motion-spring-fast);
+}
+input[type="checkbox"][role="switch"]:checked {
+  background: #10b981;
+  border-color: transparent;
+}
+input[type="checkbox"][role="switch"]:checked::before {
+  transform: translateX(18px);
+}
+input[type="checkbox"][role="switch"]:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
 .settings-link { width: 100%; border-radius: inherit; }
 .settings-link > span:first-of-type { flex: 1; }
 .settings-link svg { width: 19px; height: 19px; flex-shrink: 0; color: var(--muted); }

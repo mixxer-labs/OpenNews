@@ -21,6 +21,10 @@ const STOPWORDS = new Set([
   'gli', 'del', 'della', 'delle', 'degli', 'con', 'per', 'sul', 'sulla', 'che', 'come', 'più', 'dopo',
   'com', 'para', 'por', 'uma', 'uns', 'das', 'dos', 'mais', 'como', 'sobre', 'após', 'apos', 'video',
   'shorts', 'podcast', 'news', 'live', 'tagesschau', 'zdfheute', 'bbc', 'guardian', 'spiegel',
+  'united', 'states', 'world', 'global', 'story', 'million', 'billion', 'years', 'could', 'would', 'should',
+  'against', 'before', 'during', 'between', 'other', 'first', 'second', 'president', 'government', 'police',
+  'company', 'report', 'today', 'tomorrow', 'yesterday', 'month', 'months', 'week', 'weeks', 'time', 'people',
+  'says', 'said', 'told', 'makes', 'made', 'shows', 'shown', 'state', 'court', 'public', 'rights',
 ]);
 
 function extractTopicTokens(article: Pick<NewsArticle, 'title' | 'summary' | 'keywords'>): Set<string> {
@@ -78,7 +82,7 @@ export function findRelatedMediaForArticle(
       }
     }
 
-    if (shared.length < 2) continue;
+    if (shared.length < 2 || !shared.some(token => token.length >= 5)) continue;
 
     const hoursApart = Math.abs(targetTime - (Date.parse(candidate.publishedAt) || targetTime)) / 3_600_000;
     if (hoursApart > 24 * 14) continue;

@@ -126,7 +126,12 @@ export const SavedView: React.FC<SavedViewProps> = ({
   const [tagDraft, setTagDraft] = useState('');
   const [shareCardInput, setShareCardInput] = useState<ShareCardInput | null>(null);
   const copyTimerRef = useRef<number | undefined>(undefined);
+  const tabsRowRef = useRef<HTMLDivElement>(null);
   useEffect(() => () => window.clearTimeout(copyTimerRef.current), []);
+  useEffect(() => {
+    const activeBtn = tabsRowRef.current?.querySelector<HTMLButtonElement>('[aria-pressed="true"]');
+    activeBtn?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'auto' });
+  }, [subTab]);
 
   const tabs = [
     { id: 'bookmarks' as const, label: t('savedTabBookmarks') },
@@ -339,9 +344,10 @@ export const SavedView: React.FC<SavedViewProps> = ({
 
       {/* Scroll-safe horizontal tabs so 6 tabs never clip on 344px foldables or phones */}
       <div
+        ref={tabsRowRef}
         role="group"
         aria-label={t('savedTitle')}
-        className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-1"
+        className="no-scrollbar topic-rail-fade flex items-center gap-2 overflow-x-auto pb-1 pr-6"
       >
         {tabs.map(tab => (
           <button

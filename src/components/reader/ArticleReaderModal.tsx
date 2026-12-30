@@ -273,7 +273,6 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
   });
 
   const relatedMedia = useMemo(() => findRelatedMediaForArticle(article, allArticles, 3), [article, allArticles]);
-  const relatedStories = useMemo(() => findRelatedStories(article, allArticles, 4), [article, allArticles]);
   const relatedStoriesHeading = RELATED_STORIES_HEADINGS[lang] ?? RELATED_STORIES_HEADINGS.de;
   const articleQuotes = useMemo(() => highlights.filter(h => h.articleId === article.id).map(h => h.quote), [highlights, article.id]);
 
@@ -362,6 +361,31 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
     [bodyParagraphs, headingSet, bodyStart],
   );
   const freeAlternatives = useMemo(() => selectFreeAlternatives(article, perspectiveArticles, 3), [article, perspectiveArticles]);
+  const showingNoticeAlternatives = Boolean(
+    !loader.offlineSaved
+    && !loader.loadingFullText
+    && freeAlternatives.length > 0
+    && (loader.likelyPaywalled || loader.blockedWall || !loader.effectiveAllowFullText || loader.publisherOptOut || loader.fullTextUnavailable),
+  );
+  const shownAlternativeIds = useMemo(
+    () => new Set(showingNoticeAlternatives ? freeAlternatives.map(alt => alt.id) : []),
+    [showingNoticeAlternatives, freeAlternatives],
+  );
+  const dedupedPerspectiveArticles = useMemo(
+    () => (shownAlternativeIds.size > 0
+      ? perspectiveArticles.filter(p => !shownAlternativeIds.has(p.id))
+      : perspectiveArticles),
+    [perspectiveArticles, shownAlternativeIds],
+  );
+  const relatedStories = useMemo(() => {
+    const excludedIds = new Set<string>([
+      ...shownAlternativeIds,
+      ...dedupedPerspectiveArticles.map(p => p.id),
+    ]);
+    return findRelatedStories(article, allArticles, 8)
+      .filter(({ article: rel }) => !excludedIds.has(rel.id))
+      .slice(0, 4);
+  }, [article, allArticles, shownAlternativeIds, dedupedPerspectiveArticles]);
   const firstProseIndex = useMemo(
     () => (newspaperMode ? bodyParagraphs.findIndex((p, i) => !headingSet.has(i + bodyStart) && p.trim().length >= 110 && /^\p{L}/u.test(p.trim())) : -1),
     [newspaperMode, bodyParagraphs, headingSet, bodyStart],
@@ -430,7 +454,7 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
               freeAlternatives={freeAlternatives} copy={copy} onEnableFullText={onEnableFullText}
               onOpenArticle={onOpenArticle} onSearchTopic={onSearchTopic} />
 
-            <ReaderPerspectivesStrip currentArticle={article} perspectiveArticles={perspectiveArticles} sources={sources}
+            <ReaderPerspectivesStrip currentArticle={article} perspectiveArticles={dedupedPerspectiveArticles} sources={sources}
               hasBYOKKey={false} onOpenArticle={onOpenArticle} onOpenAISummary={onOpenSummary} />
 
             <ReaderRelatedMedia relatedMedia={relatedMedia} backgroundPlayback={backgroundPlayback}

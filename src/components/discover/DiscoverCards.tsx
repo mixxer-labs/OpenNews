@@ -111,7 +111,7 @@ export const ExploreMosaicCard: React.FC<{
         </div>
 
         <div className="relative z-10 flex items-center justify-between gap-2">
-          <span className="text-[10.5px] font-semibold tracking-wide text-white/85 drop-shadow-sm">
+          <span className="rounded-full bg-black/55 px-2.5 py-0.5 text-[10.5px] font-semibold tracking-wide text-white/95 backdrop-blur-sm">
             {categoryLabel(article.category)}
           </span>
           {hasMedia && (

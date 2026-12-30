@@ -59,7 +59,7 @@ export function ReaderHeader({
       data-testid="reader-follow-source-btn"
       aria-pressed={Boolean(isSourceSubscribed)}
       onClick={() => onToggleSubscribeSource(article.sourceId)}
-      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold transition-colors ${
+      className={`relative inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold transition-colors before:absolute before:-inset-y-3 before:inset-x-0 before:content-[''] ${
         isSourceSubscribed
           ? 'bg-[var(--control)] text-[var(--ink)]'
           : 'bg-[var(--accent-soft)] text-[var(--accent)] hover:opacity-90'
@@ -75,7 +75,7 @@ export function ReaderHeader({
       type="button"
       data-testid="reader-perspectives-jump"
       onClick={onJumpToPerspectives}
-      className="inline-flex items-center gap-1 rounded-full bg-[var(--control)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--accent)] hover:opacity-85"
+      className="relative inline-flex items-center gap-1 rounded-full bg-[var(--control)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--accent)] before:absolute before:-inset-y-3 before:inset-x-0 before:content-[''] hover:opacity-85"
     >
       <Layers size={11} aria-hidden="true" />
       <span>{t('readerPerspectivesJump', { count: perspectiveCount })}</span>

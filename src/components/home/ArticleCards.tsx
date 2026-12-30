@@ -111,7 +111,7 @@ function CardWhyButton({
         event.stopPropagation();
         onToggle();
       }}
-      className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[var(--muted)] transition hover:bg-[var(--control)] hover:text-[var(--ink)] focus-visible:outline-2 focus-visible:outline-[var(--accent)]"
+      className="relative inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[var(--muted)] transition before:absolute before:-inset-2.5 before:content-[''] hover:bg-[var(--control)] hover:text-[var(--ink)] focus-visible:outline-2 focus-visible:outline-[var(--accent)]"
     >
       <Info size={13} aria-hidden="true" />
     </button>
@@ -258,15 +258,15 @@ export const HeadlineArticleCard: React.FC<CardActionsProps & { lead?: boolean; 
           />
           <span className="font-semibold text-[var(--ink)]">{article.sourceName}</span>
           {publisherCount > 1 && (
-            <>
-              <span aria-hidden="true">·</span>
-              <span data-testid="publisher-count" className="shrink-0 whitespace-nowrap font-semibold text-[var(--ink)]">
-                {(PUBLISHER_COUNT_LABELS[lang] ?? PUBLISHER_COUNT_LABELS.de)(publisherCount)}
-              </span>
-            </>
+            <span data-testid="publisher-count" className="shrink-0 whitespace-nowrap font-semibold text-[var(--ink)]">
+              <span aria-hidden="true" className="font-normal text-[var(--muted)]">· </span>
+              {(PUBLISHER_COUNT_LABELS[lang] ?? PUBLISHER_COUNT_LABELS.de)(publisherCount)}
+            </span>
           )}
-          <span aria-hidden="true">·</span>
-          <span className="shrink-0 whitespace-nowrap">{formatRelative(article.publishedAt)}</span>
+          <span className="shrink-0 whitespace-nowrap">
+            <span aria-hidden="true">· </span>
+            {formatRelative(article.publishedAt)}
+          </span>
           {article.readingTimeMin > 0 && (
             <span className="hidden sm:inline shrink-0 whitespace-nowrap">
               <span aria-hidden="true">· </span>
@@ -402,15 +402,15 @@ export const CompactArticleCard: React.FC<CardActionsProps> = React.memo(({
             {article.sourceName}
           </span>
           {publisherCount > 1 && (
-            <>
-              <span aria-hidden="true">·</span>
-              <span data-testid="publisher-count" className="shrink-0 whitespace-nowrap font-semibold text-[var(--ink)]">
-                {(PUBLISHER_COUNT_LABELS[lang] ?? PUBLISHER_COUNT_LABELS.de)(publisherCount)}
-              </span>
-            </>
+            <span data-testid="publisher-count" className="shrink-0 whitespace-nowrap font-semibold text-[var(--ink)]">
+              <span aria-hidden="true" className="font-normal text-[var(--muted)]">· </span>
+              {(PUBLISHER_COUNT_LABELS[lang] ?? PUBLISHER_COUNT_LABELS.de)(publisherCount)}
+            </span>
           )}
-          <span aria-hidden="true">·</span>
-          <span className="shrink-0 whitespace-nowrap">{formatRelative(article.publishedAt)}</span>
+          <span className="shrink-0 whitespace-nowrap">
+            <span aria-hidden="true">· </span>
+            {formatRelative(article.publishedAt)}
+          </span>
           {article.readingTimeMin > 0 && (
             <span className="hidden sm:inline shrink-0 whitespace-nowrap">
               <span aria-hidden="true">· </span>

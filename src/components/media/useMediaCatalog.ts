@@ -151,8 +151,10 @@ export function useMediaCatalog({
     () => primaryEntries.filter(({ media }) => media.type !== 'audio' && !media.portrait),
     [primaryEntries],
   );
+  const sortNewestFirst = (a: MediaEntry, b: MediaEntry) =>
+    (Date.parse(b.article.publishedAt) || 0) - (Date.parse(a.article.publishedAt) || 0);
   const audioItems = useMemo(
-    () => primaryEntries.filter(({ media }) => media.type === 'audio'),
+    () => primaryEntries.filter(({ media }) => media.type === 'audio').sort(sortNewestFirst),
     [primaryEntries],
   );
   const otherCountryVideoItems = useMemo(
@@ -160,7 +162,7 @@ export function useMediaCatalog({
     [otherCountryEntries],
   );
   const otherCountryAudioItems = useMemo(
-    () => otherCountryEntries.filter(({ media }) => media.type === 'audio'),
+    () => otherCountryEntries.filter(({ media }) => media.type === 'audio').sort(sortNewestFirst),
     [otherCountryEntries],
   );
   const continueListening = useMemo(

@@ -127,6 +127,8 @@
   font-weight: 450;
   font-size: 1.07em;
   line-height: 1.62;
+  hyphens: none;
+  -webkit-hyphens: none;
   color: var(--ink);
 }
 

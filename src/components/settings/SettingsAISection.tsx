@@ -401,15 +401,15 @@ export const SettingsAISection: React.FC<SettingsAISectionProps> = ({
                 <span className="text-xs text-[var(--muted)]">
                   {modelCopy.freeSpace(formatModelBytes(caps.freeStorageBytes))}
                 </span>
-                <label className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 text-xs font-medium text-[var(--ink)]">
+                <label className="inline-flex min-h-[44px] cursor-pointer items-center gap-2.5 text-xs font-medium text-[var(--ink)]">
                   <Wifi className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
                   <span>{modelCopy.wifiOnly}</span>
                   <input
                     type="checkbox"
+                    role="switch"
                     data-testid="litert-wifi-only-toggle"
                     checked={wifiOnly}
                     onChange={e => setWifiOnly(e.target.checked)}
-                    className="h-4 w-4 accent-[var(--accent)]"
                   />
                 </label>
               </div>
@@ -436,8 +436,8 @@ export const SettingsAISection: React.FC<SettingsAISectionProps> = ({
                       data-testid={`litert-model-${model.id}`}
                       className="rounded-2xl border border-[var(--line)] bg-[var(--panel-2)] p-4 space-y-3"
                     >
-                      <div className="flex flex-wrap items-start justify-between gap-2">
-                        <div>
+                      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                        <div className="min-w-0">
                           <div className="flex flex-wrap items-center gap-2">
                             <span className="text-sm font-bold text-[var(--ink)]">{displayName}</span>
                             {model.recommended && (
@@ -456,7 +456,7 @@ export const SettingsAISection: React.FC<SettingsAISectionProps> = ({
                           </p>
                         </div>
 
-                        <div className="flex flex-wrap items-center gap-2">
+                        <div className="flex shrink-0 flex-wrap items-center gap-2">
                           {model.installed ? (
                             <button
                               type="button"
