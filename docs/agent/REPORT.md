@@ -1,6 +1,6 @@
 # OpenNews Abschlussbericht (`0.7.0` → `0.8.0` – `versionCode=20`)
 
-Stand: **29. Dezember 2026** · Release-Commit: **`c427c86`** · Tag/Release: **[v0.8.0](https://github.com/mixxermannipro/OpenNews/releases/tag/v0.8.0)** · Play-Track: **`alpha`** (Workflow Run `52601730867`, `success`).
+Stand: **29. Dezember 2026** · Release-Commit: **`c427c86`** · Tag/Release: **[v0.8.0](https://github.com/mixxer-labs/OpenNews/releases/tag/v0.8.0)** · Play-Track: **`alpha`** (Workflow Run `52601730867`, `success`).
 
 ## 1. Vorher / Nachher (gemessen)
 

@@ -50,7 +50,7 @@ export { Onboarding, Appearance, PreferenceSelect, ThemeChoices, LanguageGrid, T
 const SUPPORT_EMAIL = (import.meta.env.VITE_SUPPORT_EMAIL ?? '').trim();
 const PRIVACY_URL = 'https://opennews-app.pages.dev/datenschutz/';
 const IMPRINT_URL = 'https://opennews-app.pages.dev/impressum/';
-const SOURCE_URL = (import.meta.env.VITE_SOURCE_URL ?? '').trim() || 'https://github.com/mixxermannipro/OpenNews';
+const SOURCE_URL = (import.meta.env.VITE_SOURCE_URL ?? '').trim() || 'https://github.com/mixxer-labs/OpenNews';
 const CONTACT_HREF = SUPPORT_EMAIL ? `mailto:${SUPPORT_EMAIL}?subject=OpenNews%20Beta` : `${SOURCE_URL}/issues`;
 const DiagnosticsSettings = lazy(() => import('./DiagnosticsSettings').then(module => ({ default: module.DiagnosticsSettings })));
 

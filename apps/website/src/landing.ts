@@ -177,7 +177,7 @@ import './landing.css';
 
     if (copyBtn) {
       copyBtn.addEventListener('click', () => {
-        const repoUrl = 'https://github.com/mixxermannipro/OpenNews';
+        const repoUrl = 'https://github.com/mixxer-labs/OpenNews';
         const successMsg = isEnglish ? 'GitHub link copied' : 'GitHub-Link kopiert';
         if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
           navigator.clipboard

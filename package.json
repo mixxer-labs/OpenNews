@@ -83,7 +83,7 @@
   "description": "Datenschutzfreundliche Nachrichten-App für Web und Android",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/mixxermannipro/OpenNews.git"
+    "url": "git+https://github.com/mixxer-labs/OpenNews.git"
   },
   "author": "mixxermannipro",
   "license": "MIT"

@@ -37,7 +37,7 @@ Open-Source-Nachrichten-App für Web (PWA) und Android — lokal personalisiert,
 Voraussetzungen: **Node.js 22+**, npm 10+ (für Android-Builds zusätzlich **JDK 21** und **Android SDK**).
 
 ```bash
-git clone https://github.com/mixxermannipro/OpenNews.git
+git clone https://github.com/mixxer-labs/OpenNews.git
 cd OpenNews
 npm ci
 npm run dev          # Web-App + Express-API unter http://localhost:3000

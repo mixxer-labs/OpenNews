@@ -2,7 +2,7 @@ import { safeStorageGet, safeStorageRemove, safeStorageSet } from '../storage/st
 
 export const AI_FEEDBACK_STORAGE_KEY = 'opennews_ai_feedback_v1';
 const MAX_ENTRIES = 100;
-const GITHUB_ISSUES_URL = 'https://github.com/mixxermannipro/OpenNews/issues/new';
+const GITHUB_ISSUES_URL = 'https://github.com/mixxer-labs/OpenNews/issues/new';
 
 export type AIReportCategory = 'inaccurate' | 'hallucination' | 'injection' | 'offensive' | 'other';
 

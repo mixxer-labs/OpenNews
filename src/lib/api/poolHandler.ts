@@ -4,7 +4,7 @@ import { parseStoryPool, type StoryPool } from '../stories/poolSchema.ts';
 import type { ApiResult, ApiRuntimeDeps } from './types.ts';
 
 export const DEFAULT_STORY_POOL_URL =
-  'https://raw.githubusercontent.com/mixxermannipro/OpenNews/pool/pool.json';
+  'https://raw.githubusercontent.com/mixxer-labs/OpenNews/pool/pool.json';
 export const POOL_CACHE_TTL_MS = 5 * 60_000;
 const MAX_POOL_RESPONSE_BYTES = 2 * 1024 * 1024;
 

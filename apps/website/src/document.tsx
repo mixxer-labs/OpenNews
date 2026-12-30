@@ -174,7 +174,7 @@ export function renderDocument(template: string, path: Route) {
   const head = renderToStaticMarkup(<>
     <title>{title}</title>
     <meta name="description" content={description} />
-    {isLanding && <meta name="author" content="OpenNews (mixxermannipro)" />}
+    {isLanding && <meta name="author" content="OpenNews (mixxer-labs)" />}
     {googleVerification && <meta name="google-site-verification" content={googleVerification} />}
     {bingVerification && <meta name="msvalidate.01" content={bingVerification} />}
     <meta name="theme-color" content="#0f1013" media="(prefers-color-scheme: dark)" />
