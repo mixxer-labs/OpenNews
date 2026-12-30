@@ -351,7 +351,7 @@ export const SourcesManager: React.FC<SourcesManagerProps> = ({
 
         {/* Type + Selected + Category Filters */}
         <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
-          <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto" role="group" aria-label={t('sourcesTitle')}>
+          <div className="no-scrollbar topic-rail-fade flex items-center gap-1.5 overflow-x-auto pr-6" role="group" aria-label={t('sourcesTitle')}>
             <button
               type="button"
               className="choice-pill shrink-0 whitespace-nowrap text-xs"
@@ -435,13 +435,16 @@ export const SourcesManager: React.FC<SourcesManagerProps> = ({
             {totalSelectedCount > 0 && (
               <button
                 type="button"
-                className="choice-pill text-xs"
-                onClick={() =>
+                className="choice-pill text-xs text-[var(--muted)]"
+                onClick={() => {
+                  if (typeof window !== 'undefined' && !window.confirm(`${t('sourcesDeselectAll')} (${totalSelectedCount})?`)) {
+                    return;
+                  }
                   onSetSourceSubscriptions(
                     sources.filter(s => s.subscribed).map(s => s.id),
                     false,
-                  )
-                }
+                  );
+                }}
               >
                 {t('sourcesDeselectAll')}
               </button>

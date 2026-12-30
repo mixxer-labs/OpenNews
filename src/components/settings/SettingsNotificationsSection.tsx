@@ -86,10 +86,11 @@ export const SettingsNotificationsSection: React.FC<SettingsNotificationsSection
       )}
       {notifications.enabled && (
         <div className="space-y-4 border-t border-[var(--line)] pt-3">
-          <label className="preference-row px-0">
-            {t('notifBreakingOnly')}
+          <label className="preference-row justify-between px-0">
+            <span>{t('notifBreakingOnly')}</span>
             <input
               type="checkbox"
+              role="switch"
               data-testid="notif-breaking-only-toggle"
               checked={notifications.breakingOnly}
               onChange={event => onUpdateNotifications({ ...notifications, breakingOnly: event.target.checked })}

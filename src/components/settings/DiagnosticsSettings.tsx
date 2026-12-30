@@ -34,8 +34,9 @@ export function DiagnosticsSettings() {
 
   return (
     <div className="space-y-2">
-      <label className="flex items-center gap-3">
-        <input type="checkbox" checked={enabled} onChange={event => {
+      <label className="preference-row justify-between px-0">
+        <span>{t('diagLocalToggle')}</span>
+        <input type="checkbox" role="switch" checked={enabled} onChange={event => {
           try {
             setDiagnosticsEnabled(event.currentTarget.checked);
             setEnabled(event.currentTarget.checked);
@@ -45,12 +46,12 @@ export function DiagnosticsSettings() {
             setStatus(t('diagSaveError'));
           }
         }} />
-        {t('diagLocalToggle')}
       </label>
       <p>{t('diagLocalDesc')}</p>
       {enabled && <button type="button" className="choice-pill" onClick={download}>{t('diagExport')}</button>}
-      {enabled && remoteAvailable && <label className="flex items-center gap-3">
-        <input type="checkbox" checked={reporting} onChange={event => {
+      {enabled && remoteAvailable && <label className="preference-row justify-between px-0">
+        <span>{t('diagRemoteToggle')}</span>
+        <input type="checkbox" role="switch" checked={reporting} onChange={event => {
           try {
             setReportsEnabled(event.currentTarget.checked);
             setReporting(event.currentTarget.checked);
@@ -59,7 +60,6 @@ export function DiagnosticsSettings() {
             setStatus(t('diagSaveError'));
           }
         }} />
-        {t('diagRemoteToggle')}
       </label>}
       {status && <p role="status">{status}</p>}
     </div>
