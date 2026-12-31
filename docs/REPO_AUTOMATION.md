@@ -11,6 +11,7 @@ Stand: 30. Dezember 2026.
 | Dependabot Auto-Merge | PR von Dependabot | Patch- und Minor-Updates werden bei grünen Checks automatisch gemergt |
 | Agent Auto-Merge | PR des Repo-Inhabers mit Label `automerge` | Squash-Merge, sobald alle Pflicht-Checks grün sind |
 | PR Labeler | jeder PR aus dem Repo | setzt Bereichs-Labels anhand der geänderten Pfade (Fork-PRs bleiben außen vor, dort ist der Token nur lesend) |
+| Deploy Verify | jeder Merge auf `main` | prüft, dass opennews-app.pages.dev die Version aus `version.properties` ausliefert, und wird rot, wenn der Pages-Deploy hängt |
 | Doku-Guard | jeder PR | `npm run docs:check` schlägt fehl, wenn README-Version, Changelog-Block oder Links nicht zum Stand in `version.properties` passen |
 | Label Sync | Änderung an `.github/labels.yml` | legt Labels automatisch an und hält sie aktuell |
 | Stale | montags 03:00 | markiert Issues nach 60 Tagen und PRs nach 45 Tagen, schließt nach 21 bzw. 14 Tagen; `security`, `epic`, `pinned`, `good first issue`, `automerge` sind ausgenommen |

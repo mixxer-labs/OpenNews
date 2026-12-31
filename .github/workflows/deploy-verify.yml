@@ -1,0 +1,43 @@
+# Beweist nach jedem Merge auf main, dass die Live-Seite wirklich die aktuelle
+# Version ausliefert. Cloudflare Pages deployt automatisch per Git-Integration
+# (oder über web-deploy.yml, wenn CLOUDFLARE_API_TOKEN gesetzt ist); dieser Lauf
+# macht sichtbar, wenn der Deploy einmal nicht landet.
+name: Deploy Verify
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-verify-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify-live-site:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Live version.json must match version.properties
+        run: |
+          set -euo pipefail
+          expected_version=$(grep -E '^versionName=' version.properties | cut -d= -f2 | tr -d '[:space:]')
+          expected_code=$(grep -E '^versionCode=' version.properties | cut -d= -f2 | tr -d '[:space:]')
+          echo "expected: ${expected_version} (${expected_code})"
+          for attempt in $(seq 1 20); do
+            payload=$(curl -fsS "https://opennews-app.pages.dev/version.json" || true)
+            live_version=$(printf '%s' "$payload" | sed -n 's/.*"version": *"\([^"]*\)".*/\1/p')
+            live_code=$(printf '%s' "$payload" | sed -n 's/.*"versionCode": *\([0-9]*\).*/\1/p')
+            echo "attempt ${attempt}: live=${live_version:-none} (${live_code:-none})"
+            if [ "${live_version}" = "${expected_version}" ] && [ "${live_code}" = "${expected_code}" ]; then
+              echo "OK: opennews-app.pages.dev serves ${live_version} (${live_code})."
+              exit 0
+            fi
+            sleep 30
+          done
+          echo "ERROR: opennews-app.pages.dev does not serve ${expected_version} (${expected_code}) yet." >&2
+          exit 1
