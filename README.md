@@ -17,7 +17,7 @@ Open-Source-Nachrichten-App für Web (PWA) und Android — lokal personalisiert,
 
 </div>
 
-<img src="docs/store/assets/feature-graphic.png" width="100%" alt="OpenNews Feature-Grafik mit App-Screens">
+<p align="center"><img src="docs/store/assets/feature-graphic.png" width="62%" alt="OpenNews Feature-Grafik mit App-Screens"></p>
 
 <!-- auto:latest-changes:start -->
 ### Letzte Änderungen
