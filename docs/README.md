@@ -1,6 +1,6 @@
 # OpenNews-Dokumentation
 
-Hier liegt die vertiefende Dokumentation. Die Kurzfassung für den Einstieg steht in der [README](../README.md), die Versionshistorie im [CHANGELOG](../CHANGELOG.md).
+Hier liegt die vertiefende Dokumentation. Der Einstieg steht in der [englischen Haupt-README](../README.md) und der [deutschen Fassung](README.de.md), die Versionshistorie im [CHANGELOG](../CHANGELOG.md).
 
 ## Schnell orientieren (für neue Entwickler und Agenten)
 

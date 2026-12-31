@@ -1,6 +1,6 @@
 # Zu OpenNews beitragen
 
-`npm ci` richtet das Projekt mit Node.js 22 ein (`.nvmrc` und `engine-strict=true` in `.npmrc` erzwingen mindestens Node 22). `npm run dev` startet Web-App und API lokal. Die [README](README.md) beschreibt auch den Android-Testbuild.
+`npm ci` richtet das Projekt mit Node.js 22 ein (`.nvmrc` und `engine-strict=true` in `.npmrc` erzwingen mindestens Node 22). `npm run dev` startet Web-App und API lokal. Die [englische Haupt-README](README.md) und die [deutsche Fassung](docs/README.de.md) beschreiben auch den Android-Testbuild.
 
 ## Bewusste Abhängigkeitsentscheidungen
 
