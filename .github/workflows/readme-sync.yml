@@ -1,0 +1,44 @@
+name: README Sync
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - CHANGELOG.md
+      - version.properties
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: readme-sync
+  cancel-in-progress: true
+
+jobs:
+  sync:
+    name: Keep README in sync
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+
+      - name: Rewrite generated README parts
+        run: node scripts/sync-readme.mjs
+
+      - name: Commit if something changed
+        run: |
+          if git diff --quiet -- README.md; then
+            echo "README already up to date."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md
+          git commit -m "docs(readme): sync version and latest changes"
+          git push
