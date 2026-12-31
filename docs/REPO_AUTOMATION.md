@@ -10,7 +10,8 @@ Stand: 30. Dezember 2026.
 | Dependabot | wöchentlich | PRs für Gradle/npm und GitHub Actions, gruppiert nach Patch und Minor |
 | Dependabot Auto-Merge | PR von Dependabot | Patch- und Minor-Updates werden bei grünen Checks automatisch gemergt |
 | Agent Auto-Merge | PR des Repo-Inhabers mit Label `automerge` | Squash-Merge, sobald alle Pflicht-Checks grün sind |
-| PR Labeler | jeder PR | setzt Bereichs-Labels anhand der geänderten Pfade |
+| PR Labeler | jeder PR aus dem Repo | setzt Bereichs-Labels anhand der geänderten Pfade (Fork-PRs bleiben außen vor, dort ist der Token nur lesend) |
+| Doku-Guard | jeder PR | `npm run docs:check` schlägt fehl, wenn README-Version, Changelog-Block oder Links nicht zum Stand in `version.properties` passen |
 | Label Sync | Änderung an `.github/labels.yml` | legt Labels automatisch an und hält sie aktuell |
 | Stale | montags 03:00 | markiert Issues nach 60 Tagen und PRs nach 45 Tagen, schließt nach 21 bzw. 14 Tagen; `security`, `epic`, `pinned`, `good first issue`, `automerge` sind ausgenommen |
 | Alpha-Release | Release-Commit auf `main` (`chore(release)...` oder `release:...`) | startet den Play-Upload in den Track `alpha` und erzeugt das GitHub-Release |

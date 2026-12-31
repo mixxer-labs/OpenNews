@@ -14,7 +14,7 @@
     "preview": "vite preview",
     "clean": "rm -rf dist dist-pages coverage test-results playwright-report server.js apps/website/dist apps/website/test-results",
     "clean:android": "rm -rf android/app/build android/.gradle android/build",
-    "docs:check": "node scripts/check-docs-metrics.mjs && node scripts/check-docs-links.mjs",
+    "docs:check": "node scripts/check-docs-metrics.mjs && node scripts/check-docs-links.mjs && node scripts/sync-readme.mjs --check",
     "license:check": "node scripts/check-license-consistency.mjs",
     "notices:generate": "node scripts/generate-third-party-notices.mjs",
     "notices:check": "node scripts/generate-third-party-notices.mjs --check",
