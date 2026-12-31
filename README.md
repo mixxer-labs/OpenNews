@@ -1,6 +1,9 @@
 <div align="center">
 
-<img src="public/pwa-512x512.png" width="96" alt="OpenNews Logo" />
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/hero-dark.svg">
+  <img src="docs/readme/hero-light.svg" width="100%" alt="OpenNews: Nachrichten-App für Web und Android, ohne Konto, ohne Werbung, ohne Tracking">
+</picture>
 
 # OpenNews
 
@@ -8,15 +11,30 @@
 
 Open-Source-Nachrichten-App für Web (PWA) und Android — lokal personalisiert, ohne Konto, ohne Werbung und ohne Tracking.
 
+[![Release](https://img.shields.io/github/v/release/mixxer-labs/OpenNews?style=flat-square&label=release&color=30343d&logo=github&logoColor=white)](https://github.com/mixxer-labs/OpenNews/releases)
+[![Web CI](https://img.shields.io/github/actions/workflow/status/mixxer-labs/OpenNews/web-ci.yml?style=flat-square&label=CI&logo=githubactions&logoColor=white)](https://github.com/mixxer-labs/OpenNews/actions/workflows/web-ci.yml)
+[![Stars](https://img.shields.io/github/stars/mixxer-labs/OpenNews?style=flat-square&label=stars&color=30343d&logo=github&logoColor=white)](https://github.com/mixxer-labs/OpenNews/stargazers)
+[![Contributors](https://img.shields.io/github/contributors/mixxer-labs/OpenNews?style=flat-square&label=contributors&color=30343d)](https://github.com/mixxer-labs/OpenNews/graphs/contributors)
+[![Last commit](https://img.shields.io/github/last-commit/mixxer-labs/OpenNews?style=flat-square&label=last%20commit&color=30343d)](https://github.com/mixxer-labs/OpenNews/commits/main)
+[![License](https://img.shields.io/github/license/mixxer-labs/OpenNews?style=flat-square&label=Lizenz&color=30343d)](LICENSE)
 ![Version](https://img.shields.io/badge/version-0.8.0-blue?style=flat-square)
-![React](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=white)
-![TypeScript](https://img.shields.io/badge/TypeScript-7-3178C6?style=flat-square&logo=typescript&logoColor=white)
-![Capacitor](https://img.shields.io/badge/Capacitor-8-119EFF?style=flat-square&logo=capacitor&logoColor=white)
 ![PWA](https://img.shields.io/badge/PWA-ready-5A0FC8?style=flat-square&logo=pwa&logoColor=white)
+
+[Web-App](https://opennews-app.pages.dev) · [Website](https://opennews-789.pages.dev) · [Releases](https://github.com/mixxer-labs/OpenNews/releases) · [Screenshots](#screenshots) · [Warum OpenNews](#warum-opennews) · [Selbst starten](#schnellstart-lokal) · [Mitmachen](CONTRIBUTING.md)
 
 </div>
 
----
+<img src="docs/store/assets/feature-graphic.png" width="100%" alt="OpenNews Feature-Grafik mit App-Screens">
+
+<!-- auto:latest-changes:start -->
+### Letzte Änderungen
+
+**0.8.0** · 2026-12-29 · [Vollständiges Changelog](CHANGELOG.md)
+
+- **Hinzugefügt:** Lokale KI-Laufzeit (Android LiteRT-LM)
+- **Geändert:** Fokus & Verkleinerung (Spur B)
+- **Entfernt:** BYOK-Cloud-KI, Cloud-TTS, benutzerdefinierte Endpunkte, KI-/TTS-Server-Proxys…
+<!-- auto:latest-changes:end -->
 
 ## Warum OpenNews?
 
