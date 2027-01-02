@@ -221,7 +221,8 @@ export function parseFeedPayload(rawText: string, source: NewsSource): NewsArtic
         getText(item['content:encoded']) ||
         getText(item.description) ||
         getText(item['itunes:summary']);
-      const summary = stripHtml(getText(item.description) || rawHtml).slice(0, 280);
+      const rawSummary = stripHtml(getText(item.description) || rawHtml).slice(0, 280);
+      const summary = /^(?:none|null|undefined|n\/a)$/i.test(rawSummary.trim()) ? '' : rawSummary;
       const link = mediaUrl(getText(item.link) || getText(item.guid), source.url)?.href || '';
       const paragraphs = extractParagraphs(rawHtml, summary);
       const media = collectMedia(item, link, source.url, rawHtml, getText(item.description), pickImageUrl(item, rawHtml, channelImage));
@@ -256,7 +257,8 @@ export function parseFeedPayload(rawText: string, source: NewsSource): NewsArtic
     const title = stripHtml(getText(entry.title)) || 'Ohne Titel';
     const mediaGroup = records(entry['media:group'])[0];
     const rawHtml = getText(entry.content) || getText(entry.summary) || getText(mediaGroup?.['media:description']);
-    const summary = stripHtml(getText(entry.summary) || rawHtml).slice(0, 280);
+    const rawSummary = stripHtml(getText(entry.summary) || rawHtml).slice(0, 280);
+    const summary = /^(?:none|null|undefined|n\/a)$/i.test(rawSummary.trim()) ? '' : rawSummary;
     const links = asArray(entry.link as Record<string, unknown> | Record<string, unknown>[]);
     const altLink = links.find((l) => !l['@_rel'] || l['@_rel'] === 'alternate');
     const link = mediaUrl(String(altLink?.['@_href'] || getText(entry.id)), source.url)?.href || '';

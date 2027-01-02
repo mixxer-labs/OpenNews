@@ -85,6 +85,7 @@ export function MiniAudioPlayer({
   onEngaged,
   onOpenArticle,
   onClose,
+  onPlayingChange,
 }: {
   track: ActiveAudioTrack;
   initialSeconds?: number;
@@ -100,6 +101,7 @@ export function MiniAudioPlayer({
   onEngaged: (article: NewsArticle, seconds: number) => void;
   onOpenArticle: (article: NewsArticle) => void;
   onClose: () => void;
+  onPlayingChange?: (playing: boolean) => void;
 }) {
   const { lang, t } = useI18n();
   const copy = getMediaCopy(lang);
@@ -168,6 +170,10 @@ export function MiniAudioPlayer({
       : sleepChoice === 'end-of-episode'
         ? copy.sleepEndOfEpisode
         : '';
+
+  useEffect(() => {
+    onPlayingChange?.(playing);
+  }, [playing, onPlayingChange]);
 
   const externalHref = safeHref(track.article.linkIsFeed ? track.media.url : track.article.link) ?? safeHref(track.media.url);
 
@@ -293,7 +299,7 @@ export function MiniAudioPlayer({
           )}
 
           {isLive ? (
-            <div className="min-w-0 flex-1">
+            <div className="min-w-[116px] flex-1">
               <div className="flex items-center gap-1.5">
                 <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-red-600 px-1.5 py-0.5 text-[10px] font-extrabold tracking-wider text-white">
                   <span className={`h-1.5 w-1.5 rounded-full bg-white ${playing ? 'animate-pulse motion-reduce:animate-none' : ''}`} aria-hidden="true" />
@@ -398,7 +404,7 @@ export function MiniAudioPlayer({
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={copy.openOriginal}
-                className="tactile-press grid h-11 w-11 place-items-center rounded-full text-[var(--muted)] hover:bg-[var(--control)] hover:text-[var(--ink)]"
+                className="tactile-press hidden h-11 w-11 place-items-center rounded-full text-[var(--muted)] hover:bg-[var(--control)] hover:text-[var(--ink)] sm:grid"
               >
                 <Radio size={15} aria-hidden="true" />
               </a>
@@ -408,7 +414,7 @@ export function MiniAudioPlayer({
               onClick={cycleSleepTimer}
               aria-label={copy.sleepTimer}
               title={sleepBadge ? `${copy.sleepTimer}: ${sleepBadge}` : copy.sleepTimer}
-              className={`tactile-press inline-flex h-11 min-w-[2.75rem] items-center justify-center gap-1 rounded-full px-2 text-[11px] font-bold ${
+              className={`tactile-press ${isLive ? 'hidden sm:inline-flex' : 'inline-flex'} h-11 min-w-[2.75rem] items-center justify-center gap-1 rounded-full px-2 text-[11px] font-bold ${
                 sleepChoice
                   ? 'bg-[var(--accent)]/15 text-[var(--accent)]'
                   : 'text-[var(--muted)] hover:bg-[var(--control)] hover:text-[var(--ink)]'

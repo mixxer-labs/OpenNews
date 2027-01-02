@@ -240,6 +240,18 @@ export function cleanExtractedBlocks(
     const norm = normalizeCompare(text);
     if (!norm) continue;
 
+    // Suppress repeated article headings embedded inside the extracted body (e.g. Tagesschau H2 repeating headline).
+    if (isHeading && i <= start + 2 && isSameTitle(text, options.title)) {
+      continue;
+    }
+    // Also skip headings whose tail/core duplicates the headline (e.g. "Explosionen in mehreren Landesteilen <Title>").
+    if (isHeading && options.title && i <= start + 2) {
+      const titleNorm = normalizeCompare(options.title);
+      if (titleNorm.length >= 16 && norm.includes(titleNorm)) {
+        continue;
+      }
+    }
+
     if (norm === prevNorm) {
       if (isHeading && paragraphs.length > 0 && !headingIndexes.includes(paragraphs.length - 1)) {
         headingIndexes.push(paragraphs.length - 1);

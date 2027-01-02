@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Volume2 } from 'lucide-react';
 import { claimAudioChannel, releaseAudioChannel } from '../../lib/audio/audioCoordinator';
+import { buildNativeSpeechOptions, isAndroidNative, NativeSpeech } from '../../lib/audio/nativeSpeech';
 import { getTTSSampleText } from '../../lib/audio/ttsClient';
 import { useI18n } from '../../lib/i18n/i18n';
 import { getSettingsCopy } from '../../lib/i18n/settingsCopy';
@@ -20,6 +21,9 @@ export const SettingsTTSSection: React.FC<SettingsTTSSectionProps> = () => {
   const claimTokenRef = useRef<number | undefined>(undefined);
 
   const stopPreview = useCallback(() => {
+    if (isAndroidNative()) {
+      void NativeSpeech.stop().catch(() => {});
+    }
     if ('speechSynthesis' in window) {
       window.speechSynthesis.cancel();
     }
@@ -36,6 +40,19 @@ export const SettingsTTSSection: React.FC<SettingsTTSSectionProps> = () => {
     setTtsTestStatus(null);
     const sample = getTTSSampleText(lang, 'article');
     try {
+      if (isAndroidNative()) {
+        setTtsTestStatus({ ok: true, message: copy.ttsSystemPlaying });
+        void NativeSpeech.speak(buildNativeSpeechOptions(sample, locale))
+          .then(() => releaseAudioChannel('tts-preview', claimTokenRef.current))
+          .catch(err => {
+            releaseAudioChannel('tts-preview', claimTokenRef.current);
+            setTtsTestStatus({
+              ok: false,
+              message: err instanceof Error ? err.message : copy.ttsTestFailed,
+            });
+          });
+        return;
+      }
       if (!('speechSynthesis' in window)) {
         releaseAudioChannel('tts-preview', claimTokenRef.current);
         setTtsTestStatus({ ok: false, message: copy.ttsSystemUnsupported });

@@ -25,7 +25,8 @@ export const DailyBriefingCard: React.FC<{
   articles: NewsArticle[];
   onOpenArticle: (article: NewsArticle) => void;
   onPlayBriefing?: () => void;
-}> = React.memo(function DailyBriefingCard({ articles, onOpenArticle, onPlayBriefing }) {
+  editionToggle?: React.ReactNode;
+}> = React.memo(function DailyBriefingCard({ articles, onOpenArticle, onPlayBriefing, editionToggle }) {
   const { lang, t } = useI18n();
   const todayKey = useMemo(() => localDayKey(), []);
   const [dismissed, setDismissed] = useState(() => readInitialDismissed(todayKey));
@@ -146,22 +147,25 @@ export const DailyBriefingCard: React.FC<{
         ))}
       </ol>
 
-      {hiddenCount > 0 && (
-        <div className="flex justify-start pt-0.5">
-          <button
-            type="button"
-            data-testid="daily-briefing-toggle-all"
-            aria-expanded={expanded}
-            onClick={() => setExpanded(prev => !prev)}
-            className="inline-flex min-h-9 items-center gap-1 text-xs font-semibold text-[var(--accent)] hover:underline"
-          >
-            {expanded ? <ChevronUp size={14} aria-hidden="true" /> : <ChevronDown size={14} aria-hidden="true" />}
-            <span>
-              {expanded
-                ? t('lessLabel')
-                : t('homeBriefingShowAll', { count: briefing.bullets.length })}
-            </span>
-          </button>
+      {(hiddenCount > 0 || editionToggle) && (
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+          {hiddenCount > 0 ? (
+            <button
+              type="button"
+              data-testid="daily-briefing-toggle-all"
+              aria-expanded={expanded}
+              onClick={() => setExpanded(prev => !prev)}
+              className="inline-flex min-h-9 items-center gap-1 text-xs font-semibold text-[var(--accent)] hover:underline"
+            >
+              {expanded ? <ChevronUp size={14} aria-hidden="true" /> : <ChevronDown size={14} aria-hidden="true" />}
+              <span>
+                {expanded
+                  ? t('lessLabel')
+                  : t('homeBriefingShowAll', { count: briefing.bullets.length })}
+              </span>
+            </button>
+          ) : <span />}
+          {editionToggle}
         </div>
       )}
     </section>

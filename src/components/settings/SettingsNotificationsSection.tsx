@@ -29,7 +29,7 @@ export const SettingsNotificationsSection: React.FC<SettingsNotificationsSection
   onUpdateNotifications,
   onSendTestNotification,
 }) => {
-  const { t } = useI18n();
+  const { lang, t } = useI18n();
   const [androidSettingsUnavailable, setAndroidSettingsUnavailable] = useState(false);
 
   return (
@@ -94,6 +94,16 @@ export const SettingsNotificationsSection: React.FC<SettingsNotificationsSection
               data-testid="notif-breaking-only-toggle"
               checked={notifications.breakingOnly}
               onChange={event => onUpdateNotifications({ ...notifications, breakingOnly: event.target.checked })}
+            />
+          </label>
+          <label className="preference-row justify-between px-0">
+            <span>{lang === 'en' ? 'Confirmed alerts only (≥ 3 sources)' : 'Nur bestätigte Eilmeldungen (≥ 3 Quellen)'}</span>
+            <input
+              type="checkbox"
+              role="switch"
+              data-testid="notif-min-sources-toggle"
+              checked={notifications.minBreakingSources === 3}
+              onChange={event => onUpdateNotifications({ ...notifications, minBreakingSources: event.target.checked ? 3 : 1 })}
             />
           </label>
           <div className="space-y-2" data-testid="notif-topics-section">

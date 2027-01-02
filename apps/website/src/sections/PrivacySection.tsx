@@ -7,6 +7,8 @@ export function PrivacySection({ locale = 'de' }: { locale?: Locale }) {
 
   const tableRows = isEn
     ? [
+        ['Reading calm & format', 'Text-first & read-only mode (no forced video)', 'Forced video clips & autoplay', 'Endless scroll & short videos'],
+        ['Paywalls & cost', 'Free, honest paywall labels before you tap', 'Surprise paywalls & stacked subscriptions', 'Ad-driven & attention-optimised'],
         ['Source control', '100% self-chosen (RSS/Atom/OPML)', 'Algorithmically curated', 'Algorithm-driven'],
         ['Account & tracking', 'None (no analytics, no ads)', 'Ad & usage profiling', 'Extensive cross-site tracking'],
         ['Network transparency', 'Android direct · Web via OpenNews server without access logs', 'Opaque server proxies', 'Proprietary platforms'],
@@ -14,6 +16,8 @@ export function PrivacySection({ locale = 'de' }: { locale?: Locale }) {
         ['Source code', `Open source (${license})`, 'Proprietary', 'Proprietary'],
       ]
     : [
+        ['Leseruhe & Format', 'Text-First & „Nur lesen“-Modus (kein Video-Zwang)', 'Video-/Clip-Zwang & Autoplay', 'Endlos-Scroll & Short-Videos'],
+        ['Paywalls & Kosten', 'Kostenlos, ehrliche Paywall-Marker vor dem Klick', 'Versteckte Plus-Schranken & Einzelabos', 'Werbefinanziert & Aufmerksamkeits-Optimierung'],
         ['Quellenkontrolle', '100 % selbst gewählt (RSS/Atom/OPML)', 'Vorausgewählt & gemischt', 'Algorithmus-gesteuert'],
         ['Konto & Tracking', 'Keines (keine Werbung, keine Analytics)', 'Werbe- & Nutzungsprofile', 'Umfangreiches Tracking'],
         ['Netzwerk & Abruf', 'Android direkt · Web über OpenNews-Server ohne Zugriffslogs', 'Intransparente Server', 'Geschlossene Plattformen'],

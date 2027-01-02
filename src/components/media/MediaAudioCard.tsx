@@ -90,19 +90,19 @@ export function MediaAudioCard({
               <Headphones size={26} aria-hidden="true" />
             </span>
           )}
-          <span className="absolute inset-0 grid place-items-center bg-black/30 transition-colors hover:bg-black/40">
-            {isPlaying ? (
+          {isPlaying ? (
+            <span className="absolute inset-0 grid place-items-center bg-black/45">
               <span className="media-eq" aria-hidden="true">
                 <span />
                 <span />
                 <span />
               </span>
-            ) : (
-              <span className="grid size-10 place-items-center rounded-full bg-black/70 backdrop-blur-sm">
-                <Play size={17} fill="currentColor" className="translate-x-0.5" aria-hidden="true" />
-              </span>
-            )}
-          </span>
+            </span>
+          ) : (
+            <span className="absolute bottom-1.5 right-1.5 grid size-8 place-items-center rounded-full bg-black/75 text-white shadow-md backdrop-blur-md transition-transform group-hover:scale-105">
+              <Play size={14} fill="currentColor" className="translate-x-px" aria-hidden="true" />
+            </span>
+          )}
         </button>
 
         <div className="min-w-0 flex-1 space-y-1">

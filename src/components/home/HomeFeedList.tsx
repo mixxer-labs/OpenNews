@@ -140,8 +140,12 @@ export function HomeFeedList({
     };
   }, [isToday, stories]);
 
-  const cardProps = (story: HomeStory) => {
+  const cardProps = (story: HomeStory, opts?: { suppressClusterReason?: boolean }) => {
     const article = story.lead;
+    const rawReason = explainStory(story);
+    const rankingReason = opts?.suppressClusterReason && story.reports.length > 1 && rawReason && /quellen berichten|sources reporting|sources|fuentes|fonti/i.test(rawReason)
+      ? undefined
+      : rawReason;
     return {
       article,
       isBookmarked: bookmarkedSet.has(article.id),
@@ -150,7 +154,7 @@ export function HomeFeedList({
       isRead: isStoryRead(story),
       isOfflineReady: offlineLinks?.has(article.link),
       publisherCount: countDistinctPublishers(story.reports),
-      rankingReason: explainStory(story),
+      rankingReason,
       readingProgress: readingProgress[article.id]?.ratio,
       onOpen: onOpenArticle,
       onToggleBookmark,
@@ -243,7 +247,7 @@ export function HomeFeedList({
                   </div>
                 ) : (
                   <SwipeableArticleCard article={lead.lead} enabled={canSwipeDismiss} onDismiss={onDismissLessLikeThis}>
-                    <HeadlineArticleCard {...cardProps(lead)} lead leadIndex={hasFocusColumn ? '01' : undefined} />
+                    <HeadlineArticleCard {...cardProps(lead, { suppressClusterReason: true })} lead leadIndex={hasFocusColumn ? '01' : undefined} />
                   </SwipeableArticleCard>
                 )}
                 {storyDetails(lead)}
@@ -265,7 +269,7 @@ export function HomeFeedList({
                       02 – 0{focusStories.length + 1}
                     </span>
                   </div>
-                  <ol className="divide-y divide-[var(--line)]">
+                  <ol className="stagger-grid divide-y divide-[var(--line)]">
                     {focusStories.map((story, idx) => {
                       const article = story.lead;
                       const distinctSources = uniqueSourcesOf(story.reports);
@@ -320,7 +324,7 @@ export function HomeFeedList({
                                   </span>
                                 )}
                               </div>
-                              <h3 className={`mt-1 line-clamp-2 [overflow-wrap:break-word] hyphens-auto text-[14.5px] font-bold leading-[1.32] tracking-[-0.015em] [text-wrap:balance] transition-opacity [@media(hover:hover)]:group-hover:opacity-80 ${
+                              <h3 className={`mt-1 line-clamp-2 [overflow-wrap:break-word] text-[14.5px] font-bold leading-[1.32] tracking-[-0.015em] [text-wrap:balance] transition-opacity [@media(hover:hover)]:group-hover:opacity-80 ${
                                 isRowRead && !rowPct ? 'text-[var(--ink)]/70' : 'text-[var(--ink)]'
                               }`}>
                                 {article.title}
@@ -393,25 +397,25 @@ export function HomeFeedList({
                   articles={allArticles.length > 0 ? allArticles : stories.map(s => s.lead)}
                   onOpenArticle={onOpenArticle}
                   onPlayBriefing={onPlayBriefing}
+                  editionToggle={profile ? (
+                    <button
+                      type="button"
+                      data-testid="toggle-daily-edition-button"
+                      aria-expanded={editionOpen}
+                      onClick={() => setEditionOpen(prev => !prev)}
+                      className="choice-pill inline-flex min-h-9 items-center gap-1.5 px-3 text-xs font-semibold"
+                    >
+                      <Clock size={13} aria-hidden="true" />
+                      <span>{t('dailyEditionToggle')}</span>
+                    </button>
+                  ) : undefined}
                 />
               </Suspense>
-              {profile && (
-                <div className="space-y-3">
-                  <button
-                    type="button"
-                    data-testid="toggle-daily-edition-button"
-                    aria-expanded={editionOpen}
-                    onClick={() => setEditionOpen(prev => !prev)}
-                    className="choice-pill inline-flex min-h-9 items-center gap-1.5 px-3 text-xs font-semibold"
-                  >
-                    <Clock size={13} aria-hidden="true" />
-                    <span>{t('dailyEditionToggle')}</span>
-                  </button>
-                  {editionOpen && (
-                    <Suspense fallback={null}>
-                      <DailyEditionPanel stories={stories} profile={profile} onOpenArticle={onOpenArticle} />
-                    </Suspense>
-                  )}
+              {profile && editionOpen && (
+                <div className="bounce-in">
+                  <Suspense fallback={null}>
+                    <DailyEditionPanel stories={stories} profile={profile} onOpenArticle={onOpenArticle} />
+                  </Suspense>
                 </div>
               )}
             </div>

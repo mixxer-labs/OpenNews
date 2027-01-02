@@ -4,6 +4,24 @@ Alle wesentlichen Änderungen an **OpenNews** werden in dieser Datei dokumentier
 
 ## [Unreleased]
 
+## [0.9.0] - 2027-01-02
+
+### Hinzugefügt
+- **120-Hz-Bewegungssystem & Federphysik (Welle 1):** Einheitliche CSS-Feder-Tokens (`--spring-snappy`, `--spring-bounce`, `--spring-sheet`, `--spring-tab`), gestaffeltes Bounce-in (`.bounce-in`, `.stagger-grid`), `dock-icon-pop`, sanftes Scroll-Dock-Schrumpfen statt Unsichtbarwerden sowie native 120-Hz-Freigabe in `MainActivity.java` (`enableHighRefreshRate()`).
+- **Reader-Komfort & Desktop-Lesespalte (Welle 2):** Natives Android-Vorlesen (`Volume2`-Button) im mobilen Reader-Dock, neue Lesethemes **Standard / Sepia (`#f4ecd8`) / OLED (`#000000`)** sowie umschaltbare **Desktop-Split-Pane** ab `≥ 1280 px` (`Columns2`).
+- **Neue Alltags-Features (Welle 3):** 1-Tap **„Nur lesen (ohne Medien)“**-Modus im Home-Menü (`w-72`, 6 Sprachen), lokales **Quellen-Vielfalts-Badge** (Desktop + mobil im aufgeklappten Cluster), optionale **smarte Eilmeldungs-Schwelle `≥ 3` Quellen**, **Pocket-/HTML-Import** und **Obsidian-`.md`-Download** in `Gespeichert` sowie zwei neue Vergleichszeilen auf der Website (`Leseruhe & Format`, `Paywalls & Kosten`).
+
+### Geändert
+- **Alltagssprache & einfacheres UI (Welle 4):** Entwickler-Jargon (`LiteRT-LM`, `SHA-256`, `D-012`, `OPFS`, `Cloud-API`, `HTTPS`, `Algorithmus`) in `SettingsAISection`, `PrivacyPage`, `settingsCopy` und allen 6 Sprachdateien durch klare Alltagssprache ersetzt; Dropdowns in `KI (optional)` angeglichen; doppelten Eintrag `Inhalte & Sprache` aus `Profil` entfernt.
+- **Briefing, Medien & Website:** `Ausgabe (3 / 5 / 10 Min)` direkt in `DailyBriefingCard` integriert, Play-Badge in `MediaAudioCard` in die Ecke verschoben, `scroll-reveal` auf der Website standardmäßig sichtbar (`opacity: 1`) und veraltete „Video-Clips“-/„HTTPS-Radio“-Texte aktualisiert.
+
+### Behoben
+- **Flackerfreie Tabs & Mini-Audio-Player:** Lazy-Tabs werden im Leerlauf vorgeladen (mit Skeleton-Fallback); höhere Glas-Deckkraft (`94 %`), breiterer Titel und sauberer Play/Pause-Sync im Mini-Player.
+- **Android-TTS-Vorschau & Feed-Hygiene:** „Stimme testen“ in `SettingsTTSSection` nutzt auf Android nun das native `NativeSpeech`-Plugin (`BriefingSpeech`); RSS-Platzhalter (`None`/`null`/`undefined`/`N/A`), Eigenwerbung, doppelte Überschriften, `hyphens: auto` und fehlerhafte Pluralisierung bereinigt; Onboarding-E2E (`personalization-onboarding.spec.ts`) an die vereinfachte Navigation angepasst.
+
+### Entfernt
+- **Radikaler Dead-Code-Abbau:** Verwaistes Modul `storyCitations.{ts,test.ts}`, **47 ungenutzte i18n-Keys in allen 6 Sprachen** (282 tote Strings), tote `webKeysPersist{Label,Help}`-Felder und veralteter `ai-byok`-Sucheintrag (`Precache −15 KiB`, `610` Unit-Tests in `107` Dateien).
+
 ## [0.8.0] - 2026-12-29
 
 ### Hinzugefügt

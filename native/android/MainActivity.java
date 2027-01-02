@@ -1,7 +1,11 @@
 package io.opennews.app;
 
 import android.content.Intent;
+import android.os.Build;
 import android.os.Bundle;
+import android.view.Display;
+import android.view.Window;
+import android.view.WindowManager;
 import java.net.URI;
 import java.util.Locale;
 import java.util.regex.Matcher;
@@ -96,6 +100,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(SafeFetch.class);
         registerPlugin(OpenNewsHaptics.class);
         super.onCreate(state);
+        enableHighRefreshRate();
         // Only dispatch the launch share intent on fresh creation so rotation,
         // foldable posture changes, and process-death recreation do not replay it.
         if (state == null) {
@@ -125,6 +130,34 @@ public class MainActivity extends BridgeActivity {
                 setEnabled(true);
             }
         });
+    }
+
+    private void enableHighRefreshRate() {
+        try {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return;
+            Window window = getWindow();
+            if (window == null) return;
+            Display display = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
+                ? getDisplay()
+                : getWindowManager().getDefaultDisplay();
+            if (display == null) return;
+            Display.Mode current = display.getMode();
+            Display.Mode best = current;
+            for (Display.Mode mode : display.getSupportedModes()) {
+                if (mode.getPhysicalWidth() == current.getPhysicalWidth()
+                    && mode.getPhysicalHeight() == current.getPhysicalHeight()
+                    && mode.getRefreshRate() > best.getRefreshRate()) {
+                    best = mode;
+                }
+            }
+            if (best.getModeId() != current.getModeId()) {
+                WindowManager.LayoutParams lp = window.getAttributes();
+                lp.preferredDisplayModeId = best.getModeId();
+                window.setAttributes(lp);
+            }
+        } catch (Throwable ignored) {
+            // Leave system refresh-rate policy intact on unsupported devices.
+        }
     }
 
     @Override

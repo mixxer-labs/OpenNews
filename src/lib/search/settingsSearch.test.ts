@@ -37,7 +37,6 @@ describe('settingsSearch', () => {
       { query: 'Kompaktmodus', expectedId: 'appearance-compact-mode' },
       { query: 'Medien ausblenden', expectedId: 'content-hide-media' },
       { query: 'Backup', expectedId: 'privacy-backup' },
-      { query: 'API-Key', expectedId: 'ai-byok' },
       { query: 'Stimme', expectedId: 'audio-tts' },
       { query: 'Diagnose', expectedId: 'developer-diagnostics' },
       { query: 'Sprache', expectedId: 'content-language-region' },

@@ -264,7 +264,6 @@ export const HeadlineArticleCard: React.FC<CardActionsProps & { lead?: boolean; 
             </span>
           )}
           <span className="shrink-0 whitespace-nowrap">
-            <span aria-hidden="true">· </span>
             {formatRelative(article.publishedAt)}
           </span>
           {article.readingTimeMin > 0 && (
@@ -408,7 +407,6 @@ export const CompactArticleCard: React.FC<CardActionsProps> = React.memo(({
             </span>
           )}
           <span className="shrink-0 whitespace-nowrap">
-            <span aria-hidden="true">· </span>
             {formatRelative(article.publishedAt)}
           </span>
           {article.readingTimeMin > 0 && (

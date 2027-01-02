@@ -68,17 +68,17 @@ export function ProductTourSection({ locale = 'de' }: { locale?: Locale }) {
         {
           index: '04',
           pillLabel: 'Media',
-          eyebrow: 'Radio, Clips & Android Widget',
-          title: `${radioCount} live stations, vertical clips & home-screen headlines`,
+          eyebrow: 'Radio, Podcasts & Android Widget',
+          title: `${radioCount} live stations, video reports & home-screen headlines`,
           description:
-            'Switch smoothly from reading to listening: public and international live radio streams, short vertical news clips, podcast feeds with Android Auto playback — plus a scrollable Android home-screen widget.',
+            'Switch smoothly from reading to listening: public and international live radio streams, embedded video news reports, podcast feeds with Android Auto playback — plus a scrollable Android home-screen widget.',
           bullets: [
             `${radioCount} curated HTTPS radio streams sorted by local play count`,
             'Hide the entire media hub anytime with a single setting',
             'Configurable Android widget with direct feed refresh & compact layout',
           ],
           primaryShot: '/screenshots/medien.webp',
-          primaryAlt: 'OpenNews Video and Audio view with channels and short clips',
+          primaryAlt: 'OpenNews Video and Audio view with channels, podcasts and live radio',
           secondaryShot: '/screenshots/widget.webp',
           secondaryAlt: 'OpenNews Android home-screen news widget showing headlines',
         },
@@ -132,17 +132,17 @@ export function ProductTourSection({ locale = 'de' }: { locale?: Locale }) {
         {
           index: '04',
           pillLabel: 'Medien',
-          eyebrow: 'Radio, Clips & Widget',
-          title: `${radioCount} Live-Sender, kurze Clips & Android-Widget`,
+          eyebrow: 'Radio, Podcasts & Widget',
+          title: `${radioCount} Live-Sender, Videoberichte & Android-Widget`,
           description:
-            'Wechsle nahtlos vom Lesen zum Hören: öffentlich-rechtliche und internationale Radiosender, vertikale Nachrichten-Clips, Podcasts mit Android Auto – und das scrollbare Android-Homescreen-Widget für den schnellen Blick.',
+            'Wechsle nahtlos vom Lesen zum Hören: öffentlich-rechtliche und internationale Radiosender, Videoberichte, Podcasts mit Android Auto – und das scrollbare Android-Homescreen-Widget für den schnellen Blick.',
           bullets: [
             `${radioCount} kuratierte HTTPS-Radiostreams plus Android-Auto-Synchronisation`,
             'Medienbereich bei Bedarf mit einem einzigen Schalter ausblenden',
             'Konfigurierbares Android-Widget für Heute, Für dich oder Neueste',
           ],
           primaryShot: '/screenshots/medien.webp',
-          primaryAlt: 'OpenNews Video- und Audio-Ansicht mit Kanälen und kurzen Clips',
+          primaryAlt: 'OpenNews Video- und Audio-Ansicht mit Kanälen, Podcasts und Live-Radio',
           secondaryShot: '/screenshots/widget.webp',
           secondaryAlt: 'OpenNews Android-Homescreen-Widget mit aktuellen Schlagzeilen',
         },

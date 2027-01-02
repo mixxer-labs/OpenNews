@@ -1,5 +1,41 @@
 /* Reader surface, frosted sticky toolbar & GPU reading progress */
-.reader-surface { background: var(--canvas); }
+.reader-surface { background: var(--canvas); color: var(--ink); }
+
+.reader-surface[data-reader-paper="sepia"] {
+  color-scheme: light;
+  --canvas: #f4ecd8;
+  --panel: #ece1c6;
+  --panel-2: #e4d6b5;
+  --control: #e2d5b5;
+  --ink: #2b2418;
+  --ink-soft: #433928;
+  --muted: #6c5e47;
+  --line: #d6c7a4;
+  --border: #d6c7a4;
+  --accent: #3d3121;
+  --accent-ink: #f8f2e4;
+  --glass-bar-bg: rgb(244 236 216 / 90%);
+  --glass-tint: rgb(236 225 198 / 92%);
+  --glass-edge: rgb(255 250 236 / 72%);
+}
+
+.reader-surface[data-reader-paper="oled"] {
+  color-scheme: dark;
+  --canvas: #000000;
+  --panel: #0a0b0e;
+  --panel-2: #12141a;
+  --control: #161820;
+  --ink: #f3f2ee;
+  --ink-soft: #d5dae3;
+  --muted: #9aa3b2;
+  --line: #232732;
+  --border: #232732;
+  --accent: #f0efe9;
+  --accent-ink: #0a0b0e;
+  --glass-bar-bg: rgb(0 0 0 / 88%);
+  --glass-tint: rgb(12 13 18 / 92%);
+  --glass-edge: rgb(255 255 255 / 12%);
+}
 .reader-toolbar { padding-top: max(.45rem, env(safe-area-inset-top)); }
 
 .reader-toolbar-glass {
@@ -118,7 +154,8 @@
   max-width: var(--measure-reader);
   margin-inline: auto;
   overflow-wrap: break-word;
-  hyphens: auto;
+  hyphens: none;
+  -webkit-hyphens: none;
   line-height: 1.76;
   color: color-mix(in srgb, var(--ink) 92%, var(--canvas));
 }

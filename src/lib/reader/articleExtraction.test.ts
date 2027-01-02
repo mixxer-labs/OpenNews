@@ -40,6 +40,22 @@ test('deduplicates nested headings (heise/FAZ/BBC pattern) and strips duplicate 
   dom.window.close();
 });
 
+test('suppresses duplicate headline embedded inside body H2 (Tagesschau pattern)', () => {
+  const result = cleanExtractedBlocks(
+    [
+      { text: 'Die USA und Israel haben Ziele angegriffen und neue Maßnahmen angekündigt.', isHeading: false },
+      { text: 'Explosionen in mehreren Landesteilen USA und Israel greifen Iran an', isHeading: true },
+      { text: 'Nach Angaben mehrerer Quellen wurden in mehreren Städten Explosionen gemeldet.', isHeading: false },
+    ],
+    { title: 'USA und Israel greifen Iran an' },
+  );
+  assert.equal(
+    result.paragraphs.some(p => p.includes('Explosionen in mehreren Landesteilen')),
+    false,
+  );
+  assert.equal(result.paragraphs.length, 2);
+});
+
 test('rejects whole-article cookie/consent/PUR walls (Golem pattern)', () => {
   const result = cleanExtractedBlocks([
     { text: 'Accept cookies', isHeading: true },

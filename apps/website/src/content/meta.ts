@@ -13,7 +13,7 @@ export const routes = {
   },
   '/features/': {
     title: 'OpenNews Funktionen – Quellen, Bündelung, Radio & Widget',
-    description: `${sourcesCount} Feeds in ${languageCount} Sprachen, Perspektivenvergleich, ${radioCount} Live-Radiosender, Clips, OPML-Import/Export, Offline-Paket, Android Auto & Android-Widget im Überblick.`,
+    description: `${sourcesCount} Feeds in ${languageCount} Sprachen, Perspektivenvergleich, ${radioCount} Live-Radiosender, Videos & Podcasts, OPML-Import/Export, Offline-Paket, Android Auto & Widget im Überblick.`,
   },
   '/privatsphaere/': {
     title: 'Privatsphäre bei OpenNews – kein Tracking, offener Code',
@@ -29,11 +29,11 @@ export const routes = {
   },
   '/en/': {
     title: 'OpenNews – Open-Source News App & RSS Reader, No Ads',
-    description: `OpenNews bundles ${sourcesCount} feeds in ${languageCount} languages, ${radioCount} live radio stations, clips & a calm reader for Web (PWA) & Android – free, open source, no tracking or ads.`,
+    description: `OpenNews bundles ${sourcesCount} feeds in ${languageCount} languages, ${radioCount} live radio stations, videos, podcasts and a calm reader for Web & Android – open source, ad-free, no tracking.`,
   },
   '/en/features/': {
     title: 'OpenNews Features – Sources, Bundling, Radio & Widget',
-    description: `Explore ${sourcesCount} curated feeds in ${languageCount} languages, perspective bundling, ${radioCount} live radio stations, clips, OPML import, offline reading pack, Android Auto & widget.`,
+    description: `Explore ${sourcesCount} curated feeds in ${languageCount} languages, perspective bundling, ${radioCount} live radio stations, videos, podcasts, OPML import, offline reading pack & widgets.`,
   },
   '/datenschutz/': {
     title: 'Datenschutz bei OpenNews – lokal lesen, ohne Tracking',

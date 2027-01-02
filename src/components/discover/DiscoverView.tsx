@@ -339,7 +339,7 @@ export const DiscoverView: React.FC<DiscoverViewProps> = ({
                   {t('sourcesEdit')}
                 </button>
               </div>
-              <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2">
+              <div className="stagger-grid grid grid-cols-1 gap-2.5 md:grid-cols-2">
                 {activeRadarMatches.slice(0, 2).flatMap(match =>
                   match.articles.slice(0, 1).map(article => (
                     <CompactArticleCard
@@ -369,7 +369,7 @@ export const DiscoverView: React.FC<DiscoverViewProps> = ({
             {primaryHero && (
               <div
                 data-testid="discover-explore-mosaic"
-                className="grid grid-cols-2 gap-2 sm:gap-2.5 md:grid-cols-4"
+                className="stagger-grid grid grid-cols-2 gap-2 sm:gap-2.5 md:grid-cols-4"
               >
                 <ExploreMosaicCard
                   article={primaryHero}
@@ -439,7 +439,7 @@ export const DiscoverView: React.FC<DiscoverViewProps> = ({
 
             {/* Alternating Second Visual Explore Mosaic (Tall Feature on the Right) */}
             {secondaryTiles.length > 0 && (
-              <div className="grid grid-cols-2 gap-2 sm:gap-2.5 md:grid-cols-4">
+              <div className="stagger-grid grid grid-cols-2 gap-2 sm:gap-2.5 md:grid-cols-4">
                 {secondaryTiles.slice(0, 2).map(article => (
                   <ExploreMosaicCard
                     key={article.id}

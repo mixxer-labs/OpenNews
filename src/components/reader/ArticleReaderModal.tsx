@@ -176,6 +176,22 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
 }) => {
   const { lang, locale, t, categoryLabel } = useI18n();
   const copy = getReaderCopy(lang);
+  const [readerPaper, setReaderPaper] = useState<'default' | 'sepia' | 'oled'>(() => {
+    try {
+      const saved = localStorage.getItem('opennews_reader_paper');
+      return saved === 'sepia' || saved === 'oled' ? saved : 'default';
+    } catch {
+      return 'default';
+    }
+  });
+  const handleReaderPaper = useCallback((next: 'default' | 'sepia' | 'oled') => {
+    setReaderPaper(next);
+    try {
+      localStorage.setItem('opennews_reader_paper', next);
+    } catch {
+      // Ignore storage restrictions
+    }
+  }, []);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const progressBarRef = useRef<HTMLDivElement>(null);
   const articleRef = useRef<HTMLElement>(null);
@@ -244,9 +260,21 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
   const hasLeadMetaLine = /^(?:Stand:\s*\d{1,2}[./]\d{1,2}[./]\d{2,4}\b|Online seit\b|\d{1,2}\.\d{1,2}\.\d{2,4}(?:[\s,-]+\d{1,2}[:.]\d{2})?)/i.test(loader.paragraphs[0] ?? '');
   const firstTextIndex = hasLeadMetaLine ? 1 : 0;
   const leadIsHeading = loader.headingIndexes.includes(firstTextIndex);
-  const lead = (leadIsHeading ? loader.summary : loader.paragraphs[firstTextIndex]) || loader.summary;
+  const rawLead = (leadIsHeading ? loader.summary : loader.paragraphs[firstTextIndex]) || loader.summary;
+  const lead = /^(?:none|null|undefined|n\/a)$/i.test(rawLead.trim()) ? '' : rawLead;
   const bodyStart = firstTextIndex + (leadIsHeading ? 0 : 1);
-  const bodyParagraphs = useMemo(() => loader.paragraphs.slice(bodyStart), [loader.paragraphs, bodyStart]);
+  const bodyParagraphs = useMemo(() => {
+    const normText = (value: string) => value.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+    const leadNorm = normText(lead);
+    const titleNorm = normText(loader.title);
+    return loader.paragraphs.slice(bodyStart).filter((paragraph, idx) => {
+      const pNorm = normText(paragraph);
+      if (!pNorm || /^(?:none|null|undefined|n\/a)$/i.test(paragraph.trim())) return false;
+      if (idx === 0 && leadNorm && (pNorm === leadNorm || (leadNorm.length >= 24 && pNorm.startsWith(leadNorm)))) return false;
+      if (idx <= 1 && titleNorm.length >= 16 && pNorm.includes(titleNorm) && pNorm.length <= titleNorm.length * 1.9) return false;
+      return true;
+    });
+  }, [loader.paragraphs, bodyStart, lead, loader.title]);
 
   const speechBlocks = useMemo(() => buildSpeechBlocks(loader.title, lead, bodyParagraphs), [loader.title, lead, bodyParagraphs]);
   const speechBlocksRef = useRef<readonly SpeechStep[]>(speechBlocks);
@@ -263,6 +291,7 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
     rates: SPEECH_RATES,
     initialRateIndex: 1,
     stopSignal: stopSpeechSignal,
+    useNativeAndroidSpeech: true,
     sleepOptions: SLEEP_OPTIONS,
     onBeforeSpeak,
     onStepStart: step => {
@@ -397,6 +426,7 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
       <div aria-hidden="true" onClick={requestClose}
         className={`absolute inset-0 bg-black/60 backdrop-blur-[2px] ${reducedMotion ? '' : isClosing ? 'reader-backdrop-exit' : 'reader-backdrop-enter'}`} />
       <div onClick={event => event.stopPropagation()}
+        data-reader-paper={readerPaper !== 'default' ? readerPaper : undefined}
         className={`relative flex h-[100dvh] sm:h-[92vh] w-full flex-col overflow-hidden rounded-none sm:rounded-[30px] reader-surface shadow-2xl ring-1 ring-black/10 dark:ring-white/12 ${
           reducedMotion ? '' : isClosing ? 'reader-sheet-exit' : 'reader-sheet-enter'
         } ${newspaperMode && twoColumns ? 'max-w-5xl' : 'max-w-3xl'}`}>
@@ -412,7 +442,8 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
           }}>
           <ReaderToolbar backButtonRef={backButton} typographyRef={typographyRef} progressBarRef={progressBarRef}
             title={loader.title} compactHeader={compactHeader} newspaperMode={newspaperMode} showTypography={showTypography}
-            theme={theme} fontFamily={fontFamily} textScale={textScale} twoColumns={twoColumns} copy={copy}
+            theme={theme} fontFamily={fontFamily} textScale={textScale} twoColumns={twoColumns}
+            readerPaper={readerPaper} onReaderPaper={handleReaderPaper} copy={copy}
             onClose={requestClose} onNewspaperMode={onNewspaperMode} onToggleTypography={() => setShowTypography(o => !o)}
             onTheme={onTheme} onFontFamily={onFontFamily} onTextScale={onTextScale} onToggleTwoColumns={() => setTwoColumns(v => !v)} />
 

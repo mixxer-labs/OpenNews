@@ -301,12 +301,12 @@ export function Onboarding({
                       data-region-code={code}
                       aria-pressed={active}
                       onClick={() => handleSelectRegion(code)}
-                      className={`source-card flex min-h-[46px] items-center justify-between gap-1.5 rounded-2xl border px-3 py-2 text-left ${
+                      className={`source-card flex min-h-[46px] items-center justify-between gap-2.5 rounded-2xl border px-3 py-2 text-left ${
                         active ? '!border-[var(--accent)] !bg-[var(--accent)] !text-[var(--accent-ink)]' : ''
                       }`}
                       data-selected={active || undefined}
                     >
-                      <span className={`min-w-0 text-[13px] font-semibold leading-tight ${active ? 'text-[var(--accent-ink)]' : 'text-[var(--ink)]'}`}>{getRegionName(code, lang)}</span>
+                      <span className={`min-w-0 truncate text-[13px] font-semibold leading-tight ${active ? 'text-[var(--accent-ink)]' : 'text-[var(--ink)]'}`}>{getRegionName(code, lang)}</span>
                       <span className={`shrink-0 text-[10.5px] font-bold tracking-wider ${active ? 'text-[var(--accent-ink)]/80' : 'text-[var(--muted)]'}`}>{formatRegionBadge(code)}</span>
                     </button>
                   );

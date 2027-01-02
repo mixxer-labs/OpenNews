@@ -253,7 +253,6 @@ export function ProfileView({
           <div className="settings-group">
             {link(t('profileSources'), <Layers aria-hidden="true" />, onSources, stats ? String(stats.sources) : undefined)}
             {link(t('profileTopics'), <Compass aria-hidden="true" />, () => onPage('topics'), preferences.topics.length ? String(preferences.topics.length) : undefined)}
-            {link(t('settingsGroupContent'), <Globe aria-hidden="true" />, () => onPage('content'), activeLanguageLabel)}
             {link(t('profileSettings'), <SlidersHorizontal aria-hidden="true" />, () => onPage('preferences'))}
           </div>
           <div className="settings-group">

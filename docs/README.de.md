@@ -11,7 +11,7 @@
 
 Open-Source-Nachrichten-App für Web (PWA) und Android — lokal personalisiert, ohne Konto, ohne Werbung und ohne Tracking.
 
-[![Release](https://img.shields.io/github/v/release/mixxer-labs/OpenNews?style=flat-square&label=release&color=30343d&logo=github&logoColor=white)](https://github.com/mixxer-labs/OpenNews/releases) [![Web CI](https://img.shields.io/github/actions/workflow/status/mixxer-labs/OpenNews/web-ci.yml?style=flat-square&label=CI&logo=githubactions&logoColor=white)](https://github.com/mixxer-labs/OpenNews/actions/workflows/web-ci.yml) [![Stars](https://img.shields.io/github/stars/mixxer-labs/OpenNews?style=flat-square&label=stars&color=30343d&logo=github&logoColor=white)](https://github.com/mixxer-labs/OpenNews/stargazers) [![Contributors](https://img.shields.io/github/contributors/mixxer-labs/OpenNews?style=flat-square&label=contributors&color=30343d)](https://github.com/mixxer-labs/OpenNews/graphs/contributors) [![Last commit](https://img.shields.io/github/last-commit/mixxer-labs/OpenNews?style=flat-square&label=last%20commit&color=30343d)](https://github.com/mixxer-labs/OpenNews/commits/main) [![License](https://img.shields.io/github/license/mixxer-labs/OpenNews?style=flat-square&label=Lizenz&color=30343d)](../LICENSE) ![Version](https://img.shields.io/badge/version-0.8.0-blue?style=flat-square) ![PWA](https://img.shields.io/badge/PWA-ready-5A0FC8?style=flat-square&logo=pwa&logoColor=white)
+[![Release](https://img.shields.io/github/v/release/mixxer-labs/OpenNews?style=flat-square&label=release&color=30343d&logo=github&logoColor=white)](https://github.com/mixxer-labs/OpenNews/releases) [![Web CI](https://img.shields.io/github/actions/workflow/status/mixxer-labs/OpenNews/web-ci.yml?style=flat-square&label=CI&logo=githubactions&logoColor=white)](https://github.com/mixxer-labs/OpenNews/actions/workflows/web-ci.yml) [![Stars](https://img.shields.io/github/stars/mixxer-labs/OpenNews?style=flat-square&label=stars&color=30343d&logo=github&logoColor=white)](https://github.com/mixxer-labs/OpenNews/stargazers) [![Contributors](https://img.shields.io/github/contributors/mixxer-labs/OpenNews?style=flat-square&label=contributors&color=30343d)](https://github.com/mixxer-labs/OpenNews/graphs/contributors) [![Last commit](https://img.shields.io/github/last-commit/mixxer-labs/OpenNews?style=flat-square&label=last%20commit&color=30343d)](https://github.com/mixxer-labs/OpenNews/commits/main) [![License](https://img.shields.io/github/license/mixxer-labs/OpenNews?style=flat-square&label=Lizenz&color=30343d)](../LICENSE) ![Version](https://img.shields.io/badge/version-0.9.0-blue?style=flat-square) ![PWA](https://img.shields.io/badge/PWA-ready-5A0FC8?style=flat-square&logo=pwa&logoColor=white)
 
 [Web-App](https://opennews-app.pages.dev) · [Website](https://opennews-789.pages.dev) · [Releases](https://github.com/mixxer-labs/OpenNews/releases) · [Screenshots](#screenshots) · [Warum OpenNews](#warum-opennews) · [Selbst starten](#schnellstart-lokal) · [Mitmachen](../CONTRIBUTING.md) · [English](../README.md)
 
@@ -22,11 +22,12 @@ Open-Source-Nachrichten-App für Web (PWA) und Android — lokal personalisiert,
 <!-- auto:latest-changes:start -->
 ### Letzte Änderungen
 
-**0.8.0** · 2026-12-29 · [Vollständiges Changelog](../CHANGELOG.md)
+**0.9.0** · 2027-01-02 · [Vollständiges Changelog](../CHANGELOG.md)
 
-- **Hinzugefügt:** Lokale KI-Laufzeit (Android LiteRT-LM)
-- **Geändert:** Fokus & Verkleinerung (Spur B)
-- **Entfernt:** BYOK-Cloud-KI, Cloud-TTS, benutzerdefinierte Endpunkte, KI-/TTS-Server-Proxys…
+- **Hinzugefügt:** 120-Hz-Bewegungssystem & Federphysik (Welle 1)
+- **Geändert:** Alltagssprache & einfacheres UI (Welle 4)
+- **Behoben:** Flackerfreie Tabs & Mini-Audio-Player
+- **Entfernt:** Radikaler Dead-Code-Abbau
 <!-- auto:latest-changes:end -->
 
 ## Warum OpenNews?
@@ -123,13 +124,13 @@ OpenNews/
 | Mehr wie das | lokal (TF-IDF) | lokal (TF-IDF) | lokal (TF-IDF) | lokal (TF-IDF) |
 | Vorlesen | System | System | System | System |
 
-## Plattform-Status (`0.8.0`)
+## Plattform-Status (`0.9.0`)
 
 | Bereich | Status | Hinweis |
 | --- | --- | --- |
 | **Web-App & PWA** | Aktiv | Produktiv auf [opennews-app.pages.dev/app](https://opennews-app.pages.dev/app/), Service Worker & Offline-Unterstützung |
 | **Produktwebsite** | Aktiv | Statischer Prerender unter [opennews-app.pages.dev](https://opennews-app.pages.dev/) |
-| **Android-App** | Release (`0.8.0`) | `versionCode=20` (`arm64-v8a`, LiteRT-LM, `24,3 MB` AAB, 16-KB-konform, auf Honor Magic 9 Pro Max / API 37 verifiziert); Play-Track `alpha` ([OWNER.md](../docs/agent/OWNER.md)) |
+| **Android-App** | Release (`0.8.0`) | `versionCode=21` (`arm64-v8a`, LiteRT-LM, `24,3 MB` AAB, 16-KB-konform, auf Honor Magic 9 Pro Max / API 37 verifiziert); Play-Track `alpha` ([OWNER.md](../docs/agent/OWNER.md)) |
 | **iOS / WidgetKit** | Nicht verfügbar | Ungebaut und ungetestet; Entwurfsdateien in `native/ios/` ([ios-widget.md](../docs/platform/ios-widget.md)) |
 
 Android-Build (mit `version.properties`, aktuell Code `17`):
@@ -143,7 +144,7 @@ node scripts/verify-android-artifact.mjs --file build/android-release/OpenNews-1
 
 ## Tests & Qualitätssicherung
 
-- **Web-Unit-Tests:** 603 Tests in 105 Dateien (`npm test`, inkl. Coverage in CI)
+- **Web-Unit-Tests:** 610 Tests in 107 Dateien (`npm test`, inkl. Coverage in CI)
 - **Web-Komponenten-Tests:** 103 Tests in 31 Dateien (`npm run test:components`, Vitest + Testing Library)
 - **Android-JUnit-Tests:** 32 Tests in `OpenNewsAndroidUnitTests.java` (in CI via `android-test-apk.yml`)
 - **Playwright E2E:** 58 Browsertests in 14 Dateien (`npm run test:e2e`, inkl. WCAG 2.2 AA & Audit-Suite)
@@ -233,6 +234,6 @@ Open Source, **MIT** ([LICENSE](../LICENSE), [LICENSES/MIT.txt](../LICENSES/MIT.
 
 <div align="center">
 
-**OpenNews** · `0.8.0` · Dezember 2026
+**OpenNews** · `0.9.0` · Januar 2027
 
 </div>

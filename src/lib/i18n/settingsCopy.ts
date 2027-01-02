@@ -14,8 +14,6 @@ export interface SettingsCopy {
   ttsSystemPlaying: string;
   ttsProviderPlaying: (name: string) => string;
   ttsTestFailed: string;
-  webKeysPersistLabel: string;
-  webKeysPersistHelp: string;
   webKeysSessionActive: string;
   webVaultActive: string;
   webVaultPassphrasePlaceholder: string;
@@ -52,8 +50,6 @@ const COPY: Record<AppLanguage, SettingsCopy> = {
     ttsSystemPlaying: 'Systemstimme spielt Beispiel ab.',
     ttsProviderPlaying: name => `${name} spielt Beispiel ab.`,
     ttsTestFailed: 'Stimm-Test fehlgeschlagen.',
-    webKeysPersistLabel: 'API-Schlüssel verschlüsselt im Browser speichern',
-    webKeysPersistHelp: 'Standardmäßig liegen Web-Schlüssel nur im flüchtigen sessionStorage. Optional kannst du sie mit Passphrase (PBKDF2-SHA-256 + AES-GCM) verschlüsselt speichern. Hinweis: Auch Verschlüsselung und sessionStorage schützen nicht vollständig vor Schadcode (XSS) im selben Browser-Ursprung.',
     webKeysSessionActive: 'Aktuell nur für diese Browser-Sitzung gespeichert.',
     webVaultActive: 'Verschlüsselter Tresor im Browser aktiv (PBKDF2 + AES-GCM).',
     webVaultPassphrasePlaceholder: 'Passphrase (mind. 8 Zeichen)',
@@ -88,8 +84,6 @@ const COPY: Record<AppLanguage, SettingsCopy> = {
     ttsSystemPlaying: 'System voice is playing a sample.',
     ttsProviderPlaying: name => `${name} is playing a sample.`,
     ttsTestFailed: 'Voice test failed.',
-    webKeysPersistLabel: 'Store API keys encrypted in the browser',
-    webKeysPersistHelp: 'By default web keys live in ephemeral sessionStorage only. Optionally encrypt them with a passphrase (PBKDF2-SHA-256 + AES-GCM). Note: neither encryption nor sessionStorage can fully protect against same-origin XSS.',
     webKeysSessionActive: 'Currently kept for this browser session only.',
     webVaultActive: 'Encrypted browser vault active (PBKDF2 + AES-GCM).',
     webVaultPassphrasePlaceholder: 'Passphrase (min. 8 characters)',
@@ -124,8 +118,6 @@ const COPY: Record<AppLanguage, SettingsCopy> = {
     ttsSystemPlaying: 'Lecture d’un extrait avec la voix système.',
     ttsProviderPlaying: name => `Lecture d’un extrait avec ${name}.`,
     ttsTestFailed: 'Le test vocal a échoué.',
-    webKeysPersistLabel: 'Stocker les clés API chiffrées dans le navigateur',
-    webKeysPersistHelp: 'Par défaut, les clés web restent uniquement dans sessionStorage. En option, chiffrez-les avec une phrase secrète (PBKDF2-SHA-256 + AES-GCM). Remarque : ni le chiffrement ni sessionStorage ne protègent totalement contre le XSS de même origine.',
     webKeysSessionActive: 'Actuellement conservées uniquement pour cette session.',
     webVaultActive: 'Coffre chiffré actif dans le navigateur (PBKDF2 + AES-GCM).',
     webVaultPassphrasePlaceholder: 'Phrase secrète (8 caractères min.)',
@@ -160,8 +152,6 @@ const COPY: Record<AppLanguage, SettingsCopy> = {
     ttsSystemPlaying: 'Reproduciendo muestra con la voz del sistema.',
     ttsProviderPlaying: name => `Reproduciendo muestra con ${name}.`,
     ttsTestFailed: 'Error en la prueba de voz.',
-    webKeysPersistLabel: 'Guardar claves API cifradas en el navegador',
-    webKeysPersistHelp: 'Por defecto las claves web solo quedan en sessionStorage. Opcionalmente puedes cifrarlas con una frase de paso (PBKDF2-SHA-256 + AES-GCM). Nota: ni el cifrado ni sessionStorage protegen por completo frente a XSS del mismo origen.',
     webKeysSessionActive: 'Actualmente guardadas solo para esta sesión.',
     webVaultActive: 'Bóveda cifrada activa en el navegador (PBKDF2 + AES-GCM).',
     webVaultPassphrasePlaceholder: 'Frase de paso (mín. 8 caracteres)',
@@ -196,8 +186,6 @@ const COPY: Record<AppLanguage, SettingsCopy> = {
     ttsSystemPlaying: 'Riproduzione esempio con voce di sistema.',
     ttsProviderPlaying: name => `Riproduzione esempio con ${name}.`,
     ttsTestFailed: 'Test vocale non riuscito.',
-    webKeysPersistLabel: 'Salva le chiavi API cifrate nel browser',
-    webKeysPersistHelp: 'Per impostazione predefinita le chiavi web restano solo in sessionStorage. Facoltativamente puoi cifrarle con una passphrase (PBKDF2-SHA-256 + AES-GCM). Nota: né la cifratura né sessionStorage proteggono completamente da XSS della stessa origine.',
     webKeysSessionActive: 'Attualmente salvate solo per questa sessione.',
     webVaultActive: 'Cassaforte cifrata attiva nel browser (PBKDF2 + AES-GCM).',
     webVaultPassphrasePlaceholder: 'Passphrase (min. 8 caratteri)',
@@ -232,8 +220,6 @@ const COPY: Record<AppLanguage, SettingsCopy> = {
     ttsSystemPlaying: 'Reproduzindo amostra com a voz do sistema.',
     ttsProviderPlaying: name => `Reproduzindo amostra com ${name}.`,
     ttsTestFailed: 'O teste de voz falhou.',
-    webKeysPersistLabel: 'Salvar chaves de API criptografadas no navegador',
-    webKeysPersistHelp: 'Por padrão, as chaves da web ficam apenas em sessionStorage. Opcionalmente, criptografe-as com uma senha (PBKDF2-SHA-256 + AES-GCM). Aviso: nem a criptografia nem sessionStorage protegem totalmente contra XSS da mesma origem.',
     webKeysSessionActive: 'Atualmente mantidas apenas para esta sessão.',
     webVaultActive: 'Cofre criptografado ativo no navegador (PBKDF2 + AES-GCM).',
     webVaultPassphrasePlaceholder: 'Senha (mín. 8 caracteres)',
@@ -276,7 +262,7 @@ const AUTO_COPY: Record<AppLanguage, AndroidAutoCopy> = {
     modeSubscribed: 'Nur abonnierte Podcasts',
     autoplayLabel: 'Nächste Folge automatisch abspielen',
     radioLabel: 'Live-Radio im Auto anzeigen',
-    refreshLabel: 'Podcasts im Auto direkt per HTTPS laden',
+    refreshLabel: 'Podcasts im Auto direkt vom Sender laden',
     wifiPrebufferLabel: 'Top-Updates im WLAN für Android Auto vorladen',
     syncNow: 'Jetzt für Android Auto aktualisieren',
     syncDone: (ep, st) => `${ep} Episoden & ${st} Radiosender bereit.`,

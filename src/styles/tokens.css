@@ -39,7 +39,11 @@
     --motion-spring-fast: linear(0, 0.24, 0.62, 0.9, 1.015, 1.022, 1.01, 1.002, 1);
     --motion-spring-standard: linear(0, 0.14, 0.42, 0.72, 0.92, 1.02, 1.032, 1.02, 1.006, 1.001, 1);
     --motion-spring-bouncy: linear(0, 0.09, 0.34, 0.68, 0.95, 1.06, 1.058, 1.028, 1.004, 0.996, 1);
-    --motion-spring: var(--motion-spring-standard);
+    --spring-snappy: linear(0, 0.22, 0.61, 0.91, 1.04, 1.05, 1.015, 0.998, 1);
+    --spring-bounce: linear(0, 0.14, 0.48, 0.84, 1.07, 1.08, 1.025, 0.992, 1.002, 1);
+    --spring-sheet: linear(0, 0.09, 0.34, 0.68, 0.96, 1.03, 1.015, 1);
+    --spring-tab: linear(0, 0.12, 0.44, 0.80, 1.02, 1.035, 1.01, 1);
+    --motion-spring: var(--spring-snappy);
     --motion-fast: 150ms;
     --motion-press-active: 95ms;
     --motion-press: 200ms;
