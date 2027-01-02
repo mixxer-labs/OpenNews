@@ -2,12 +2,15 @@ import React, { lazy, Suspense, useDeferredValue, useEffect, useMemo, useRef, us
 import {
   ArrowLeft,
   Copy,
+  Download,
   Folder,
   FolderPlus,
   Search,
   Tag,
+  Upload,
   X,
 } from 'lucide-react';
+import { buildObsidianMarkdownExport, parseBookmarkImportHtml } from '../../lib/storage/bookmarkImport';
 import { distinctArticles } from '../../lib/feeds/newsFeed';
 import { useI18n } from '../../lib/i18n/i18n';
 import type { ShareCardInput } from '../../lib/platform/shareCard';
@@ -68,6 +71,7 @@ interface SavedViewProps {
   onSetBookmarkFolder?: (articleId: string, folderId: string | undefined) => void;
   onAddBookmarkTag?: (articleId: string, tag: string) => void;
   onRemoveBookmarkTag?: (articleId: string, tag: string) => void;
+  onImportArticles?: (articles: NewsArticle[]) => void;
 }
 
 const SAVED_TAB_IDS = ['bookmarks', 'queue', 'quotes', 'likes', 'history', 'algorithm'] as const;
@@ -105,8 +109,11 @@ export const SavedView: React.FC<SavedViewProps> = ({
   onSetBookmarkFolder,
   onAddBookmarkTag,
   onRemoveBookmarkTag,
+  onImportArticles,
 }) => {
-  const { t, categoryLabel } = useI18n();
+  const { lang, t, categoryLabel } = useI18n();
+  const importInputRef = useRef<HTMLInputElement>(null);
+  const [importFeedback, setImportFeedback] = useState('');
   const bookmarkedSet = useMemo(() => new Set(profile.bookmarkedIds), [profile.bookmarkedIds]);
   const likedSet = useMemo(() => new Set(profile.likedIds), [profile.likedIds]);
   const queueSet = useMemo(() => new Set(readingQueueIds), [readingQueueIds]);
@@ -257,6 +264,47 @@ export const SavedView: React.FC<SavedViewProps> = ({
       copyTimerRef.current = window.setTimeout(() => setCopiedQuotes(false), 2200);
     } catch {
       // Clipboard unavailable
+    }
+  };
+
+  const handleDownloadMarkdown = () => {
+    const bookmarksToExport = collectionFilteredBookmarks;
+    if (!filteredQuotes.length && !bookmarksToExport.length) return;
+    const raw = exportSavedMarkdown({
+      title: t('savedTitle'),
+      bookmarks: bookmarksToExport,
+      highlights: filteredQuotes,
+      collections: bookmarkCollections,
+    });
+    const content = buildObsidianMarkdownExport(raw, bookmarksToExport.length + filteredQuotes.length);
+    const blob = new Blob([content], { type: 'text/markdown;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `opennews-saved-${new Date().toISOString().slice(0, 10)}.md`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleImportBookmarkFile = async (file: File | undefined) => {
+    if (!file || !onImportArticles) return;
+    try {
+      const html = await file.text();
+      const imported = parseBookmarkImportHtml(html);
+      if (imported.length === 0) {
+        setImportFeedback(lang === 'en' ? 'No valid links found in file.' : 'Keine gültigen Links in der Datei gefunden.');
+        return;
+      }
+      onImportArticles(imported);
+      setImportFeedback(
+        lang === 'en'
+          ? `${imported.length} bookmarks imported.`
+          : `${imported.length} Lesezeichen importiert.`,
+      );
+    } catch {
+      setImportFeedback(lang === 'en' ? 'Could not read bookmark file.' : 'Lesezeichen-Datei konnte nicht gelesen werden.');
     }
   };
 
@@ -500,17 +548,57 @@ export const SavedView: React.FC<SavedViewProps> = ({
                 </button>
               )}
               {(collectionFilteredBookmarks.length > 0 || highlights.length > 0) && (
-                <button
-                  type="button"
-                  data-testid="saved-bookmarks-export-md"
-                  onClick={() => void handleCopyMarkdown()}
-                  className="choice-pill inline-flex min-h-9 items-center gap-1 px-3 text-xs"
-                >
-                  <Copy size={13} aria-hidden="true" />
-                  <span>{copiedQuotes ? t('savedExportCopied') : t('savedExportMarkdown')}</span>
-                </button>
+                <>
+                  <button
+                    type="button"
+                    data-testid="saved-bookmarks-export-md"
+                    onClick={() => void handleCopyMarkdown()}
+                    className="choice-pill inline-flex min-h-9 items-center gap-1 px-3 text-xs"
+                  >
+                    <Copy size={13} aria-hidden="true" />
+                    <span>{copiedQuotes ? t('savedExportCopied') : t('savedExportMarkdown')}</span>
+                  </button>
+                  <button
+                    type="button"
+                    data-testid="saved-bookmarks-download-md"
+                    onClick={handleDownloadMarkdown}
+                    className="choice-pill inline-flex min-h-9 items-center gap-1 px-3 text-xs"
+                  >
+                    <Download size={13} aria-hidden="true" />
+                    <span>{lang === 'en' ? 'Save .md' : 'Als .md'}</span>
+                  </button>
+                </>
+              )}
+              {onImportArticles && (
+                <>
+                  <input
+                    ref={importInputRef}
+                    type="file"
+                    accept=".html,.htm"
+                    className="hidden"
+                    onChange={event => {
+                      const file = event.target.files?.[0];
+                      event.target.value = '';
+                      void handleImportBookmarkFile(file);
+                    }}
+                  />
+                  <button
+                    type="button"
+                    data-testid="saved-bookmarks-import-html"
+                    onClick={() => importInputRef.current?.click()}
+                    className="choice-pill inline-flex min-h-9 items-center gap-1 px-3 text-xs"
+                  >
+                    <Upload size={13} aria-hidden="true" />
+                    <span>{lang === 'en' ? 'Import Pocket / HTML' : 'Pocket / HTML'}</span>
+                  </button>
+                </>
               )}
             </div>
+            {importFeedback && (
+              <p role="status" className="text-xs font-semibold text-[var(--accent)]">
+                {importFeedback}
+              </p>
+            )}
 
             {showFolderForm && onCreateBookmarkFolder && (
               <form

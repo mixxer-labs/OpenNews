@@ -139,6 +139,7 @@ export function RadioHub({
   radioFavoritesSet,
   hasSearchQuery,
   activeAudioUrl,
+  isAudioPlaying = true,
   onClearSearch,
   onTriggerStation,
   onToggleFavorite,
@@ -153,6 +154,7 @@ export function RadioHub({
   radioFavoritesSet: Set<string>;
   hasSearchQuery: boolean;
   activeAudioUrl?: string;
+  isAudioPlaying?: boolean;
   onClearSearch: () => void;
   onTriggerStation: (station: RadioStation) => void;
   onToggleFavorite?: (stationId: string) => void;
@@ -252,13 +254,13 @@ export function RadioHub({
         />
       ) : (
         <>
-          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="stagger-grid grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {shownStations.map((station) => (
               <RadioStationCard
                 key={station.id}
                 station={station}
                 copy={copy}
-                isPlaying={activeAudioUrl === station.streamUrl}
+                isPlaying={isAudioPlaying && activeAudioUrl === station.streamUrl}
                 isFav={radioFavoritesSet.has(station.id)}
                 onTriggerStation={onTriggerStation}
                 onToggleFavorite={onToggleFavorite}
@@ -298,7 +300,7 @@ export function RadioHub({
                       key={station.id}
                       station={station}
                       copy={copy}
-                      isPlaying={activeAudioUrl === station.streamUrl}
+                      isPlaying={isAudioPlaying && activeAudioUrl === station.streamUrl}
                       isFav={radioFavoritesSet.has(station.id)}
                       onTriggerStation={onTriggerStation}
                       onToggleFavorite={onToggleFavorite}

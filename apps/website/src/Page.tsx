@@ -130,8 +130,8 @@ function Legal({ path }: { path: Exclude<Route, '/' | '/en/' | '/en/features/'> 
       <p>OpenNews startet mit {sourcesCount} kuratierten Feeds und {starterPacksCount} Starterpaketen in {languageCount} Sprachen ({languageNamesDe}). Verwandte Meldungen erscheinen gebündelt nebeneinander und lassen sich im Zero-API-Perspektivenvergleich gegenüberstellen, statt dich von einem einzigen Algorithmus füttern zu lassen. Eigene RSS-, Atom-, JSON- und Podcast-Feeds fügst du hinzu, per OPML importierst und exportierst du sie – und Quellen oder Begriffe, die nicht passen, schaltest du stumm.</p>
       <h2>Drei Startansichten &amp; Smart-Feeds</h2>
       <p>Heute kombiniert einen ruhigen Aufmacher mit dem 2-Minuten-Tagesbriefing, Für dich sortiert anhand lokal gelernter Gewichte auf deinem Gerät und Neueste bleibt streng chronologisch. Eigene Smart-Feeds bündeln Ansichten nach Quellen, Themen, Stichwörtern oder Ungelesen; mit „Frei lesbar“ blendest du Paywalls direkt aus.</p>
-      <h2>Radio, Clips und Tagesüberblick</h2>
-      <p>{radioCount} kuratierte HTTPS-Live-Radiosender, kurze Video-Clips und ein täglicher Audio-Überblick sind direkt eingebaut – inklusive Synchronisation mit Android Auto fürs Autofahren. Wer lieber rein textlich liest, blendet den Medienbereich mit einem Schalter aus.</p>
+      <h2>Radio, Podcasts, Videos &amp; Tagesüberblick</h2>
+      <p>{radioCount} kuratierte Live-Radiosender, Nachrichten-Videos, Podcasts und ein täglicher Audio-Überblick sind direkt eingebaut – inklusive Synchronisation mit Android Auto fürs Autofahren. Wer lieber rein textlich liest, blendet den Medienbereich mit einem Schalter aus.</p>
       <h2>Immer griffbereit</h2>
       <p>Das Android-Homescreen-Widget zeigt deine wichtigsten Meldungen, ohne die App zu öffnen. {offlineSentence} Auf iPhone und iPad läuft OpenNews als Progressive Web App unter /app/ (eine native iOS-App oder ein iOS-Widget gibt es derzeit nicht).</p>
       <h2>Ein Reader, der Verlage respektiert</h2>

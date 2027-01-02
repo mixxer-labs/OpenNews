@@ -57,9 +57,10 @@ test('onboarding tailors starter sources and formats to chosen country and langu
   expect(subscribed.some(s => s.region === 'AT')).toBe(true);
   expect(subscribed.every(s => !(s.tags ?? []).includes('video') && !(s.tags ?? []).includes('youtube'))).toBe(true);
 
-  // Verify user can change region/formats later in Profile -> Sprache
+  // Verify user can change region/formats later in Profile -> Einstellungen -> Inhalte & Sprache
   await page.getByRole('button', { name: 'Profil', exact: true }).click();
-  await page.getByRole('button', { name: /Sprache/ }).click();
+  await page.getByRole('button', { name: 'Einstellungen', exact: true }).click();
+  await page.getByRole('button', { name: /Inhalte & Sprache/ }).click();
   const swissBtn = page.getByRole('button', { name: /Schweiz/ });
   await expect(swissBtn).toBeVisible();
   await swissBtn.click();
@@ -219,6 +220,8 @@ test('3-step onboarding has edition size, AI privacy default, keyboard access, a
   await expect(page.locator('[data-edition-size="short"]')).toBeVisible();
   await page.locator('[data-edition-size="detailed"]').click();
   await expect(page.locator('[data-edition-size="detailed"]')).toHaveAttribute('aria-pressed', 'true');
+  // Let CSS selection/spring color transitions settle before axe measures contrast
+  await page.waitForTimeout(450);
 
   const axe1 = await new AxeBuilder({ page }).analyze();
   expect(axe1.violations.filter(v => v.impact === 'critical' || v.impact === 'serious')).toEqual([]);

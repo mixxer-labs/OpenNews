@@ -509,3 +509,16 @@ test('parseFeedPayload strips UTF-8 BOM, recovers truncated XML, ignores entity 
   const parsed = parseFeedPayload(`<rss version="2.0"><channel>${items}</channel></rss>`, mockSource);
   assert.ok(parsed.every(a => Date.parse(a.publishedAt) <= Date.now() + 15 * 60_000));
 });
+
+test('strips literal placeholder summaries like None, null, undefined, or N/A', () => {
+  assert.equal(stripHtml('None'), '');
+  assert.equal(stripHtml('  null  '), '');
+  assert.equal(stripHtml('<p>N/A</p>'), '');
+  const xml = `<rss version="2.0"><channel><item>
+    <title>Frauenanteil steigt</title>
+    <link>https://example.org/dax</link>
+    <description>None</description>
+  </item></channel></rss>`;
+  const [article] = parseFeedPayload(xml, mockSource);
+  assert.equal(article.summary, 'Frauenanteil steigt');
+});

@@ -135,7 +135,13 @@
   transition-duration: var(--motion-enter), var(--motion-exit);
 }
 
-.mobile-navigation[data-scroll-hidden="true"]:not(:has(:focus-visible)):not([data-scrubbing="true"]),
+/* Compact floating dock while scrolling down: stays visible and tappable to prevent blind miss-taps. */
+.mobile-navigation[data-scroll-hidden="true"]:not(:has(:focus-visible)):not([data-scrubbing="true"]) {
+  transform: translateY(4px) scale(0.92);
+  opacity: 0.92;
+  pointer-events: auto;
+}
+
 .mobile-navigation[data-keyboard-open="true"] {
   opacity: 0;
   transform: translateY(calc(100% + 10px + env(safe-area-inset-bottom))) scale(.94);
@@ -227,6 +233,7 @@
 }
 
 @media (min-width: 48rem) {
+  html { scroll-padding-top: 5.5rem; }
   .status-bar-scrim { display: none; }
   .mobile-navigation { display: none; }
   .app-content { padding-top: 2rem; padding-bottom: 3.5rem; }

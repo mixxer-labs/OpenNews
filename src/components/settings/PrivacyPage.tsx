@@ -69,12 +69,12 @@ const CALM_MODE_COPY: Record<AppLanguage, { heading: string; desc: string; toggl
 };
 
 const RANKING_COPY: Record<AppLanguage, { heading: string; recency: string; diversity: string; interests: string }> = {
-  de: { heading: 'Algorithmus zum Anfassen', recency: 'Aktualität', diversity: 'Vielfalt', interests: 'Interessen' },
-  en: { heading: 'Feed ranking controls', recency: 'Recency', diversity: 'Diversity', interests: 'Interests' },
-  fr: { heading: 'Réglage de l’algorithme', recency: 'Actualité', diversity: 'Diversité', interests: 'Intérêts' },
-  es: { heading: 'Ajuste del algoritmo', recency: 'Actualidad', diversity: 'Diversidad', interests: 'Intereses' },
-  it: { heading: 'Controllo dell’algoritmo', recency: 'Attualità', diversity: 'Diversità', interests: 'Interessi' },
-  pt: { heading: 'Controle do algoritmo', recency: 'Atualidade', diversity: 'Diversidade', interests: 'Interesses' },
+  de: { heading: 'Feed-Reihenfolge anpassen', recency: 'Aktualität', diversity: 'Vielfalt', interests: 'Interessen' },
+  en: { heading: 'Feed order', recency: 'Recency', diversity: 'Diversity', interests: 'Interests' },
+  fr: { heading: 'Ordre du fil', recency: 'Actualité', diversity: 'Diversité', interests: 'Intérêts' },
+  es: { heading: 'Orden de noticias', recency: 'Actualidad', diversity: 'Diversidad', interests: 'Intereses' },
+  it: { heading: 'Ordine delle notizie', recency: 'Attualità', diversity: 'Diversità', interests: 'Interessi' },
+  pt: { heading: 'Ordem das notícias', recency: 'Atualidade', diversity: 'Diversidade', interests: 'Interesses' },
 };
 
 export function PrivacyPage({
@@ -140,9 +140,9 @@ export function PrivacyPage({
         <p>
           {t('settingsPrivacyContact')}{' '}
           {supportEmail ? (
-            <a className="break-all underline" href={`mailto:${supportEmail}`}>{supportEmail}</a>
+            <a className="break-words underline" href={`mailto:${supportEmail}`}>{supportEmail}</a>
           ) : (
-            <a className="break-all underline" href={`${sourceUrl}/issues`} target="_blank" rel="noopener noreferrer">{`${sourceUrl}/issues`}</a>
+            <a className="break-words underline" href={`${sourceUrl}/issues`} target="_blank" rel="noopener noreferrer">{`${sourceUrl.replace(/^https?:\/\//, '')}/issues`}</a>
           )}
         </p>
         <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm">

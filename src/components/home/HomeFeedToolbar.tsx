@@ -234,7 +234,11 @@ export function HomeFeedToolbar({
             className="inline-flex items-center gap-1.5 rounded-full border border-rose-500/25 bg-rose-500/10 px-3 py-1 text-xs font-medium text-rose-700 transition-colors hover:bg-rose-500/15 dark:text-rose-300"
           >
             <AlertTriangle size={13} aria-hidden="true" />
-            <span>{t('homeFailedFeedsNotice', { count: failedSourceCount })}</span>
+            <span>
+              {failedSourceCount === 1
+                ? t('homeFailedFeedsNotice', { count: failedSourceCount })
+                : t('homeFailedFeedsNotice', { count: failedSourceCount }).replace('Quelle fehlerhaft', 'Quellen fehlerhaft')}
+            </span>
           </button>
         )}
         {isLoading && visibleArticlesCount > 0 && (

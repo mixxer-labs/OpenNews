@@ -77,12 +77,19 @@
   position: sticky;
   bottom: 0;
   z-index: 20;
+  margin-top: 0.75rem;
   margin-inline: -1rem;
   padding: 0.75rem 1rem max(1rem, calc(env(safe-area-inset-bottom, 0px) + 0.5rem));
-  border-top: 1px solid color-mix(in srgb, var(--line) 75%, transparent);
-  background: var(--glass-bar-bg);
-  -webkit-backdrop-filter: var(--glass-filter-bar);
-  backdrop-filter: var(--glass-filter-bar);
+  border-top: 1px solid color-mix(in srgb, var(--line) 85%, transparent);
+  background: color-mix(in srgb, var(--canvas) 95%, transparent);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
+  backdrop-filter: blur(22px) saturate(150%);
+}
+
+@media (max-width: 47.99rem) {
+  .onboarding > .screen-entry {
+    padding-bottom: 1.5rem;
+  }
 }
 
 @media (min-width: 48rem) {

@@ -14,7 +14,7 @@ const PUBLIC_NEWS = new Set<NewsArticle['category']>(['politics', 'europe', 'eco
 const TEASER = /^(?:das (?:glaubst|glauben) (?:du|sie) nie|(?:du wirst|sie werden) nicht glauben|was dann geschah|unglaublich(?:er|e|es)?|schock(?:-|\s)|you won['’]?t believe|what happened next|shocking:|vous n['’]allez pas croire|ce qui s['’]est passé ensuite|no vas a creer|lo que pasó después|non crederai|você não vai acreditar)\b/iu;
 const ADVERTORIAL = /^(?:anzeige|werbung|sponsored|promotion|partnerbeitrag|advertorial|publi-?r[eé]dactionnel|publicit[eé]|contenu sponsoris[eé]|contenido patrocinado|publicidad|contenuto sponsorizzato|pubblicit[aà]|conte[uú]do patrocinado|publicidade)\s*[:|\-–—]/iu;
 const PROMO_NOISE = /\b(?:black[- ]friday[- ]deals?|cyber[- ]monday|top[- ]deals?|schnäppchen|rabatt[- ]check|gutschein(?:e|code)?|besten deals|bei amazon|kreuzworträtsel|sudoku|horoskop|gewinnspiel|bons? plans?|code promo|chollos?|c[oó]digos? de descuento|mejores ofertas|offerte amazon|codici sconto|cupons? de desconto|horoscope|hor[oó]scopo|oroscopo|mots crois[eé]s|crucigrama|parole crociate|palavras cruzadas)\b|^(?:ein\s+)?quiz\b|^hier\s+(?:die\s+neue\s+folge|live|im\s+stream|sehen)\b/iu;
-const BROADCASTER_SELF_PROMO = /\b(?:in eigener sache|programmhinweis|sendung verpasst|jetzt im livestream|im livestream ab|ard[- ]mediathek|zdf[- ]mediathek|zdf[- ]nachrichtenstudio|entdecken sie (?:das|die|unser|unsere) .*(?:studio|nachrichtenstudio|mediathek|angebot|redaktion|programm|app)|(?:dlf|tagesschau|zdfheute|heute|br24|wdr|ndr|swr|mdr|rbb|hr|sr|orf|srf)[- ]app|unsere neue app|unser newsletter|jetzt abonnieren|podcast-?tipp|tv-?tipp|stream-?tipp|neue folge(?:n)? (?:von|des|der)|alle sendungen|zum nachhören|zum nachsehen)\b|^(?:tagesschau|tagesthemen|heute journal|heute-show|nachtmagazin|mittagsmagazin|morgenmagazin)\s+(?:vom|um|in\s+100\s+sek)\b/iu;
+const BROADCASTER_SELF_PROMO = /\b(?:in eigener sache|programmhinweis|sendung verpasst|jetzt im livestream|im livestream ab|ard[- ]mediathek|zdf[- ]mediathek|zdf[- ]nachrichtenstudio|entdecken sie (?:das|die|unser|unsere) .*(?:studio|nachrichtenstudio|mediathek|angebot|redaktion|programm|app)|aktuelle pressemitteilungen(?: des [a-zäöü0-9-]+)?|(?:dlf|tagesschau|zdfheute|heute|br24|wdr|ndr|swr|mdr|rbb|hr|sr|orf|srf)[- ]app|unsere neue app|unser newsletter|jetzt abonnieren|podcast-?tipp|tv-?tipp|stream-?tipp|neue folge(?:n)? (?:von|des|der)|alle sendungen|zum nachhören|zum nachsehen)\b|^(?:tagesschau|tagesthemen|heute journal|heute-show|nachtmagazin|mittagsmagazin|morgenmagazin)\s+(?:vom|um|in\s+100\s+sek)\b/iu;
 const SOFT_CURIOSITY_TOPIC = /\b(?:kurios(?:es|e|er)?|skurril(?:es|e|er)?|glosse|rezept(?:e|idee)?|kochtipp|backtipp|ausflugstipp|reisetipp|kino-?tipp|serien-?tipp|dschungelcamp|promi(?:s|news)?|royals?|klatsch|sternzeichen|lebenshilfe|partnerschaftstipps|abnehmen|fitness-?tipp|bestenliste|im test:|was tun gegen|so gelingt|warum wir .* sollten|rätsel der woche|lonely monkey|viral fame|astronomy picture of the day)\b|^apod:/iu;
 const PREVIEW_CUES = /\b(?:vorschau|ausblick|vorfreude|countdown|terminplan|spielplan|kalender|was .* (?:erwartet|bringt)|darauf freuen|schon jetzt planen)\b/iu;
 const LIVEBLOG = /\b(?:liveblog|liveticker|business-ticker|newsblog)\b/i;
@@ -125,8 +125,10 @@ export function isFarFuturePreview(
   return false;
 }
 
-export function isPromotionalNoise(article: Pick<NewsArticle, 'title' | 'link'>): boolean {
-  return isAdvertorial(article) || PROMO_NOISE.test(article.title.trimStart());
+export function isPromotionalNoise(article: Pick<NewsArticle, 'title' | 'link'> & { summary?: string }): boolean {
+  return isAdvertorial(article)
+    || PROMO_NOISE.test(article.title.trimStart())
+    || isBroadcasterSelfPromo({ title: article.title, summary: article.summary ?? '', link: article.link });
 }
 
 function hasSubstantiveSummary(article: NewsArticle): boolean {

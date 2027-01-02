@@ -84,6 +84,8 @@ export function decodeHtmlEntities(input: string): string {
     });
 }
 
+const PLACEHOLDER_TEXT_RE = /^(?:none|null|undefined|n\/a)$/i;
+
 export function stripHtml(html: string): string {
   if (!html) return '';
   const stripped = html
@@ -93,7 +95,7 @@ export function stripHtml(html: string): string {
     .replace(/<br\s*\/?>/gi, '\n')
     .replace(/<\/(p|div|h1|h2|h3|h4|li|blockquote)>/gi, '\n\n')
     .replace(/<[^>]+>/g, ' ');
-  return decodeHtmlEntities(stripped)
+  const cleaned = decodeHtmlEntities(stripped)
     .replace(/[\u00ad\u200b-\u200d\ufeff]/g, '')
     .replace(/\u00a0/g, ' ')
     .replace(/\[(?:AUDIO|VIDEO|BILD|FOTO|LIVE|LIVESTREAM|PODCAST)\]\s*/gi, '')
@@ -101,6 +103,7 @@ export function stripHtml(html: string): string {
     .replace(/\s+([,.;:!?])/g, '$1')
     .replace(/\n{3,}/g, '\n\n')
     .trim();
+  return PLACEHOLDER_TEXT_RE.test(cleaned) ? '' : cleaned;
 }
 
 const RSS_FEED_BOILERPLATE =

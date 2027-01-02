@@ -90,14 +90,14 @@
   right: max(12px, env(safe-area-inset-right));
   bottom: calc(var(--mobile-nav-height, 66px) + max(env(safe-area-inset-bottom, 0px), 10px) + 12px);
   border-radius: var(--card-radius);
-  border: 1px solid var(--glass-edge);
-  background: var(--glass-tint);
-  backdrop-filter: var(--glass-filter);
-  -webkit-backdrop-filter: var(--glass-filter);
-  box-shadow: var(--glass-shadow), var(--glass-edge-hairline);
+  border: 1px solid color-mix(in srgb, var(--line) 92%, var(--ink) 8%);
+  background: color-mix(in srgb, var(--panel) 94%, transparent);
+  backdrop-filter: blur(28px) saturate(165%);
+  -webkit-backdrop-filter: blur(28px) saturate(165%);
+  box-shadow: 0 18px 42px rgb(0 0 0 / 28%), 0 4px 12px rgb(0 0 0 / 16%), var(--glass-edge-hairline);
   overflow: hidden;
-  animation: opennews-toast-in var(--motion-enter) var(--motion-spring) both;
-  transition: transform var(--motion-enter) var(--motion-spring), opacity var(--motion-exit) var(--motion-ease), bottom var(--motion-enter) var(--motion-spring);
+  animation: opennews-toast-in var(--motion-enter) var(--spring-bounce, var(--motion-spring)) both;
+  transition: transform var(--motion-enter) var(--spring-bounce, var(--motion-spring)), opacity var(--motion-exit) var(--motion-ease), bottom var(--motion-enter) var(--spring-snappy, var(--motion-spring));
 }
 
 @media (min-width: 768px) {
@@ -110,13 +110,13 @@
 }
 
 .has-mini-player .app-content {
-  padding-bottom: calc(var(--mobile-nav-height, 66px) + 124px + env(safe-area-inset-bottom, 0px));
+  padding-bottom: calc(var(--mobile-nav-height, 66px) + 156px + env(safe-area-inset-bottom, 0px));
 }
 
 /* Expanded player (shownotes/queue, up to 42vh) must not cover the last
    content: reserve its full height in the scroll padding as well. */
 .has-mini-player:has(.mini-audio-player--expanded) .app-content {
-  padding-bottom: calc(var(--mobile-nav-height, 66px) + 124px + 42vh + env(safe-area-inset-bottom, 0px));
+  padding-bottom: calc(var(--mobile-nav-height, 66px) + 156px + 42vh + env(safe-area-inset-bottom, 0px));
 }
 
 /* Very narrow screens: let the transport row wrap instead of clipping
@@ -136,6 +136,6 @@
 
 @media (max-width: 767px) {
   [data-nav-hidden="true"] .mini-audio-player {
-    bottom: calc(max(env(safe-area-inset-bottom, 0px), 10px) + 8px);
+    bottom: calc(var(--mobile-nav-height, 66px) + max(env(safe-area-inset-bottom, 0px), 10px) + 6px);
   }
 }

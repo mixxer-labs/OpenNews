@@ -1,8 +1,8 @@
-# OpenNews – Produktumfang (v0.8.0)
+# OpenNews – Produktumfang (v0.9.0)
 
 OpenNews bündelt Nachrichten aus selbst gewählten RSS-, Atom-, JSON- und Podcast-Feeds ohne Benutzerkonto, Werbung oder externes Tracking. Auswahl, Personalisierung, Lesezeichen und Einstellungen bleiben lokal auf dem Gerät.
 
-## Kernfunktionen (v0.8.0)
+## Kernfunktionen (v0.9.0)
 
 Diese Module sind fester Bestandteil jeder OpenNews-Installation und lassen sich nicht aus Versehen abschalten:
 
@@ -26,7 +26,7 @@ Es gibt keine Feature-Flags mehr (seit #283 durch die vereinfachten Einstellunge
 - **Benachrichtigungen:** Stromsparende Android-Feed-Prüfung alle 30 oder 60 Minuten ohne zentralen Push-Server.
 - **Android Auto:** Lokaler Audio-Podcast-Katalog für das Fahrzeug (wird nur angezeigt, wenn Android Auto genutzt wurde).
 
-## Plattform-Status (Stand v0.8.0)
+## Plattform-Status (Stand v0.9.0)
 
 - **Web-App & PWA:** Aktiv gebaut, getestet und unter Cloudflare Pages betrieben.
 - **Android (Capacitor 8):** Aktiv gebaut, per JUnit, Gradle und R8 auf echter Hardware (Honor Magic 9 Pro Max, API 37) getestet; Release-AAB `arm64-v8a` (~24,3 MB, 16-KB-konform) für Google Play `alpha` vorbereitet.

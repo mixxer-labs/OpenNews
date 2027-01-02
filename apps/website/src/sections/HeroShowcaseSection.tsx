@@ -48,8 +48,8 @@ export function HeroShowcaseSection({ locale = 'de' }: { locale?: Locale }) {
 
             <p className="mt-5 sm:mt-6 text-base sm:text-[17px] text-[var(--text-secondary)] max-w-xl leading-relaxed">
               {isEn
-                ? `OpenNews brings together ${sourcesCount} curated feeds in ${languageCount} languages, ${radioCount} live radio stations, video clips and a calm reader in one open-source app. Start right in your browser or on Android — with no account, no ads and no user tracking.`
-                : `OpenNews bündelt ${sourcesCount} kuratierte Feeds in ${languageCount} Sprachen, ${radioCount} Live-Radiosender, Video-Clips und einen ruhigen Reader in einer offenen App. Sofort nutzbar im Browser oder auf Android – ohne Konto, ohne Werbung und ohne Tracking.`}
+                ? `OpenNews brings together ${sourcesCount} curated feeds in ${languageCount} languages, ${radioCount} live radio stations, videos, podcasts and a calm reader in one open-source app. Start right in your browser or on Android — with no account, no ads and no user tracking.`
+                : `OpenNews bündelt ${sourcesCount} kuratierte Feeds in ${languageCount} Sprachen, ${radioCount} Live-Radiosender, Videos, Podcasts und einen ruhigen Reader in einer offenen App. Sofort nutzbar im Browser oder auf Android – ohne Konto, ohne Werbung und ohne Tracking.`}
             </p>
 
             <div className="mt-8 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3">

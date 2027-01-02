@@ -189,16 +189,7 @@ export const SETTINGS_REGISTRY: readonly SettingsRegistryItem[] = [
     titleKey: 'aiLocalRecTitle',
     descKey: 'aiLocalRecDesc',
     target: { kind: 'settings', section: 'ai' },
-    synonyms: ['algorithmus', 'personalisierung', 'empfehlungen', 'zuruecksetzen', 'reset', 'algorithm', 'personalization', 'recommendations', 'lernen', 'learning', 'fuer dich'],
-  },
-  {
-    id: 'ai-byok',
-    group: 'ai',
-    groupLabelKey: 'settingsGroupAIOptional',
-    titleKey: 'aiByokTitle',
-    descKey: 'aiByokSubtitle',
-    target: { kind: 'settings', section: 'ai' },
-    synonyms: ['ki', 'ai', 'ia', 'byok', 'api', 'api key', 'api-key', 'schluessel', 'key', 'gemini', 'openai', 'claude', 'anthropic', 'mistral', 'groq', 'zusammenfassung', 'summary', 'stil', 'style', 'modell', 'model', 'auto summarize'],
+    synonyms: ['algorithmus', 'personalisierung', 'empfehlungen', 'zuruecksetzen', 'reset', 'algorithm', 'personalization', 'recommendations', 'lernen', 'learning', 'fuer dich', 'ki', 'ai', 'ia', 'zusammenfassung', 'summary', 'modell', 'model'],
   },
 
   // Daten & Datenschutz (Data & Privacy)

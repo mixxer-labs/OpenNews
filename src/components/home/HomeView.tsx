@@ -72,6 +72,8 @@ interface HomeViewProps {
   userRegion?: UserRegion;
   hidePaywalled?: boolean;
   onToggleHidePaywalled?: () => void;
+  hideMedia?: boolean;
+  onToggleHideMedia?: () => void;
   calmMode?: CalmModePreferences;
   feedDensity?: FeedDensity;
   onChangeDensity?: (density: FeedDensity) => void;
@@ -126,6 +128,8 @@ export const HomeView: React.FC<HomeViewProps> = React.memo(function HomeView({
   userRegion,
   hidePaywalled = false,
   onToggleHidePaywalled,
+  hideMedia = false,
+  onToggleHideMedia,
   calmMode,
   feedDensity = 'comfortable',
   onChangeDensity,
@@ -213,6 +217,10 @@ export const HomeView: React.FC<HomeViewProps> = React.memo(function HomeView({
             onCancelOfflinePack={onCancelOfflinePack}
             feedDensity={feedDensity}
             onChangeDensity={onChangeDensity}
+            hideMedia={hideMedia}
+            onToggleHideMedia={onToggleHideMedia}
+            desktopPaneOpen={Boolean(state.previewArticle)}
+            onToggleDesktopPane={hasDisplayableFeed && state.visibleArticles.length > 0 ? state.togglePreviewPane : undefined}
             onRefresh={onRefresh}
           />
 

@@ -1,4 +1,4 @@
-import { lazy, startTransition, Suspense, type CSSProperties, type Dispatch, type SetStateAction } from 'react';
+import { lazy, startTransition, Suspense, useEffect, type CSSProperties, type Dispatch, type SetStateAction } from 'react';
 import type { useAIConfig } from '../../hooks/useAIConfig';
 import type { useAppNavigation } from '../../hooks/useAppNavigation';
 import type { useAudioSession } from '../../hooks/useAudioSession';
@@ -26,17 +26,36 @@ import type { AppPreferences } from '../../lib/storage/preferences';
 import type { AppLanguage, NewsArticle, NewsCategory } from '../../types/news';
 import { ErrorBoundary } from './ErrorBoundary';
 import { HomeView } from '../home/HomeView';
-import { ViewStatus } from './ViewStatus';
 
 const BackupAndSyncControls = lazy(() =>
   import('./BackupAndSyncControls').then(m => ({ default: m.BackupAndSyncControls })),
 );
 
-const DiscoverView = lazy(() => import('../discover/DiscoverView').then(m => ({ default: m.DiscoverView })));
-const SavedView = lazy(() => import('../saved/SavedView').then(m => ({ default: m.SavedView })));
-const MediaView = lazy(() => import('../media/MediaView').then(m => ({ default: m.MediaView })));
-const SettingsView = lazy(() => import('../settings/SettingsView').then(m => ({ default: m.SettingsView })));
-const ProfileView = lazy(() => import('../settings/Preferences').then(m => ({ default: m.ProfileView })));
+const loadDiscoverView = () => import('../discover/DiscoverView');
+const loadSavedView = () => import('../saved/SavedView');
+const loadMediaView = () => import('../media/MediaView');
+const loadSettingsView = () => import('../settings/SettingsView');
+const loadProfileView = () => import('../settings/Preferences');
+
+const DiscoverView = lazy(() => loadDiscoverView().then(m => ({ default: m.DiscoverView })));
+const SavedView = lazy(() => loadSavedView().then(m => ({ default: m.SavedView })));
+const MediaView = lazy(() => loadMediaView().then(m => ({ default: m.MediaView })));
+const SettingsView = lazy(() => loadSettingsView().then(m => ({ default: m.SettingsView })));
+const ProfileView = lazy(() => loadProfileView().then(m => ({ default: m.ProfileView })));
+
+function TabSkeletonFallback() {
+  return (
+    <div className="space-y-4 pt-2" aria-busy="true" aria-live="polite">
+      <div className="image-shimmer h-9 w-40 rounded-xl" />
+      <div className="image-shimmer h-12 w-full rounded-full" />
+      <div className="image-shimmer h-56 w-full rounded-[var(--card-radius)]" />
+      <div className="grid grid-cols-2 gap-3">
+        <div className="image-shimmer h-36 rounded-[var(--card-radius)]" />
+        <div className="image-shimmer h-36 rounded-[var(--card-radius)]" />
+      </div>
+    </div>
+  );
+}
 
 export interface AppMainContentProps {
   prefs: ReturnType<typeof usePreferences>;
@@ -103,6 +122,27 @@ export function AppMainContent({
 }: AppMainContentProps) {
   const { t } = useI18n();
   const appearance = { theme: prefs.theme, onTheme: prefs.setTheme, preferences: prefs.preferences, onPreferences: updatePreferences };
+
+  // Preload lazy tab bundles during idle time so first tab switches never flash a loading screen.
+  useEffect(() => {
+    const preload = () => {
+      void loadDiscoverView();
+      void loadMediaView();
+      void loadProfileView();
+      void loadSavedView();
+      void loadSettingsView();
+    };
+    const w = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (typeof w.requestIdleCallback === 'function') {
+      const id = w.requestIdleCallback(preload, { timeout: 1200 });
+      return () => w.cancelIdleCallback?.(id);
+    }
+    const timer = window.setTimeout(preload, 250);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   return (
     <main id="main-content" tabIndex={-1} className="app-content" inert={nav.activeArticle ? true : undefined}>
@@ -180,6 +220,10 @@ export function AppMainContent({
               onMuteSource={personalization.handleMuteSource}
               userRegion={prefs.preferences.region}
               hidePaywalled={Boolean(prefs.preferences.hidePaywalled)}
+              hideMedia={Boolean(prefs.preferences.hideMedia)}
+              onToggleHideMedia={() =>
+                updatePreferences({ ...prefs.preferences, hideMedia: !prefs.preferences.hideMedia })
+              }
               calmMode={prefs.preferences.calmMode}
               onToggleHidePaywalled={() =>
                 updatePreferences({ ...prefs.preferences, hidePaywalled: !prefs.preferences.hidePaywalled })
@@ -189,7 +233,7 @@ export function AppMainContent({
         )}
 
         {nav.activeTab === 'discover' && (
-          <ErrorBoundary inline resetKey="discover"><Suspense fallback={<ViewStatus title={t('loadingView')} />}>
+          <ErrorBoundary inline resetKey="discover"><Suspense fallback={<TabSkeletonFallback />}>
             <DiscoverView
               articles={feeds.allArticles}
               sources={src.sources}
@@ -223,7 +267,7 @@ export function AppMainContent({
         )}
 
         {nav.activeTab === 'saved' && (
-          <ErrorBoundary inline resetKey={`saved:${nav.savedPage}`}><Suspense fallback={<ViewStatus title={t('loadingView')} />}>
+          <ErrorBoundary inline resetKey={`saved:${nav.savedPage}`}><Suspense fallback={<TabSkeletonFallback />}>
             <SavedView
               aiConfig={ai.aiConfig}
               key={nav.savedPage}
@@ -261,12 +305,26 @@ export function AppMainContent({
               onSetBookmarkFolder={collections.handleSetBookmarkFolder}
               onAddBookmarkTag={collections.handleAddBookmarkTag}
               onRemoveBookmarkTag={collections.handleRemoveBookmarkTag}
+              onImportArticles={imported => {
+                feeds.setSavedArticles(prev => {
+                  const next = { ...prev };
+                  for (const item of imported) {
+                    if (!next[item.id]) next[item.id] = item;
+                  }
+                  return next;
+                });
+                personalization.setProfile(prev => {
+                  const existing = new Set(prev.bookmarkedIds);
+                  for (const item of imported) existing.add(item.id);
+                  return { ...prev, bookmarkedIds: [...existing] };
+                });
+              }}
             />
           </Suspense></ErrorBoundary>
         )}
 
         {nav.activeTab === 'media' && (
-          <ErrorBoundary inline resetKey="media"><Suspense fallback={<ViewStatus title={t('loadingView')} />}>
+          <ErrorBoundary inline resetKey="media"><Suspense fallback={<TabSkeletonFallback />}>
             <MediaView
               articles={feeds.mediaArticles}
               sources={src.sources}
@@ -278,6 +336,7 @@ export function AppMainContent({
               loading={feeds.isLoadingFeeds}
               background={prefs.backgroundPlayback}
               activeAudioUrl={audio.activeAudio?.media.url}
+              isAudioPlaying={audio.isAudioPlaying}
               audioPositions={reader.audioPositions}
               radioFavorites={audio.radioFavorites}
               radioPlayCounts={audio.radioPlayCounts}
@@ -301,7 +360,7 @@ export function AppMainContent({
         )}
 
         {nav.activeTab === 'profile' && (
-          <ErrorBoundary inline resetKey={`profile:${nav.profilePage}`}><Suspense fallback={<ViewStatus title={t('loadingView')} />}>
+          <ErrorBoundary inline resetKey={`profile:${nav.profilePage}`}><Suspense fallback={<TabSkeletonFallback />}>
             <ProfileView
               {...appearance}
               page={nav.profilePage}
@@ -351,7 +410,7 @@ export function AppMainContent({
         )}
 
         {nav.activeTab === 'settings' && (
-          <ErrorBoundary inline resetKey={`settings:${nav.settingsSection}`}><Suspense fallback={<ViewStatus title={t('loadingView')} />}>
+          <ErrorBoundary inline resetKey={`settings:${nav.settingsSection}`}><Suspense fallback={<TabSkeletonFallback />}>
             <SettingsView
               key={nav.settingsSection}
               feedHealth={src.feedHealth}

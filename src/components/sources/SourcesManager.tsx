@@ -435,7 +435,7 @@ export const SourcesManager: React.FC<SourcesManagerProps> = ({
             {totalSelectedCount > 0 && (
               <button
                 type="button"
-                className="choice-pill text-xs text-[var(--muted)]"
+                className="inline-flex min-h-9 items-center rounded-full px-2.5 text-xs font-medium text-[var(--muted)] transition-colors hover:bg-rose-500/10 hover:text-rose-600 dark:hover:text-rose-400"
                 onClick={() => {
                   if (typeof window !== 'undefined' && !window.confirm(`${t('sourcesDeselectAll')} (${totalSelectedCount})?`)) {
                     return;

@@ -65,6 +65,7 @@ export function useAudioSession({
 }) {
   const [session, dispatch] = useReducer(audioSessionReducer, INITIAL_AUDIO_SESSION);
   const [briefingActive, setBriefingActive] = useState(false);
+  const [isAudioPlaying, setIsAudioPlaying] = useState(false);
   const [briefingStopSignal, setBriefingStopSignal] = useState(0);
   const [readerStopSignal, setReaderStopSignal] = useState(0);
   const [audioToggleSignal, setAudioToggleSignal] = useState(0);
@@ -125,10 +126,12 @@ export function useAudioSession({
   }, []);
 
   const closeAudioSession = useCallback(() => {
+    setIsAudioPlaying(false);
     dispatch({ type: 'CLOSE' });
   }, []);
 
   const stopAllForReaderSpeech = useCallback(() => {
+    setIsAudioPlaying(false);
     dispatch({ type: 'CLOSE' });
     setBriefingStopSignal(n => n + 1);
   }, []);
@@ -142,6 +145,8 @@ export function useAudioSession({
   return {
     activeAudio: session.activeAudio,
     audioQueue: session.audioQueue,
+    isAudioPlaying,
+    setIsAudioPlaying,
     briefingActive,
     setBriefingActive,
     briefingStopSignal,

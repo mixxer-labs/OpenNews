@@ -157,11 +157,15 @@ export function useNotifications({
     }
     if (firstLoad || !notifications.enabled) return;
     const now = new Date();
-    void import('../lib/platform/webBreakingAlerts').then(({ findBreakingAlertCandidates, isWithinAlertWindow }) => {
-      const candidates = findBreakingAlertCandidates(articles, notifications, seenBefore, {
+    void Promise.all([
+      import('../lib/platform/webBreakingAlerts'),
+      import('../lib/platform/breakingFilter'),
+    ]).then(([{ findBreakingAlertCandidates, isWithinAlertWindow }, { filterAlertCandidatesByMinSources }]) => {
+      const rawCandidates = findBreakingAlertCandidates(articles, notifications, seenBefore, {
         nowMs: now.getTime(),
         mutedKeywords: activeMutedRules.map(rule => rule.keyword),
       });
+      const candidates = filterAlertCandidatesByMinSources(rawCandidates, articles, notifications);
       const candidate = candidates[0];
       if (!isWithinAlertWindow(now, notifications.from ?? '00:00', notifications.until ?? '23:59') || !candidate) return;
       if (document.visibilityState === 'visible') {

@@ -18,35 +18,35 @@
 }
 
 .tab-transition-enter {
-  animation: tab-content-in var(--tab-enter-duration, 280ms) var(--motion-spring-standard) both;
+  animation: tab-content-in var(--tab-enter-duration, 290ms) var(--spring-tab) both;
   will-change: transform, opacity;
 }
 
 @keyframes tab-content-in {
-  from { opacity: 0; transform: translate3d(var(--tab-enter-x, 0px), 0, 0); }
-  to { opacity: 1; transform: translate3d(0, 0, 0); }
+  from { opacity: 0.2; transform: translate3d(var(--tab-enter-x, 0px), 0, 0) scale(0.992); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
 }
 
 @keyframes tab-vt-out {
-  to { opacity: 0; transform: translate3d(var(--tab-exit-x, 0px), 0, 0); }
+  to { opacity: 0; transform: translate3d(var(--tab-exit-x, 0px), 0, 0) scale(0.992); }
 }
 
 @keyframes tab-vt-in {
-  from { opacity: 0; transform: translate3d(var(--tab-enter-x, 0px), 0, 0); }
-  to { opacity: 1; transform: translate3d(0, 0, 0); }
+  from { opacity: 0; transform: translate3d(var(--tab-enter-x, 0px), 0, 0) scale(0.992); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
 }
 
 :root[data-tab-direction="1"] { --tab-exit-x: -36px; --tab-enter-x: 36px; }
 :root[data-tab-direction="-1"] { --tab-exit-x: 36px; --tab-enter-x: -36px; }
-:root[data-tab-via="tap"][data-tab-direction="1"] { --tab-exit-x: -20px; --tab-enter-x: 20px; }
-:root[data-tab-via="tap"][data-tab-direction="-1"] { --tab-exit-x: 20px; --tab-enter-x: -20px; }
+:root[data-tab-via="tap"][data-tab-direction="1"] { --tab-exit-x: -22px; --tab-enter-x: 22px; }
+:root[data-tab-via="tap"][data-tab-direction="-1"] { --tab-exit-x: 22px; --tab-enter-x: -22px; }
 
 ::view-transition-old(tab-content) {
-  animation: tab-vt-out 280ms var(--motion-ease) both;
+  animation: tab-vt-out 240ms var(--motion-exit-ease) both;
 }
 
 ::view-transition-new(tab-content) {
-  animation: tab-vt-in 280ms var(--motion-ease) both;
+  animation: tab-vt-in 290ms var(--spring-tab) both;
 }
 
 :root[data-tab-via="tap"]::view-transition-old(tab-content),
@@ -148,7 +148,7 @@
 .reader-sheet-enter {
   animation:
     opennews-fade-in 140ms var(--motion-ease) both,
-    opennews-sheet-slide var(--motion-enter) var(--motion-spring-standard) both;
+    opennews-sheet-slide 380ms var(--spring-sheet) both;
 }
 
 .reader-sheet-exit {
@@ -156,15 +156,65 @@
 }
 
 .motion-banner-in {
-  animation: opennews-banner-in var(--motion-screen) var(--motion-spring-standard) both;
+  animation: opennews-banner-in 380ms var(--spring-bounce) both;
 }
 
 .motion-toast-in {
-  animation: opennews-toast-in var(--motion-screen) var(--motion-spring-bouncy) both;
+  animation: opennews-toast-in 420ms var(--spring-bounce) both;
 }
 
 .motion-panel-in {
-  animation: opennews-panel-in var(--motion-press) var(--motion-spring-fast) both;
+  animation: opennews-panel-in 320ms var(--spring-bounce) both;
+}
+
+/* Crisp staggered bounce-in for card feeds, chips, and lists (compositor-only). */
+@keyframes opennews-bounce-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.975);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes dock-icon-pop {
+  0% { transform: scale(0.84); }
+  55% { transform: scale(1.14); }
+  100% { transform: scale(1); }
+}
+
+.bounce-in {
+  animation: opennews-bounce-in 420ms var(--spring-bounce) both;
+}
+
+.stagger-grid > * {
+  animation: opennews-bounce-in 420ms var(--spring-bounce) both;
+}
+
+.stagger-grid > :nth-child(2) { animation-delay: 30ms; }
+.stagger-grid > :nth-child(3) { animation-delay: 60ms; }
+.stagger-grid > :nth-child(4) { animation-delay: 90ms; }
+.stagger-grid > :nth-child(5) { animation-delay: 120ms; }
+.stagger-grid > :nth-child(6) { animation-delay: 150ms; }
+.stagger-grid > :nth-child(7) { animation-delay: 180ms; }
+.stagger-grid > :nth-child(n + 8) { animation-delay: 210ms; }
+
+.dock-tab[aria-current="page"] > svg {
+  animation: dock-icon-pop 380ms var(--spring-bounce) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bounce-in,
+  .stagger-grid > *,
+  .dock-tab[aria-current="page"] > svg {
+    animation: none !important;
+  }
+}
+
+[data-motion="reduced"] :is(.bounce-in, .stagger-grid > *, .dock-tab[aria-current="page"] > svg) {
+  animation: none !important;
 }
 
 .desktop-nav-underline {

@@ -100,6 +100,7 @@ export function AppOverlays({
             onEngaged={personalization.handleRecordReadingDuration}
             onOpenArticle={handleOpenArticle}
             onClose={audio.closeAudioSession}
+            onPlayingChange={audio.setIsAudioPlaying}
           />
         </Suspense></ErrorBoundary>
       )}

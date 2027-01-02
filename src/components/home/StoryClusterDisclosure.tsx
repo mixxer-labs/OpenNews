@@ -1,6 +1,7 @@
 import { ChevronDown, Layers } from 'lucide-react';
 import type { HomeStory } from '../../lib/feeds/newsFeed';
 import { useI18n } from '../../lib/i18n/i18n';
+import { analyzeStoryDiversity } from '../../lib/stories/sourceDiversity';
 import { countDistinctPublishers } from '../../lib/stories/storyIdentity';
 import type { NewsArticle } from '../../types/news';
 import { SourceIcon } from '../sources/SourceIcon';
@@ -25,13 +26,14 @@ export function StoryClusterDisclosure({
   onOpenReport: (report: NewsArticle) => void;
   onOpenStory?: (story: HomeStory) => void;
 }) {
-  const { t, formatRelative } = useI18n();
+  const { lang, t, formatRelative } = useI18n();
   const { reports } = story;
   if (reports.length < 2) return null;
 
   const distinctSources = uniqueSourcesOf(reports);
   const otherSources = [...new Set(reports.slice(1).map(report => report.sourceName))];
   const totalPublishers = countDistinctPublishers(reports);
+  const diversity = analyzeStoryDiversity(reports, lang);
   const summaryLabel = totalPublishers > 1
     ? t('homeSourcesReport', { count: totalPublishers })
     : t('homeMoreReports');
@@ -61,8 +63,36 @@ export function StoryClusterDisclosure({
               )}
             </span>
           </span>
-          <ChevronDown size={15} className="cluster-chevron shrink-0 text-[var(--muted)]" aria-hidden="true" />
+          <span className="flex shrink-0 items-center gap-1.5">
+            {diversity && (
+              <span
+                data-testid="story-diversity-badge"
+                className={`hidden rounded-full px-2 py-0.5 text-[10px] font-semibold sm:inline-flex ${
+                  diversity.kind === 'balanced'
+                    ? 'bg-emerald-500/12 text-emerald-800 dark:text-emerald-300'
+                    : 'bg-amber-500/15 text-amber-900 dark:text-amber-300'
+                }`}
+              >
+                {diversity.label}
+              </span>
+            )}
+            <ChevronDown size={15} className="cluster-chevron shrink-0 text-[var(--muted)]" aria-hidden="true" />
+          </span>
         </summary>
+        {diversity && (
+          <div className="border-t border-[var(--line)] py-2 sm:hidden">
+            <span
+              data-testid="story-diversity-badge-mobile"
+              className={`inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                diversity.kind === 'balanced'
+                  ? 'bg-emerald-500/12 text-emerald-800 dark:text-emerald-300'
+                  : 'bg-amber-500/15 text-amber-900 dark:text-amber-300'
+              }`}
+            >
+              {diversity.label}
+            </span>
+          </div>
+        )}
         <ul className="divide-y divide-[var(--line)] border-t border-[var(--line)] pb-1">
           {reports.slice(1).map(report => (
             <li key={report.id}>

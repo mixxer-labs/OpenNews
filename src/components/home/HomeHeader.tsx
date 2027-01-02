@@ -1,15 +1,15 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Check, Download, Filter, Headphones, LoaderCircle, MoreHorizontal, Plus, RefreshCw, X } from 'lucide-react';
+import { BookOpenCheck, Check, Columns2, Download, Filter, Headphones, LoaderCircle, MoreHorizontal, Plus, RefreshCw, X } from 'lucide-react';
 import { FEED_DENSITIES, HOME_TABS, type FeedDensity, type HomeTab } from '../../lib/storage/preferences';
 import type { AppLanguage } from '../../types/news';
 
-const DENSITY_LABELS: Record<AppLanguage, { heading: string; compact: string; comfortable: string; magazine: string }> = {
-  de: { heading: 'Dichte', compact: 'Kompakt', comfortable: 'Komfortabel', magazine: 'Magazin' },
-  en: { heading: 'Density', compact: 'Compact', comfortable: 'Comfortable', magazine: 'Magazine' },
-  fr: { heading: 'Densité', compact: 'Compact', comfortable: 'Confortable', magazine: 'Magazine' },
-  es: { heading: 'Densidad', compact: 'Compacto', comfortable: 'Cómodo', magazine: 'Revista' },
-  it: { heading: 'Densità', compact: 'Compatto', comfortable: 'Confortevole', magazine: 'Rivista' },
-  pt: { heading: 'Densidade', compact: 'Compacto', comfortable: 'Confortável', magazine: 'Revista' },
+const DENSITY_LABELS: Record<AppLanguage, { heading: string; compact: string; comfortable: string; magazine: string; textOnly: string }> = {
+  de: { heading: 'Dichte', compact: 'Kompakt', comfortable: 'Komfortabel', magazine: 'Magazin', textOnly: 'Nur lesen (ohne Medien)' },
+  en: { heading: 'Density', compact: 'Compact', comfortable: 'Comfortable', magazine: 'Magazine', textOnly: 'Read-only (hide media)' },
+  fr: { heading: 'Densité', compact: 'Compact', comfortable: 'Confortable', magazine: 'Magazine', textOnly: 'Lecture seule (masquer médias)' },
+  es: { heading: 'Densidad', compact: 'Compacto', comfortable: 'Cómodo', magazine: 'Revista', textOnly: 'Solo lectura (ocultar medios)' },
+  it: { heading: 'Densità', compact: 'Compatto', comfortable: 'Confortevole', magazine: 'Rivista', textOnly: 'Solo lettura (nascondi media)' },
+  pt: { heading: 'Densidade', compact: 'Compacto', comfortable: 'Confortável', magazine: 'Revista', textOnly: 'Só leitura (ocultar mídia)' },
 };
 import { useI18n } from '../../lib/i18n/i18n';
 import type { SmartFeed } from '../../lib/search/smartFeeds';
@@ -35,6 +35,10 @@ interface HomeHeaderProps {
   onCancelOfflinePack?: () => void;
   feedDensity?: FeedDensity;
   onChangeDensity?: (density: FeedDensity) => void;
+  hideMedia?: boolean;
+  onToggleHideMedia?: () => void;
+  desktopPaneOpen?: boolean;
+  onToggleDesktopPane?: () => void;
   onRefresh: (force?: boolean) => Promise<void>;
 }
 
@@ -57,6 +61,10 @@ export function HomeHeader({
   onCancelOfflinePack,
   feedDensity = 'comfortable',
   onChangeDensity,
+  hideMedia = false,
+  onToggleHideMedia,
+  desktopPaneOpen = false,
+  onToggleDesktopPane,
   onRefresh,
 }: HomeHeaderProps) {
   const { lang, t, homeTabLabel, formatHeaderDate, formatTime } = useI18n();
@@ -126,6 +134,26 @@ export function HomeHeader({
             ))}
           </div>
           <div className="home-action-buttons flex shrink-0 items-center gap-1">
+            {onToggleDesktopPane && (
+              <button
+                type="button"
+                data-testid="desktop-split-pane-toggle"
+                aria-pressed={desktopPaneOpen}
+                aria-label={lang === 'en' ? 'Split view' : 'Lesespalte'}
+                title={lang === 'en' ? 'Split view' : 'Lesespalte'}
+                onClick={() => {
+                  triggerHaptic('selection');
+                  onToggleDesktopPane();
+                }}
+                className={`hidden min-h-[44px] items-center justify-center rounded-full px-2.5 text-sm transition-colors xl:inline-flex ${
+                  desktopPaneOpen
+                    ? 'bg-[var(--control)] font-semibold text-[var(--ink)]'
+                    : 'text-[var(--muted)] hover:text-[var(--ink)]'
+                }`}
+              >
+                <Columns2 size={16} aria-hidden="true" />
+              </button>
+            )}
             {onOpenBriefing && (
               <button
                 className="briefing-trigger rounded-full px-2.5"
@@ -162,7 +190,7 @@ export function HomeHeader({
                 <div
                   role="menu"
                   data-testid="home-more-menu"
-                  className="absolute right-0 top-full z-40 mt-2 w-64 origin-top-right rounded-2xl border border-[var(--line)] bg-[var(--panel)] p-1.5 shadow-xl"
+                  className="absolute right-0 top-full z-40 mt-2 w-72 origin-top-right rounded-2xl border border-[var(--line)] bg-[var(--panel)] p-1.5 shadow-xl"
                 >
                   {smartFeeds.length > 0 && (
                     <div className="space-y-0.5 pb-1">
@@ -297,6 +325,30 @@ export function HomeHeader({
                           ))}
                         </div>
                       </div>
+                    </>
+                  )}
+
+                  {onToggleHideMedia && (
+                    <>
+                      <div className="my-1 border-t border-[var(--line)]" role="separator" />
+                      <button
+                        type="button"
+                        role="menuitemcheckbox"
+                        aria-checked={hideMedia}
+                        data-testid="home-text-only-toggle"
+                        onClick={() => {
+                          triggerHaptic('toggle');
+                          onToggleHideMedia();
+                          setMoreMenuOpen(false);
+                        }}
+                        className="flex min-h-[44px] w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-sm font-medium text-[var(--ink)] transition-colors hover:bg-[var(--control)]/70"
+                      >
+                        <span className="flex min-w-0 items-center gap-2.5">
+                          <BookOpenCheck size={15} className={hideMedia ? 'shrink-0 text-[var(--accent)]' : 'shrink-0 text-[var(--muted)]'} aria-hidden="true" />
+                          <span className="truncate">{densityCopy.textOnly}</span>
+                        </span>
+                        {hideMedia && <Check size={15} className="shrink-0 text-[var(--accent)]" aria-hidden="true" />}
+                      </button>
                     </>
                   )}
 

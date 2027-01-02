@@ -56,9 +56,9 @@ function EnglishFeatures() {
         Switch between three clear reading modes: Today highlights top stories alongside an inline 2-minute daily briefing, For you orders the last 48 hours using local topic weights with 21-day decay, and Latest stays strictly chronological. A one-tap “Free to read” filter helps surface freely accessible articles first.
       </p>
 
-      <h2>Radio, clips and a daily briefing</h2>
+      <h2>Radio, podcasts, videos and a daily briefing</h2>
       <p>
-        More than {radioCount} curated HTTPS live radio stations, vertical video clips and a daily audio briefing are built in — including Android Auto sync for listening in the car. The entire media hub can be hidden with a single preference switch.
+        More than {radioCount} curated live radio stations, news videos, podcasts and a daily audio briefing are built in — including Android Auto sync for listening in the car. The entire media hub can be hidden with a single preference switch.
       </p>
 
       <h2>Offline pack &amp; Android widget</h2>

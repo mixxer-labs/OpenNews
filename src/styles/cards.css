@@ -154,7 +154,7 @@
   position: absolute;
   z-index: 10;
   left: 50%;
-  top: -22px;
+  top: -8px;
   display: grid;
   width: 34px;
   height: 34px;
@@ -164,14 +164,14 @@
   background: var(--panel);
   border: 1px solid var(--line);
   box-shadow: var(--glass-shadow);
-  transform: translate(-50%, var(--pull-distance, -8px));
+  transform: translate(-50%, var(--pull-distance, -48px));
   opacity: 0;
-  transition: transform var(--motion-slide) var(--motion-spring), opacity var(--motion-exit) var(--motion-ease);
+  transition: transform var(--motion-slide) var(--spring-snappy), opacity var(--motion-exit) var(--motion-ease);
 }
 
 .pull-indicator[data-visible], .pull-indicator[data-refreshing="true"] { opacity: 1; }
 .pull-indicator[data-pulling] { transition-property: opacity; }
-.pull-indicator[data-refreshing="true"] { --pull-distance: 26px; }
+.pull-indicator[data-refreshing="true"] { --pull-distance: 6px; }
 .pull-indicator > svg { transition: rotate var(--motion-press) var(--motion-spring); }
 .pull-indicator[data-ready] > svg:not(.animate-spin) { rotate: 180deg; }
 
@@ -231,7 +231,7 @@
 .swipe-card-surface {
   position: relative;
   z-index: 1;
-  transition: transform var(--motion-enter) var(--motion-ease), opacity var(--motion-exit) var(--motion-ease);
+  transition: transform 320ms var(--spring-snappy), opacity var(--motion-exit) var(--motion-ease);
 }
 
 .swipe-card-surface[data-dragging="true"] {

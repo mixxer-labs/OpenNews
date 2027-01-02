@@ -98,13 +98,13 @@ export function FeaturesSection({ locale = 'de' }: { locale?: Locale }) {
               <p className="text-xs font-mono text-[var(--editorial-accent)] font-semibold">02 · {isEn ? 'AUDIO, RADIO & OFFLINE' : 'AUDIO, RADIO & UNTERWEGS'}</p>
               <h3 className="mt-3 font-serif text-2xl text-[var(--text-primary)] leading-snug">
                 {isEn
-                  ? `${radioCount} live radio streams, clips & widget`
-                  : `${radioCount} Live-Radiosender, Clips & Widget`}
+                  ? `${radioCount} live radio streams, podcasts & widget`
+                  : `${radioCount} Live-Radiosender, Podcasts & Widget`}
               </h3>
               <p className="mt-3 text-sm text-[var(--text-secondary)] leading-relaxed">
                 {isEn
-                  ? 'Listen to curated HTTPS news and culture streams, watch vertical video clips, sync podcasts to Android Auto or save articles offline.'
-                  : 'Höre kuratierte HTTPS-Nachrichten- und Kultursender, sieh kurze Video-Clips, synchronisiere Podcasts mit Android Auto oder lade Artikel für unterwegs.'}
+                  ? 'Listen to curated news and culture radio streams, watch embedded video reports, sync podcasts to Android Auto or save articles offline.'
+                  : 'Höre kuratierte Nachrichten- und Kultursender, sieh eingebettete Videoberichte, synchronisiere Podcasts mit Android Auto oder lade Artikel für unterwegs.'}
               </p>
 
               <div className="mt-5 editorial-art-frame rounded-2xl overflow-hidden grid grid-cols-5 items-center">

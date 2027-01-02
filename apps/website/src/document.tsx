@@ -68,8 +68,8 @@ function applicationData(canonical: string, baseUrl: string, english: boolean) {
     ? [
         `${sourcesCount} curated feeds & ${starterPacksCount} starter packs across ${languageCount} languages, plus OPML import/export`,
         'Zero-API multi-source perspective bundling and local ranking on device',
-        `${radioCount} curated live HTTPS radio stations including Android Auto`,
-        'Short vertical video clips and inline 2-minute daily briefing',
+        `${radioCount} curated live radio stations including Android Auto`,
+        'News videos, podcasts and inline 2-minute daily briefing',
         'Publisher-safe reader mode that respects paywalls and links to original sources',
         offlinePackMax
           ? `Offline reading pack (up to ${offlinePackMax} articles) and Android home-screen widget`
@@ -79,8 +79,8 @@ function applicationData(canonical: string, baseUrl: string, english: boolean) {
     : [
         `${sourcesCount} kuratierte Feeds & ${starterPacksCount} Starterpakete in ${languageCount} Sprachen, inklusive OPML-Import/-Export`,
         'Zero-API-Perspektivenvergleich und lokale Sortierung direkt auf dem Gerät',
-        `${radioCount} kuratierte Live-HTTPS-Radiosender inklusive Android Auto`,
-        'Kurze Video-Clips und integriertes 2-Minuten-Tagesbriefing',
+        `${radioCount} kuratierte Live-Radiosender inklusive Android Auto`,
+        'Nachrichten-Videos, Podcasts und integriertes 2-Minuten-Tagesbriefing',
         'Lesemodus mit Verlagsschutz und konsequentem Paywall-Respekt',
         offlinePackMax
           ? `Offline-Paket (bis zu ${offlinePackMax} Artikel) und Android-Homescreen-Widget`
@@ -111,8 +111,8 @@ function applicationData(canonical: string, baseUrl: string, english: boolean) {
     ],
     featureList,
     description: english
-      ? `OpenNews bundles ${sourcesCount} self-chosen feeds across ${languageCount} languages, brings together articles, video clips and ${radioCount} live radio stations, and works with no account or tracking.`
-      : `OpenNews bündelt ${sourcesCount} selbst gewählte Nachrichtenquellen in ${languageCount} Sprachen, vereint Artikel, Video-Clips und ${radioCount} Live-Radiosender und arbeitet ohne Tracking oder Konto.`,
+      ? `OpenNews bundles ${sourcesCount} self-chosen feeds across ${languageCount} languages, brings together articles, news videos, podcasts and ${radioCount} live radio stations, and works with no account or tracking.`
+      : `OpenNews bündelt ${sourcesCount} selbst gewählte Nachrichtenquellen in ${languageCount} Sprachen, vereint Artikel, Nachrichten-Videos, Podcasts und ${radioCount} Live-Radiosender und arbeitet ohne Tracking oder Konto.`,
   };
 }
 

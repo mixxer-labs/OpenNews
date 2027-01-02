@@ -4,7 +4,18 @@ import { useI18n } from '../../lib/i18n/i18n';
 import { triggerHaptic } from '../../lib/platform/haptics';
 import type { TextScale } from '../../lib/storage/preferences';
 import type { ReaderCopy } from '../../lib/i18n/readerCopy';
-import type { ReaderFontFamily, ThemeMode } from '../../types/news';
+import type { AppLanguage, ReaderFontFamily, ThemeMode } from '../../types/news';
+
+export type ReaderPaperMode = 'default' | 'sepia' | 'oled';
+
+const PAPER_COPY: Record<AppLanguage, { label: string; default: string; sepia: string; oled: string }> = {
+  de: { label: 'Papier', default: 'Standard', sepia: 'Sepia', oled: 'OLED' },
+  en: { label: 'Paper', default: 'Default', sepia: 'Sepia', oled: 'OLED' },
+  fr: { label: 'Papier', default: 'Standard', sepia: 'Sépia', oled: 'OLED' },
+  es: { label: 'Papel', default: 'Normal', sepia: 'Sepia', oled: 'OLED' },
+  it: { label: 'Carta', default: 'Standard', sepia: 'Seppia', oled: 'OLED' },
+  pt: { label: 'Papel', default: 'Padrão', sepia: 'Sépia', oled: 'OLED' },
+};
 
 export function ReaderToolbar({
   backButtonRef,
@@ -18,6 +29,7 @@ export function ReaderToolbar({
   fontFamily,
   textScale,
   twoColumns,
+  readerPaper = 'default',
   copy,
   onClose,
   onNewspaperMode,
@@ -26,6 +38,7 @@ export function ReaderToolbar({
   onFontFamily,
   onTextScale,
   onToggleTwoColumns,
+  onReaderPaper,
 }: {
   backButtonRef: React.RefObject<HTMLButtonElement | null>;
   typographyRef: React.RefObject<HTMLDivElement | null>;
@@ -38,6 +51,7 @@ export function ReaderToolbar({
   fontFamily: ReaderFontFamily;
   textScale: TextScale;
   twoColumns: boolean;
+  readerPaper?: ReaderPaperMode;
   copy: ReaderCopy;
   onClose: () => void;
   onNewspaperMode: (value: boolean) => void;
@@ -46,8 +60,10 @@ export function ReaderToolbar({
   onFontFamily: (value: ReaderFontFamily) => void;
   onTextScale: (value: TextScale) => void;
   onToggleTwoColumns: () => void;
+  onReaderPaper?: (value: ReaderPaperMode) => void;
 }) {
-  const { t } = useI18n();
+  const { lang, t } = useI18n();
+  const paperCopy = PAPER_COPY[lang] ?? PAPER_COPY.de;
 
   return (
     <div className="reader-toolbar reader-toolbar-glass sticky top-0 z-20 px-4 pb-2.5 sm:px-7">
@@ -127,6 +143,33 @@ export function ReaderToolbar({
                     ))}
                   </div>
                 </div>
+
+                {onReaderPaper && (
+                  <div className="space-y-1.5">
+                    <span className="block text-xs font-semibold text-[var(--muted)]">{paperCopy.label}</span>
+                    <div className="segmented-control" role="group" aria-label={paperCopy.label}>
+                      {([
+                        ['default', paperCopy.default],
+                        ['sepia', paperCopy.sepia],
+                        ['oled', paperCopy.oled],
+                      ] as const).map(([id, label]) => (
+                        <button
+                          key={id}
+                          type="button"
+                          data-testid={`reader-paper-${id}`}
+                          className="choice-pill text-xs"
+                          aria-pressed={readerPaper === id}
+                          onClick={() => {
+                            if (readerPaper !== id) triggerHaptic('selection');
+                            onReaderPaper(id);
+                          }}
+                        >
+                          {label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
 
                 <div className="space-y-1.5">
                   <span className="block text-xs font-semibold text-[var(--muted)]">{t('readerFont')}</span>

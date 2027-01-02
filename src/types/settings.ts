@@ -10,4 +10,5 @@ export interface NotificationSettings {
   from?: string;
   until?: string;
   intervalMinutes?: 15 | 30 | 60;
+  minBreakingSources?: 1 | 3;
 }

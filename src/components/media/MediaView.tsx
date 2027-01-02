@@ -44,6 +44,7 @@ export function MediaView({
   loading,
   background,
   activeAudioUrl,
+  isAudioPlaying = true,
   audioPositions = {},
   radioFavorites = [],
   radioPlayCounts,
@@ -73,6 +74,7 @@ export function MediaView({
   loading: boolean;
   background: boolean;
   activeAudioUrl?: string;
+  isAudioPlaying?: boolean;
   audioPositions?: Record<string, AudioPositionEntry>;
   radioFavorites?: string[];
   radioPlayCounts?: Record<string, number>;
@@ -251,7 +253,7 @@ export function MediaView({
       {catalog.showRadioHub && (
         <RadioHub copy={copy} radioGroup={radioGroup} onSelectGroup={setRadioGroup} visibleStations={catalog.visibleRadioStations}
           radioFavorites={radioFavorites} radioFavoritesSet={radioFavoritesSet} hasSearchQuery={catalog.hasSearchQuery}
-          activeAudioUrl={activeAudioUrl} userRegion={userRegion} contentLanguages={catalog.effectiveLangs}
+          activeAudioUrl={activeAudioUrl} isAudioPlaying={isAudioPlaying} userRegion={userRegion} contentLanguages={catalog.effectiveLangs}
           onClearSearch={() => setMediaQuery('')} onTriggerStation={triggerRadioStation} onToggleFavorite={onToggleRadioFavorite} />
       )}
 
